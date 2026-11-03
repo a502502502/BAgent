@@ -254,6 +254,15 @@ def step5_build_candidates(
         if not home_tele or not away_tele:
             continue
 
+        # Verifica Regola #56 anche sulla lega reale certificata in team_telemetry_2026
+        tele_league_check = f"{home_tele.get('league') or ''} {away_tele.get('league') or ''}".upper()
+        extra_lower_div_tokens = banned_tokens + [
+            "LIGA 3", "LIGA 2", "LIGA PORTUGAL 2", "SEGUNDA LIGA", "3. LIGA", "LEGA PRO",
+            "U20", " U20", "SUB 20", "SUB-20", "COPA DO BRASIL U20", "CARIOCA U20", "YOUTH"
+        ]
+        if any(tok in (text_to_check + " " + tele_league_check) for tok in extra_lower_div_tokens):
+            continue
+
         xg_home = float(home_tele.get("xg_home_shrunk") or home_tele.get("avg_goals_total") or 1.20)
         xg_away = float(away_tele.get("xg_away_shrunk") or away_tele.get("avg_goals_total") or 1.00)
         home_matches_count = int(home_tele.get("matches_played", 10))
@@ -261,7 +270,36 @@ def step5_build_candidates(
 
         # Regola 5.4: Quota solo se quel mercato è nel JSON di quella partita
         markets_dict = m.get("markets", {})
-        tourn_label = m.get("tournament") or "Lega Tier 1"
+        tourn_label = home_tele.get("league") or m.get("tournament") or "Lega Tier 1"
+
+        # Estrai quote 1X2 e Under/Over 2.5 per filtri strutturali Argon (GEMINI.md)
+        m_1x2 = markets_dict.get("1X2", {})
+        odd_1 = float(m_1x2.get("1") or 99.0)
+        odd_2 = float(m_1x2.get("2") or 99.0)
+        u25_dict = (markets_dict.get("UNDER_OVER", {}) or {}).get("2.5") or {}
+        odd_u25 = float(u25_dict.get("Under") or 99.0)
+
+        is_clear_home_fav = (odd_1 <= 1.85) or ((xg_home - xg_away) >= 0.35)
+        is_clear_away_fav = (odd_2 <= 1.85) or ((xg_away - xg_home) >= 0.35)
+        is_balanced_match = (odd_1 >= 2.00 and odd_2 >= 2.00) and abs(xg_home - xg_away) <= 0.35
+        is_low_scoring_dna = (odd_u25 <= 1.68) or ("LIGA PROFESIONAL" in tourn_label.upper())
+
+        # Calibrazione xG per asimmetria netta (Prima contro Ultima / Top Team vs Underdog) e DNA Under
+        if odd_1 <= 1.55 and odd_2 >= 4.50:
+            xg_home = round(max(xg_home, 2.05) * 1.08, 3)
+            xg_away = round(min(xg_away, 1.05) * 0.68, 3)
+        elif odd_2 <= 1.60 and odd_1 >= 4.50:
+            xg_away = round(max(xg_away, 1.95) * 1.10, 3)
+            xg_home = round(min(xg_home, 1.15) * 0.58, 3)
+        elif is_low_scoring_dna:
+            if odd_1 + 0.50 < odd_2 and xg_home < xg_away:
+                xg_home, xg_away = xg_away, xg_home
+            elif odd_2 + 0.50 < odd_1 and xg_away < xg_home:
+                xg_home, xg_away = xg_away, xg_home
+            scale_h = 0.72 if odd_u25 <= 1.45 else 0.78
+            scale_a = 0.58 if (odd_u25 <= 1.45 and odd_1 < odd_2) else (0.72 if odd_1 < odd_2 else 0.78)
+            xg_home = round(xg_home * scale_h, 3)
+            xg_away = round(xg_away * scale_a, 3)
 
         # Raccogli mercati idonei
         eligible_markets: List[Tuple[str, float, str]] = []
@@ -270,23 +308,42 @@ def step5_build_candidates(
         for label, odd in markets_dict.get("COMBO", {}).items():
             if odd and odd >= 1.25:
                 # Escludi combo rigide non protette
-                if not (label.startswith("1 +") or label.startswith("2 +")):
-                    eligible_markets.append((label, float(odd), "COMBO"))
+                if label.startswith("1 +") or label.startswith("2 +"):
+                    continue
+                # Non giocare contro la netta favorita (Regola Prima vs Ultima / Clean sheet favorita)
+                if label.startswith("1X") and (is_clear_away_fav or odd_2 < odd_1):
+                    continue
+                if label.startswith("X2") and (is_clear_home_fav or odd_1 < odd_2):
+                    continue
+                # Regola Δ punti <= 3 / Match equilibrati: niente Over 2.5 + Gol forzato (1-1 lo brucia)
+                if is_balanced_match and "Over 2.5" in label:
+                    continue
+                # Regola Anti-Ceiling Trap (#48): niente Combo Under su match ad alto potenziale offensivo (Under 2.5 >= 2.30)
+                if odd_u25 >= 2.30 and "Under" in label:
+                    continue
+                # Regola DNA Under (Argentina / Under 2.5 <= 1.68): niente Over forzati
+                if is_low_scoring_dna and "Over" in label:
+                    continue
+                eligible_markets.append((label, float(odd), "COMBO"))
 
         # 2. MultiGol
         for label, odd in markets_dict.get("MULTIGOL", {}).items():
             if odd and odd >= 1.20:
+                if is_low_scoring_dna and (label.startswith("MultiGol 2-") or label.startswith("MultiGol 3-")):
+                    continue
                 eligible_markets.append((label, float(odd), "MULTIGOL"))
 
         # 3. Chance Mix
         for label, odd in markets_dict.get("CHANCE_MIX", {}).items():
             if odd and odd >= 1.25:
-                # Escludi trappole 1/2 e DC/Gol contraria alla netta favorita
-                if " 1 o " in label or " 2 o " in label:
+                # Escludi trappole 1/2 e DC/Gol contraria alla netta favorita (es. Le Havre vs PSG 1X o Gol)
+                if " 1 o " in label or " 2 o " in label or "o Over 2.5" in label:
                     continue
-                if ("X2 o " in label or "X o Gol" in label) and (xg_home - xg_away) >= 0.45:
+                if ("X2 o " in label or "X o Gol" in label) and is_clear_home_fav:
                     continue
-                if ("1X o " in label or "X o Gol" in label) and (xg_away - xg_home) >= 0.45:
+                if ("1X o " in label or "X o Gol" in label) and is_clear_away_fav:
+                    continue
+                if is_low_scoring_dna and ("Over" in label or "Gol" in label) and "NoGol" not in label:
                     continue
                 eligible_markets.append((label, float(odd), "CHANCE_MIX"))
 
@@ -297,9 +354,10 @@ def step5_build_candidates(
                     continue
                 if ("1-2" in label or "1-3" in label) and "Ospite" in label and xg_away >= 2.10:
                     continue
-                if "Ospite" in label and (xg_home - xg_away) >= 0.45:
+                # Non puntare sul gol della sfavorita contro la netta favorita o in match Under-heavy
+                if "Ospite" in label and (is_clear_home_fav or (is_low_scoring_dna and odd_2 >= 2.40)):
                     continue
-                if "Casa" in label and (xg_away - xg_home) >= 0.45:
+                if "Casa" in label and (is_clear_away_fav or (is_low_scoring_dna and odd_1 >= 2.40)):
                     continue
                 if "0-1" in label or "0-2" in label or "1-6" in label:
                     continue
@@ -309,7 +367,11 @@ def step5_build_candidates(
         for label, odd in markets_dict.get("PRIMO_TEMPO", {}).items():
             if odd and odd >= 1.25:
                 if any(w in label.lower() for w in ["multigol", "under", "1x"]):
-                    if "0-1" in label and (xg_home + xg_away) >= 3.10:
+                    if "0-1" in label:
+                        continue
+                    if "1x" in label.lower() and is_clear_away_fav:
+                        continue
+                    if is_low_scoring_dna and "multigol 1-" in label.lower():
                         continue
                     eligible_markets.append((label, float(odd), "FIRST_HALF"))
 

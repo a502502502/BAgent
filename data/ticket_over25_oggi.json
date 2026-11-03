@@ -1,0 +1,66 @@
+{
+  "id": "TICKET_OVER25_20261030_114750",
+  "generated_at": "2026-10-30T10:47:50.594901+00:00",
+  "status": "CERTIFICATO ED APPROVATO",
+  "num_selections": 4,
+  "total_odds": 4.67,
+  "recommended_stake": 1.5,
+  "stake_percentage": 4.0,
+  "bankroll": 37.32,
+  "legs": [
+    {
+      "match": "Le Havre vs Psg",
+      "tournament": "Ligue 1",
+      "kickoff": "2026-10-30 19:00",
+      "market": "Over 2.5",
+      "odd": 1.41,
+      "type": "GOALS",
+      "xg_home": 1.714,
+      "xg_away": 2.105,
+      "p_real_pct": 73.2,
+      "fair_odd": 1.37,
+      "notes": "PSG 75.0% Over 2.5 (3.12 gol/gara) vs Le Havre 20 reti subite in 8 gare (2.88 gol/gara)"
+    },
+    {
+      "match": "Nizza vs Rennes",
+      "tournament": "Ligue 1",
+      "kickoff": "2026-10-30 19:00",
+      "market": "Over 2.5",
+      "odd": 1.57,
+      "type": "GOALS",
+      "xg_home": 1.613,
+      "xg_away": 1.737,
+      "p_real_pct": 64.9,
+      "fair_odd": 1.54,
+      "notes": "Rennes 87.5% Over 2.5 (4.00 gol/gara, 7 Over su 8) vs Nizza 62.5% Over 2.5"
+    },
+    {
+      "match": "Elversberg vs Mainz",
+      "tournament": "Bundesliga",
+      "kickoff": "2026-10-30 20:30",
+      "market": "Over 2.5",
+      "odd": 1.54,
+      "type": "GOALS",
+      "xg_home": 2.263,
+      "xg_away": 2.213,
+      "p_real_pct": 82.1,
+      "fair_odd": 1.22,
+      "notes": "Elversberg 71.4% Over 2.5 (3.86 gol/gara) vs Mainz 71.4% Over 2.5 (4.14 gol/gara)"
+    },
+    {
+      "match": "Villarreal vs Espanyol",
+      "tournament": "LaLiga",
+      "kickoff": "2026-10-30 21:00",
+      "market": "Over 2.5",
+      "odd": 1.42,
+      "type": "GOALS",
+      "xg_home": 2.11,
+      "xg_away": 1.049,
+      "p_real_pct": 60.9,
+      "fair_odd": 1.64,
+      "notes": "Villarreal 70.0% Over 2.5 (2.90 gol/gara) vs Espanyol 60.0% Over 2.5 e 90.0% Over 1.5 (3.00 gol/gara)"
+    }
+  ],
+  "booking_code": "537118",
+  "total_odd": 4.84
+}

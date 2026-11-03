@@ -1,0 +1,50 @@
+{
+  "id": "TICKET_CARTELLINI_20261030_114750",
+  "generated_at": "2026-10-30T10:47:50.594901+00:00",
+  "status": "CERTIFICATO ED APPROVATO",
+  "num_selections": 4,
+  "total_odds": 2.79,
+  "recommended_stake": 1.5,
+  "stake_percentage": 4.0,
+  "bankroll": 37.32,
+  "legs": [
+    {
+      "match": "Konyaspor Club vs Galatasaray",
+      "tournament": "Super Lig",
+      "kickoff": "2026-10-30 18:00",
+      "market": "Over 3.5 Cartellini",
+      "odd": 1.39,
+      "type": "CARDS",
+      "notes": "Konyaspor 87.5% Over 3.5 Cartellini (media 4.75 cartellini/gara, 2.88 gialli squadra)"
+    },
+    {
+      "match": "Casa Pia vs Sporting",
+      "tournament": "Primeira Liga",
+      "kickoff": "2026-10-30 21:15",
+      "market": "Over 3.5 Cartellini",
+      "odd": 1.55,
+      "type": "CARDS",
+      "notes": "Casa Pia 80.0% Over 3.5 Cartellini (4.40/gara) vs Sporting CP (5.00 cartellini/gara, 2.70 squadra con 80% Over 1.5)"
+    },
+    {
+      "match": "Huracan vs Tigre",
+      "tournament": "Liga Profesional",
+      "kickoff": "2026-10-30 23:00",
+      "market": "Over 4.5 Cartellini",
+      "odd": 1.5,
+      "type": "CARDS",
+      "notes": "Huracan 100.0% Over 3.5 Cartellini (media 4.00) vs Tigre 90.0% Over 3.5 Cartellini (media 3.90)"
+    },
+    {
+      "match": "Estudiantes Rio Cuarto vs Gimnasia La Plata",
+      "tournament": "Liga Profesional",
+      "kickoff": "2026-10-30 23:00",
+      "market": "Over 4.5 Cartellini",
+      "odd": 1.74,
+      "type": "CARDS",
+      "notes": "Estudiantes RC 100.0% Over 3.5 Cartellini (4.00/gara) vs Gimnasia LP (media 5.20 cartellini/gara, 2.70 squadra)"
+    }
+  ],
+  "booking_code": "653370",
+  "total_odd": 5.62
+}

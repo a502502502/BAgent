@@ -180,6 +180,14 @@ _KNOWN_TEAM_ALIASES: dict[str, str] = {
     "athletico paranaense": "athletico",
     "bragantino": "bragantino",
     "red bull bragantino": "bragantino",
+    # Europa Tier 1 (Netwin IT -> FootyStats canonical)
+    "lilla": "lille",
+    "nizza": "nice",
+    "sporting": "sporting cp",
+    "sporting lisbona": "sporting cp",
+    "konyaspor club": "konyaspor",
+    "psg": "psg",
+    "paris saint germain": "psg",
     # UEFA Nations League (Italian Netwin -> FootyStats English canonical)
     "germania": "germany",
     "grecia": "greece",

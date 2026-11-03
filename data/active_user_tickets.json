@@ -4522,5 +4522,125 @@
         "score": "OFP: AAA | Prob: 77.1% | Edge: +6.40% [STAR]"
       }
     ]
+  },
+  {
+    "ticket_id": "TICKET_30OTT_MISTA_PROTETTA_ARGON",
+    "date_created": "2026-10-30T10:30:00+01:00",
+    "stake_eur": 2.0,
+    "total_odds": 3.35,
+    "potential_payout_eur": 6.7,
+    "status": "PLACED",
+    "booking_code": "635137",
+    "strategy": "MISTA_PROTETTA_ARGON",
+    "legs": [
+      {
+        "match": "Huracan vs Tigre",
+        "tournament": "Argentina",
+        "market": "NoGol o Under 2.5",
+        "odds": 1.25,
+        "status": "PENDING"
+      },
+      {
+        "match": "Elversberg vs Mainz",
+        "tournament": "Bundesliga",
+        "market": "Chance Mix: X o Gol",
+        "odds": 1.4,
+        "status": "PENDING"
+      },
+      {
+        "match": "Lilla vs Lens",
+        "tournament": "Ligue 1",
+        "market": "MultiGol 1-5 Casa",
+        "odds": 1.32,
+        "status": "PENDING"
+      },
+      {
+        "match": "Konyaspor Club vs Galatasaray",
+        "tournament": "Super Lig",
+        "market": "X2 + Under 4.5",
+        "odds": 1.45,
+        "status": "PENDING"
+      }
+    ]
+  },
+  {
+    "ticket_id": "TICKET_30OTT_SPECIALISTA_OVER25",
+    "date_created": "2026-10-30T11:50:00+01:00",
+    "stake_eur": 1.5,
+    "total_odds": 4.84,
+    "potential_payout_eur": 7.26,
+    "status": "PLACED",
+    "booking_code": "537118",
+    "strategy": "SPECIALISTA_OVER25_GOAL",
+    "legs": [
+      {
+        "match": "Le Havre vs Psg",
+        "tournament": "Ligue 1",
+        "market": "Over 2.5",
+        "odds": 1.41,
+        "status": "PENDING"
+      },
+      {
+        "match": "Nizza vs Rennes",
+        "tournament": "Ligue 1",
+        "market": "Over 2.5",
+        "odds": 1.57,
+        "status": "PENDING"
+      },
+      {
+        "match": "Elversberg vs Mainz",
+        "tournament": "Bundesliga",
+        "market": "Over 2.5",
+        "odds": 1.54,
+        "status": "PENDING"
+      },
+      {
+        "match": "Villarreal vs Espanyol",
+        "tournament": "LaLiga",
+        "market": "Over 2.5",
+        "odds": 1.42,
+        "status": "PENDING"
+      }
+    ]
+  },
+  {
+    "ticket_id": "TICKET_30OTT_SPECIALISTA_CARTELLINI",
+    "date_created": "2026-10-30T11:55:00+01:00",
+    "stake_eur": 1.5,
+    "total_odds": 5.62,
+    "potential_payout_eur": 8.43,
+    "status": "PLACED",
+    "booking_code": "653370",
+    "strategy": "SPECIALISTA_CARTELLINI",
+    "legs": [
+      {
+        "match": "Konyaspor Club vs Galatasaray",
+        "tournament": "Super Lig",
+        "market": "Over 3.5 Cartellini",
+        "odds": 1.39,
+        "status": "PENDING"
+      },
+      {
+        "match": "Casa Pia vs Sporting",
+        "tournament": "Primeira Liga",
+        "market": "Over 3.5 Cartellini",
+        "odds": 1.55,
+        "status": "PENDING"
+      },
+      {
+        "match": "Huracan vs Tigre",
+        "tournament": "Liga Profesional",
+        "market": "Over 4.5 Cartellini",
+        "odds": 1.5,
+        "status": "PENDING"
+      },
+      {
+        "match": "Estudiantes Rio Cuarto vs Gimnasia La Plata",
+        "tournament": "Liga Profesional",
+        "market": "Over 4.5 Cartellini",
+        "odds": 1.74,
+        "status": "PENDING"
+      }
+    ]
   }
 ]
