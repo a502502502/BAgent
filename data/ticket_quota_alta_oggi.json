@@ -1,0 +1,64 @@
+{
+  "id": "TICKET_QUOTA_ALTA_UCL_20261103_102500",
+  "generated_at": "2026-11-03T10:25:22.870058",
+  "status": "PRENOTATO_UFFICIALE_NETWIN",
+  "tournament": "UEFA Champions League",
+  "num_selections": 5,
+  "total_odds": 26.95,
+  "recommended_stake": 1.5,
+  "booking_code": "221841",
+  "poker_booking_code": "374402",
+  "poker_odds": 14.41,
+  "legs": [
+    {
+      "match": "Galatasaray vs Stoccarda",
+      "tournament": "Champions League",
+      "kickoff": "2026-11-03 18:45",
+      "pal": 36451,
+      "avv": 25980,
+      "market": "1X + Over 2.5",
+      "odd": 1.91,
+      "notes": "Fattore campo infernale all'Ali Sami Yen vs Stoccarda apertissimo (Over 2.5 puro @1.31). Combo protetta interna ad altissima resa."
+    },
+    {
+      "match": "Manchester United vs Roma",
+      "tournament": "Champions League",
+      "kickoff": "2026-11-03 21:00",
+      "pal": 36451,
+      "avv": 25992,
+      "market": "1X + Over 2.5",
+      "odd": 2.26,
+      "notes": "Old Trafford spinge i Red Devils contro una Roma che concede spazi in trasferta (3-3 recente a Napoli). Valore netto @2.26."
+    },
+    {
+      "match": "Villarreal vs Psg",
+      "tournament": "Champions League",
+      "kickoff": "2026-11-03 21:00",
+      "pal": 36451,
+      "avv": 26000,
+      "market": "X2 + Over 2.5",
+      "odd": 1.73,
+      "notes": "Scontro tra due reparti offensivi devastanti (Over 2.5 puro @1.33). Superiorità qualitativa parigina con copertura pareggio con gol."
+    },
+    {
+      "match": "Feyenoord vs Inter",
+      "tournament": "Champions League",
+      "kickoff": "2026-11-03 21:00",
+      "pal": 36451,
+      "avv": 26125,
+      "market": "X2 + Over 2.5",
+      "odd": 1.93,
+      "notes": "De Kuip caldissimo ma l'Inter in ripartenza e sui calci piazzati ha un'efficacia micidiale contro le retroguardie olandesi aperte."
+    },
+    {
+      "match": "Bodo Glimt vs Lilla",
+      "tournament": "Champions League",
+      "kickoff": "2026-11-03 21:00",
+      "pal": 36451,
+      "avv": 25899,
+      "market": "1X + Over 2.5",
+      "odd": 1.87,
+      "notes": "Trappola artica all'Aspmyra Stadion sul campo sintetico dove il Bodo raramente perde e impone un ritmo frenetico a trazione anteriore."
+    }
+  ]
+}

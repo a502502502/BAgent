@@ -17,6 +17,7 @@ data/*
 !data/ticket_oggi.json
 !data/ticket_over25_oggi.json
 !data/ticket_cartellini_oggi.json
+!data/ticket_quota_alta_oggi.json
 !data/ticket_satellite_oggi.json
 !data/rosters_2026/
 !data/rosters_2026/*
