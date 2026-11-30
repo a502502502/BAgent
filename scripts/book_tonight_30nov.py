@@ -54,7 +54,7 @@ XSPORT_APP_URL = "https://www.netwin.it/xsportapp/xsport_desktop/"
 
 # Coppie (categoryId, tournamentId) note + candidati comuni su Netwin EPLAY24
 KNOWN_TOURNAMENT_CANDIDATES: Dict[str, List[Tuple[str, str]]] = {
-    "Serie A": [("21", "33"), ("31", "33"), ("1", "33"), ("1", "1"), ("21", "1")],
+    "Serie A": [("31", "33"), ("1", "33"), ("21", "33")],
     "LaLiga": [("32", "36"), ("3", "36")],
     "Super Lig": [("46", "62"), ("52", "62")],
     "Liga Portugal": [("44", "52"), ("44", "238")],
