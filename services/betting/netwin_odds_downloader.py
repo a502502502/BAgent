@@ -489,45 +489,68 @@ class NetwinOddsDownloader:
                     TOURNAMENT_ALIASES.get(t.lower().strip(), t) for t in target_tournaments
                 ]
 
-                # Espandi in un unico passaggio i paesi necessari se non già visibili
+                # Espandi tutti i paesi Tier-1 necessari nella sidebar sinistra
                 countries_to_expand = [
-                    "Portogallo", "Olanda", "Brasile", "Argentina", "Colombia",
-                    "Turchia", "Scozia", "Belgio", "Perù", "Ecuador", "Paraguay", "Cile", "Uruguay",
+                    "Italia", "Spagna", "Inghilterra", "Germania", "Francia",
+                    "Portogallo", "Olanda", "Turchia", "Danimarca", "Norvegia",
+                    "Polonia", "Romania", "Grecia", "Scozia", "Belgio",
+                    "Austria", "Svizzera", "Brasile", "Argentina", "Colombia",
                 ]
                 page.evaluate(
                     """(countries) => {
+                        const lowerC = countries.map(c => c.toLowerCase());
+                        const clicked = new Set();
                         for (const el of document.querySelectorAll("li, div, span, a")) {
-                            const t = (el.innerText || "").trim();
-                            if (/^[A-Za-zÀ-ÿ .()-]+[0-9]+$/.test(t) && countries.some(c => t.toLowerCase().startsWith(c.toLowerCase()))) {
+                            if (el.children.length > 2) continue;
+                            const raw = (el.innerText || "").replace(/\\s+/g, " ").trim();
+                            if (!raw || raw.length > 35) continue;
+                            const clean = raw.replace(/[0-9]+$/g, "").trim().toLowerCase();
+                            if (lowerC.includes(clean) && !clicked.has(clean)) {
+                                clicked.add(clean);
                                 el.click();
                             }
                         }
                     }""",
                     countries_to_expand,
                 )
-                page.wait_for_timeout(450)
+                page.wait_for_timeout(900)
 
                 # Clicca ogni torneo via Playwright locator con attesa adattiva (esce appena arriva getTorneoCentrale)
                 clicked_count = 0
+                url_to_label: Dict[str, str] = {}
                 for tourney in target_tournaments:
                     search_name = TOURNAMENT_ALIASES.get(tourney.lower().strip(), tourney)
                     try:
-                        btn = page.locator(f":text-matches('^{re.escape(search_name)}$', 'i')")
+                        btn = page.locator(f":text-matches('^{re.escape(search_name)}(\\\\s*[0-9]+)?$', 'i')")
                         if btn.count() == 0:
                             btn = page.locator(f":text-matches('{re.escape(search_name)}', 'i')")
                         if btn.count() == 0:
                             continue
-                        target_btn = btn.first
-                        if not target_btn.is_visible(timeout=1200):
+                        target_btn = None
+                        for i in range(min(btn.count(), 6)):
+                            cand = btn.nth(i)
+                            try:
+                                if cand.is_visible(timeout=400):
+                                    target_btn = cand
+                                    break
+                            except Exception:
+                                continue
+                        if target_btn is None:
                             continue
-                        prev_count = len(captured_payloads)
+                        prev_urls = set(captured_payloads.keys())
+                        target_btn.scroll_into_view_if_needed(timeout=1500)
                         target_btn.click(timeout=2000)
                         clicked_count += 1
                         t_start = time.time()
                         while time.time() - t_start < 3.0:
                             page.wait_for_timeout(150)
-                            if len(captured_payloads) > prev_count and (time.time() - last_rx_ts[0]) > 0.35:
+                            new_urls = set(captured_payloads.keys()) - prev_urls
+                            if new_urls and (time.time() - last_rx_ts[0]) > 0.35:
+                                for u in new_urls:
+                                    url_to_label[u] = tourney
                                 break
+                        for u in set(captured_payloads.keys()) - prev_urls:
+                            url_to_label.setdefault(u, tourney)
                     except Exception:
                         continue
 
@@ -536,7 +559,7 @@ class NetwinOddsDownloader:
                     f"(payload getTorneoCentrale catturati: {len(captured_payloads)})."
                 )
 
-                # Prepara tutte le coppie (cat_id, tourn_id) e scarica tutti gli aggregati in un unico Promise.all!
+                # Prepara tutte le coppie (cat_id, tourn_id) e scarica tutti gli aggregati in un unico ThreadPool!
                 tourn_entries = []
                 agg_requests = []
                 for idx, (url, payload) in enumerate(list(captured_payloads.items())):
@@ -547,8 +570,9 @@ class NetwinOddsDownloader:
                     t_label = (
                         payload.get("d", {}).get("IT")
                         or payload.get("dsl", {}).get("IT")
+                        or url_to_label.get(url)
                         or cat_label_map.get(str(cat_id))
-                        or (target_tournaments[idx] if idx < len(target_tournaments) else "Calcio Tier 1")
+                        or "Calcio Tier 1"
                     )
                     matches = self.parse_torneo_centrale_payload(payload, tournament_label=t_label)
                     tourn_entries.append((idx, cat_id, tourn_id, matches))
