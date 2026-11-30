@@ -217,14 +217,18 @@ class NetwinAutomator:
                         break
 
             if rows.count():
-                # Scegli la prima riga visibile (alcune omonime restano hidden nel DOM)
+                # Scegli la prima riga visibile escludendo le righe promo multi-partita ("A / B 30/11 / C / D")
                 row = None
                 for i in range(rows.count()):
                     candidate = rows.nth(i)
                     try:
-                        if candidate.is_visible():
-                            row = candidate
-                            break
+                        if not candidate.is_visible():
+                            continue
+                        row_txt = " ".join(candidate.inner_text().split())
+                        if row_txt.count(" / ") >= 2:
+                            continue
+                        row = candidate
+                        break
                     except Exception:
                         continue
                 if row is None:
@@ -242,6 +246,8 @@ class NetwinAutomator:
                             continue
                         text = " ".join(name.inner_text().split()).casefold()
                     except Exception:
+                        continue
+                    if text.count(" / ") >= 2:
                         continue
                     if text not in wanted and first_word.casefold() not in text:
                         continue
@@ -746,12 +752,30 @@ class NetwinAutomator:
         if line is None or self.page is None:
             return False
         token = re.sub(r"[^a-zA-Z0-9 ]", "", getattr(self, "_row_team", "")).split()
+        opp_token = re.sub(r"[^a-zA-Z0-9 ]", "", getattr(self, "_row_opponent", "")).split()
         rows = self.page.locator(".contenitoreRiga")
         if token:
-            rows = rows.filter(has_text=token[0])
+            rows = rows.filter(has_text=re.compile(token[0], re.I))
+        if opp_token:
+            narrowed = rows.filter(has_text=re.compile(opp_token[0], re.I))
+            if narrowed.count():
+                rows = narrowed
         if rows.count() == 0:
             return False
-        row = rows.first
+        row = None
+        for i in range(rows.count()):
+            cand = rows.nth(i)
+            try:
+                if not cand.is_visible():
+                    continue
+                if " ".join(cand.inner_text().split()).count(" / ") >= 2:
+                    continue
+                row = cand
+                break
+            except Exception:
+                continue
+        if row is None:
+            row = rows.first
         toggle = row.locator("button.dropdown-toggle").first
         toggle.click(timeout=3000)
         label = f"{line:g}"
