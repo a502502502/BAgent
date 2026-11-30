@@ -62,7 +62,7 @@ KNOWN_TOURNAMENT_CANDIDATES: Dict[str, List[Tuple[str, str]]] = {
 }
 
 # Specifica delle 6 selezioni di stasera (Lunedì 30 Novembre 2026)
-# Ogni selezione ha una lista ordinata di mercati preferiti: (agg_id, h, ce, match_desc_substr, desc_bet, desc_draw)
+# Ogni selezione ha una lista ordinata di mercati preferiti: (agg_id, cs, h, ce, match_desc_substr, desc_bet, desc_draw)
 TICKET_LEGS = [
     {
         "kickoff": "2026-11-30 18:30 CET",
@@ -72,8 +72,8 @@ TICKET_LEGS = [
         "label": "Lecce vs Atalanta",
         "market_label": "MultiGol 1-5 Casa",
         "market_candidates": [
-            (389, 327681, 1, "CASA", "MULTIGOL SQ. CASA", "1-5"),
-            (319, 150, 2, "", "U/O 1.5", "OVER"),
+            (389, 13652, 327681, 1, "CASA", "MULTIGOL SQ. CASA", "1-5"),
+            (319, 7989, 150, 2, "", "U/O 1.5", "OVER"),
         ],
     },
     {
@@ -84,9 +84,9 @@ TICKET_LEGS = [
         "label": "Besiktas vs Galatasaray",
         "market_label": "MultiGol 1-3 Casa",
         "market_candidates": [
-            (389, 196609, 1, "CASA", "MULTIGOL SQ. CASA", "1-3"),
-            (319, 250, 2, "", "U/O 2.5", "OVER"),
-            (319, 150, 2, "", "U/O 1.5", "OVER"),
+            (389, 13652, 196609, 1, "CASA", "MULTIGOL SQ. CASA", "1-3"),
+            (319, 7989, 250, 2, "", "U/O 2.5", "OVER"),
+            (319, 7989, 150, 2, "", "U/O 1.5", "OVER"),
         ],
     },
     {
@@ -97,7 +97,7 @@ TICKET_LEGS = [
         "label": "Cagliari vs Milan",
         "market_label": "Over 1.5",
         "market_candidates": [
-            (319, 150, 2, "", "U/O 1.5", "OVER"),
+            (319, 7989, 150, 2, "", "U/O 1.5", "OVER"),
         ],
     },
     {
@@ -108,8 +108,8 @@ TICKET_LEGS = [
         "label": "Espanyol vs Getafe",
         "market_label": "MultiGol 1-4 Casa",
         "market_candidates": [
-            (389, 262145, 1, "CASA", "MULTIGOL SQ. CASA", "1-4"),
-            (389, 327681, 1, "CASA", "MULTIGOL SQ. CASA", "1-5"),
+            (389, 13652, 262145, 1, "CASA", "MULTIGOL SQ. CASA", "1-4"),
+            (389, 13652, 327681, 1, "CASA", "MULTIGOL SQ. CASA", "1-5"),
         ],
     },
     {
@@ -120,8 +120,8 @@ TICKET_LEGS = [
         "label": "Benfica vs Famalicao",
         "market_label": "MultiGol 1-3 Casa",
         "market_candidates": [
-            (389, 196609, 1, "CASA", "MULTIGOL SQ. CASA", "1-3"),
-            (319, 150, 2, "", "U/O 1.5", "OVER"),
+            (389, 13652, 196609, 1, "CASA", "MULTIGOL SQ. CASA", "1-3"),
+            (319, 7989, 150, 2, "", "U/O 1.5", "OVER"),
         ],
     },
     {
@@ -132,8 +132,8 @@ TICKET_LEGS = [
         "label": "Casa Pia vs Braga",
         "market_label": "Over 1.5",
         "market_candidates": [
-            (319, 150, 2, "", "U/O 1.5", "OVER"),
-            (389, 196609, 1, "OSPITE", "MULTIGOL SQ. OSPITE", "1-3"),
+            (319, 7989, 150, 2, "", "U/O 1.5", "OVER"),
+            (389, 13653, 196609, 1, "OSPITE", "MULTIGOL SQ. OSPITE", "1-3"),
         ],
     },
 ]
@@ -270,7 +270,7 @@ def resolve_selection(
     tid: str,
     leg: Dict[str, Any],
 ) -> Optional[Tuple[Dict[str, Any], float, str]]:
-    for agg_id, target_h, target_ce, desc_substr, desc_bet, desc_draw in leg["market_candidates"]:
+    for agg_id, target_cs, target_h, target_ce, desc_substr, desc_bet, desc_draw in leg["market_candidates"]:
         data = fetch_torneo_centrale(cid, tid, agg_id)
         if not data or not data.get("avs"):
             continue
@@ -285,15 +285,16 @@ def resolve_selection(
         target_scs = None
         target_eq = None
         for scs in ev.get("scs", []):
+            if scs.get("cs") != target_cs or scs.get("h") != target_h:
+                continue
             scs_desc = str(scs.get("d") or "").upper()
             if desc_substr and desc_substr.upper() not in scs_desc:
                 continue
-            if scs.get("h") == target_h:
-                for eq in scs.get("eqs", []):
-                    if eq.get("ce") == target_ce and int(eq.get("q", 0)) > 100:
-                        target_scs = scs
-                        target_eq = eq
-                        break
+            for eq in scs.get("eqs", []):
+                if eq.get("ce") == target_ce and int(eq.get("q", 0)) > 100:
+                    target_scs = scs
+                    target_eq = eq
+                    break
             if target_eq:
                 break
 
@@ -312,6 +313,8 @@ def resolve_selection(
         ts = ev.get("ts") or "20261130 20:00:00"
         bid = ev.get("bid") or 0
         tourn_name = leg["tournament"]
+        real_cid = int(ev.get("c") or data.get("c") or cid)
+        real_tid = int(ev.get("t") or data.get("t") or tid)
 
         sel = {
             "pal": pal,
@@ -341,16 +344,16 @@ def resolve_selection(
             "descSport": "Calcio",
             "descTournament": tourn_name,
             "sportId": 1,
-            "tournamentId": int(tid),
+            "tournamentId": real_tid,
             "timestamp": ts,
             "matchData": {
-                "urlPath": f"calcio/{tourn_name.lower().replace(' ', '-')}/{desc_event.lower().replace(' - ', '-vs-').replace(' ', '-')}_1_{cid}_{tid}_{pal}_{avv}",
+                "urlPath": f"calcio/{tourn_name.lower().replace(' ', '-')}/{desc_event.lower().replace(' - ', '-vs-').replace(' ', '-')}_1_{real_cid}_{real_tid}_{pal}_{avv}",
                 "urlPathSeo": f"calcio/{tourn_name.lower().replace(' ', '-')}/{desc_event.lower().replace(' - ', '-vs-').replace(' ', '-')}",
                 "urlPathSeoSettings": {"nf": True},
                 "isLive": False,
                 "sportRef": 1,
-                "categoryRef": int(cid),
-                "tournamentRef": int(tid),
+                "categoryRef": real_cid,
+                "tournamentRef": real_tid,
                 "id": bid,
             },
         }
@@ -410,11 +413,15 @@ def reserve_ticket(selections: List[Dict[str, Any]], stake_eur: float) -> Tuple[
     encoded_body = urllib.parse.quote(raw_json).encode("utf-8")
     url = "https://www.netwin.it/XSportDatastore/reserveTicket?systemCode=EPLAY24&lingua=IT&phoneNumber=&hash=&token="
     req = urllib.request.Request(url, data=encoded_body, headers=HEADERS, method="POST")
-    with urllib.request.urlopen(req, context=ctx, timeout=12) as r:
-        resp_data = json.loads(r.read().decode("utf-8"))
-        if resp_data.get("code") == 0 and resp_data.get("object", {}).get("reservationCode"):
-            return str(resp_data["object"]["reservationCode"]), total_odd_rounded
-        raise RuntimeError(f"reserveTicket failed: {resp_data}")
+    try:
+        with urllib.request.urlopen(req, context=ctx, timeout=12) as r:
+            resp_data = json.loads(r.read().decode("utf-8"))
+            if resp_data.get("code") == 0 and resp_data.get("object", {}).get("reservationCode"):
+                return str(resp_data["object"]["reservationCode"]), total_odd_rounded
+            raise RuntimeError(f"reserveTicket failed: {resp_data}")
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="ignore")
+        raise RuntimeError(f"HTTP {e.code} da reserveTicket: {body[:500]}") from e
 
 
 def main():
