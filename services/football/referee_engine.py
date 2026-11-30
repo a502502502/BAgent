@@ -14,7 +14,9 @@ root_dir = Path(__file__).resolve().parent.parent.parent
 if str(root_dir) not in sys.path:
     sys.path.insert(0, str(root_dir))
 
-DEFAULT_DB_PATH = root_dir / "storage" / "database" / "bagent.db"
+DEFAULT_DB_PATH = root_dir / "data" / "bagent.db"
+if not DEFAULT_DB_PATH.exists() and (root_dir / "storage" / "database" / "bagent.db").exists():
+    DEFAULT_DB_PATH = root_dir / "storage" / "database" / "bagent.db"
 
 @dataclass
 class RefereeProfile:

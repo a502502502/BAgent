@@ -136,7 +136,7 @@ def test_priced_markets_stay_on_the_board_with_a_verdict(tmp_path):
 def test_flashscore_live_feed_becomes_a_snapshot_with_minute_score_and_cards():
     feed = (
         "~AA÷ABC123¬AE÷Home FC¬AF÷Away FC¬AB÷12¬AC÷67¬AG÷1¬AH÷0¬"
-        "BA÷2¬BB÷1¬GRA÷1¬GRB÷0¬BC÷1¬BD÷0¬"
+        "BA÷1¬BB÷0¬GRA÷1¬GRB÷0¬BC÷0¬BD÷0¬"
         "~AA÷LATER99¬AE÷Non Live¬AF÷Domani¬AB÷1¬AC÷¬AG÷¬AH÷¬"
         "~AA÷ADDED3¬AE÷Late Home¬AF÷Late Away¬AB÷13¬AC÷90+3¬AG÷2¬AH÷2¬"
     )
@@ -147,7 +147,8 @@ def test_flashscore_live_feed_becomes_a_snapshot_with_minute_score_and_cards():
     assert live.match_name == "Home FC vs Away FC"
     assert live.minute == 67
     assert (live.home_goals, live.away_goals) == (1, 0)
-    assert (live.home_yellow_cards, live.away_yellow_cards) == (2, 1)
+    # I gialli arrivano dal feed stats df_st_1_<id>, non dal feed delta (dove BA/BB sono i gol 1°T)
+    assert (live.home_yellow_cards, live.away_yellow_cards) == (0, 0)
     assert (live.home_red_cards, live.away_red_cards) == (1, 0)
     assert (live.ht_home_goals, live.ht_away_goals) == (1, 0)
     added = by_id["ADDED3"]

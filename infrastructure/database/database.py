@@ -4,18 +4,13 @@ from pathlib import Path
 
 class Database:
 
-    def __init__(self):
-
-        from config.settings import DATABASE
-
-
-
-self.connection = sqlite3.connect(DATABASE)
+    def __init__(self, db_path=None):
+        if db_path is None:
+            from config.settings import DATABASE
+            db_path = DATABASE
 
         self.connection = sqlite3.connect(db_path)
-
         self.cursor = self.connection.cursor()
-
         self.create_tables()
 
     def create_tables(self):

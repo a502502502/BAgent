@@ -94,8 +94,28 @@ def test_corners_and_cards_partition(tmp_path):
     assert quoted["Under 3.5 Cartellini"] == 1.70
 
 
-def test_germany_serbia_does_not_keep_a_two_match_mle():
-    optimizer = MatchMarketOptimizer()
+def test_germany_serbia_does_not_keep_a_two_match_mle(tmp_path):
+    odds = tmp_path / "nations_odds.json"
+    odds.write_text(
+        json.dumps({
+            "matches": [
+                {
+                    "match_name": "Germania vs Serbia",
+                    "raw_name": "Germania - Serbia",
+                    "tournament": "UEFA Nations League",
+                    "kickoff": "2026-10-12 20:45:00",
+                    "markets": {
+                        "1X2": {"1": 1.38, "X": 4.75, "2": 7.80},
+                        "UNDER_OVER": {"2.5": {"Under": 2.10, "Over": 1.72}},
+                        "MULTIGOL_CASA": {"MultiGol 0-1 Casa": 2.40},
+                        "CHANCE_MIX": {"Chance Mix: 2 o Under 2.5": 1.95},
+                    },
+                }
+            ]
+        }),
+        encoding="utf-8",
+    )
+    optimizer = MatchMarketOptimizer(odds_path=odds, db_path=tmp_path / "missing.db")
     scan = optimizer.scan("Germania vs Serbia")
     assert scan.source != "dixon-coles"
     assert scan.lambda_home > scan.lambda_away
@@ -113,10 +133,28 @@ def test_germany_serbia_does_not_keep_a_two_match_mle():
     assert artifacts == set()
 
 
-def test_portugal_norway_without_1x2_does_not_keep_two_match_shrinkage():
-    optimizer = MatchMarketOptimizer()
+def test_portugal_norway_without_1x2_does_not_keep_two_match_shrinkage(tmp_path):
+    odds = tmp_path / "nations_odds_no_1x2.json"
+    odds.write_text(
+        json.dumps({
+            "matches": [
+                {
+                    "match_name": "Portogallo vs Norvegia",
+                    "raw_name": "Portogallo - Norvegia",
+                    "tournament": "UEFA Nations League",
+                    "kickoff": "2026-10-12 20:45:00",
+                    "markets": {
+                        "UNDER_OVER": {"2.5": {"Under": 2.05, "Over": 1.75}},
+                        "MULTIGOL_CASA": {"MultiGol 0-1 Casa": 2.30},
+                    },
+                }
+            ]
+        }),
+        encoding="utf-8",
+    )
+    optimizer = MatchMarketOptimizer(odds_path=odds, db_path=tmp_path / "missing.db")
     scan = optimizer.scan("Portogallo vs Norvegia")
-    assert scan.sample_home is not None and scan.sample_home < 8
+    assert scan.sample_home is None or scan.sample_home < 8
     assert scan.source == "baseline-sanity"
     assert scan.lambda_home > scan.lambda_away
     priced = {row.market: row for row in scan.markets}

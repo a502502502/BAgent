@@ -21,3 +21,9 @@ vcrpy>=6.0
 
 # --- Fonti dati aggiuntive (ClubElo, Understat, FBref, MatchHistory) ---
 soccerdata>=1.8.8
+
+# --- Dipendenze ML, HTTP e Parsing usate da servizi e test ---
+joblib>=1.3.0
+scikit-learn>=1.4.0
+httpx>=0.27.0
+beautifulsoup4>=4.12.0

@@ -2,7 +2,7 @@ import sys
 import time
 from pathlib import Path
 
-root = Path("C:/Users/demarj/.gemini/antigravity/scratch/BAgent")
+root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root))
 
 from services.betting.netwin_automator import NetwinAutomator

@@ -2,7 +2,7 @@ import sqlite3
 import json
 from pathlib import Path
 
-root = Path("C:/Users/demarj/.gemini/antigravity/scratch/BAgent")
+root = Path(__file__).resolve().parent.parent
 db_path = root / "storage" / "database" / "bagent.db"
 tickets_file = root / "data" / "active_user_tickets.json"
 

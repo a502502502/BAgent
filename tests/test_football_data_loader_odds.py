@@ -1,4 +1,5 @@
-﻿from pathlib import Path
+from pathlib import Path
+import pytest
 
 from services.football_data_loader import (
     FootballDataLoader,
@@ -7,6 +8,11 @@ from services.football_data_loader import (
 
 FIXTURE = Path(
     "data/football/raw/E0_2025_2026.csv"
+)
+
+pytestmark = pytest.mark.skipif(
+    not FIXTURE.exists(),
+    reason="Raw local CSV data/football/raw/E0_2025_2026.csv not present",
 )
 
 

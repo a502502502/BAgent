@@ -19,7 +19,9 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-DB_PATH = ROOT / "storage" / "database" / "bagent.db"
+DB_PATH = ROOT / "data" / "bagent.db"
+if not DB_PATH.exists() and (ROOT / "storage" / "database" / "bagent.db").exists():
+    DB_PATH = ROOT / "storage" / "database" / "bagent.db"
 WEB_DIR = ROOT / "web_mobile"
 
 app = FastAPI(

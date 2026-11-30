@@ -1,1 +1,1 @@
-CLAUDE.md
+GEMINI.md

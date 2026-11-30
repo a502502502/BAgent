@@ -12,16 +12,28 @@ Utilizzo:
     conn = get_db()  # apre/crea bagent.db
 """
 
+import shutil
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path(__file__).parent.parent.parent / "data" / "bagent.db"
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+DB_PATH = ROOT_DIR / "data" / "bagent.db"
+STORAGE_DB_PATH = ROOT_DIR / "storage" / "database" / "bagent.db"
+
+
+def resolve_db_path(db_path: Path = DB_PATH) -> Path:
+    """Restituisce data/bagent.db, clonandolo da storage/database/bagent.db se assente su un clone pulito."""
+    if db_path == DB_PATH and not db_path.exists() and STORAGE_DB_PATH.exists():
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(STORAGE_DB_PATH, db_path)
+    return db_path
 
 
 def get_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
     """Apre la connessione al DB, crea le tabelle se non esistono."""
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(db_path)
+    resolved = resolve_db_path(db_path)
+    resolved.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(resolved)
     conn.row_factory = sqlite3.Row
     _create_tables(conn)
     return conn

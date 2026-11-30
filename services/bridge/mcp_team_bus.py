@@ -26,7 +26,9 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-DB_PATH = ROOT / "storage" / "database" / "bagent.db"
+DB_PATH = ROOT / "data" / "bagent.db"
+if not DB_PATH.exists() and (ROOT / "storage" / "database" / "bagent.db").exists():
+    DB_PATH = ROOT / "storage" / "database" / "bagent.db"
 CHAT_MD_PATH = ROOT / "docs" / "SHARED_CHAT.md"
 
 def init_chat_db():
