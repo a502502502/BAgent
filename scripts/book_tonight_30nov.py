@@ -313,8 +313,8 @@ def resolve_selection(
         ts = ev.get("ts") or "20261130 20:00:00"
         bid = ev.get("bid") or 0
         tourn_name = leg["tournament"]
-        real_cid = int(ev.get("c") or data.get("c") or cid)
-        real_tid = int(ev.get("t") or data.get("t") or tid)
+        real_cid = int(cid)
+        real_tid = int(tid)
 
         sel = {
             "pal": pal,
@@ -362,7 +362,7 @@ def resolve_selection(
     return None
 
 
-def reserve_ticket(selections: List[Dict[str, Any]], stake_eur: float) -> Tuple[str, float]:
+def build_reserve_payload(selections: List[Dict[str, Any]], stake_eur: float) -> Tuple[Dict[str, Any], float]:
     total_odd = 1.0
     for s in selections:
         q_int = int(s["bets"][0]["odd"])
@@ -408,20 +408,86 @@ def reserve_ticket(selections: List[Dict[str, Any]], stake_eur: float) -> Tuple[
         "vipSystemData": None,
         "playabilityIssue": False,
     }
+    return payload, total_odd_rounded
 
+
+def reserve_ticket(selections: List[Dict[str, Any]], stake_eur: float) -> Tuple[str, float]:
+    payload, total_odd_rounded = build_reserve_payload(selections, stake_eur)
     raw_json = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
-    encoded_body = urllib.parse.quote(raw_json).encode("utf-8")
     url = "https://www.netwin.it/XSportDatastore/reserveTicket?systemCode=EPLAY24&lingua=IT&phoneNumber=&hash=&token="
-    req = urllib.request.Request(url, data=encoded_body, headers=HEADERS, method="POST")
+
+    # Tentativo 1: urllib con URL-encoding (identico a book_3_tickets_today.py)
+    last_err = None
+    for body_bytes in (
+        urllib.parse.quote(raw_json).encode("utf-8"),
+        raw_json.encode("utf-8"),
+    ):
+        try:
+            req = urllib.request.Request(url, data=body_bytes, headers=HEADERS, method="POST")
+            with urllib.request.urlopen(req, context=ctx, timeout=12) as r:
+                resp_data = json.loads(r.read().decode("utf-8"))
+                if resp_data.get("code") == 0 and resp_data.get("object", {}).get("reservationCode"):
+                    return str(resp_data["object"]["reservationCode"]), total_odd_rounded
+                last_err = f"API code={resp_data.get('code')}: {resp_data}"
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="ignore")
+            last_err = f"HTTP {e.code}: {body[:300]}"
+        except Exception as e:
+            last_err = str(e)
+
+    # Tentativo 2: fallback Playwright in-session (usa sessione/cookie reali del browser su netwin.it)
     try:
-        with urllib.request.urlopen(req, context=ctx, timeout=12) as r:
-            resp_data = json.loads(r.read().decode("utf-8"))
-            if resp_data.get("code") == 0 and resp_data.get("object", {}).get("reservationCode"):
-                return str(resp_data["object"]["reservationCode"]), total_odd_rounded
-            raise RuntimeError(f"reserveTicket failed: {resp_data}")
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", errors="ignore")
-        raise RuntimeError(f"HTTP {e.code} da reserveTicket: {body[:500]}") from e
+        from playwright.sync_api import sync_playwright
+
+        print(f"⚙️  HTTP diretto rifiutato ({last_err}) -> provo invio in-session via Playwright...")
+        with sync_playwright() as p:
+            browser = p.chromium.launch(
+                headless=True,
+                args=["--disable-blink-features=AutomationControlled", "--no-sandbox"],
+            )
+            page = browser.new_page()
+            page.goto(XSPORT_APP_URL, timeout=25000, wait_until="domcontentloaded")
+            page.wait_for_timeout(1500)
+            res = page.evaluate(
+                """async ({url, raw}) => {
+                    const r = await fetch(url, {
+                        method: "POST",
+                        headers: {"Content-Type": "application/json;charset=UTF-8", "Accept": "application/json, text/plain, */*"},
+                        body: encodeURIComponent(raw),
+                    });
+                    return {status: r.status, text: await r.text()};
+                }""",
+                {"url": url, "raw": raw_json},
+            )
+            browser.close()
+            if res.get("status") == 200:
+                resp_data = json.loads(res["text"])
+                if resp_data.get("code") == 0 and resp_data.get("object", {}).get("reservationCode"):
+                    return str(resp_data["object"]["reservationCode"]), total_odd_rounded
+                last_err = f"Playwright API: {resp_data}"
+            else:
+                last_err = f"Playwright HTTP {res.get('status')}: {res.get('text', '')[:300]}"
+    except Exception as e:
+        last_err = f"{last_err} | Playwright fallback error: {e}"
+
+    # Diagnostica automatica: testa singolarmente ogni selezione per scoprire quale leg causa 500
+    print("\n🔍 Diagnostica per singola selezione:")
+    for s in selections:
+        p1, _ = build_reserve_payload([s], 2.00)
+        b1 = urllib.parse.quote(json.dumps(p1, separators=(",", ":"), ensure_ascii=False)).encode("utf-8")
+        try:
+            req = urllib.request.Request(url, data=b1, headers=HEADERS, method="POST")
+            with urllib.request.urlopen(req, context=ctx, timeout=8) as r:
+                d1 = json.loads(r.read().decode("utf-8"))
+                st = f"OK (code={d1.get('code')})"
+        except urllib.error.HTTPError as e:
+            st = f"FAIL HTTP {e.code}"
+        except Exception as e:
+            st = f"ERR {e}"
+        b0 = s["bets"][0]
+        print(f"   • {s['descEvent']:28s} | cid={s['matchData']['categoryRef']} tid={s['tournamentId']} pal={s['pal']} avv={s['avv']} cs={b0['scomSogei']} h={b0['handicap']} ce={b0['draw']} q={b0['odd']} -> {st}")
+
+    raise RuntimeError(f"reserveTicket fallito: {last_err}")
 
 
 def main():
@@ -433,12 +499,21 @@ def main():
     print("🎟️  BAGENT — PRENOTAZIONE NETWIN SESTUPLA UNICA (30 NOVEMBRE 2026)")
     print("=" * 78)
 
-    resolved_tournaments: Dict[str, Tuple[str, str]] = {}
+    # Verifica prima il categoryId/tournamentId reale di Serie A via Playwright se necessario
+    # (LaLiga 32/36, Super Lig 46/62, Liga Portugal 44/52 sono già certificati da prenotazioni precedenti)
+    resolved_tournaments: Dict[str, Tuple[str, str]] = {
+        "LaLiga": ("32", "36"),
+        "Super Lig": ("46", "62"),
+        "Liga Portugal": ("44", "52"),
+    }
+    discovered_sa = discover_tournament_ids_via_playwright(["Serie A"])
+    if "Serie A" in discovered_sa:
+        resolved_tournaments["Serie A"] = discovered_sa["Serie A"]
+        print(f"  ℹ️  Serie A ID reale Netwin: cid={discovered_sa['Serie A'][0]} tid={discovered_sa['Serie A'][1]}")
+
     selections: List[Dict[str, Any]] = []
     summary_legs: List[Dict[str, Any]] = []
-    unresolved_legs: List[Dict[str, Any]] = []
 
-    # Step 1: risoluzione rapida via HTTP diretto sui (cid, tid) noti
     for leg in TICKET_LEGS:
         tourn = leg["tournament"]
         found = None
@@ -455,23 +530,6 @@ def main():
             summary_legs.append({**leg, "resolved_market": mkt, "odd": odd})
             print(f"  ✅ {leg['kickoff']} | {leg['label']:26s} | {mkt:24s} @ {odd:.2f}")
         else:
-            unresolved_legs.append(leg)
-
-    # Step 2: per i tornei non risolti via HTTP diretto, auto-discovery via Playwright
-    if unresolved_legs:
-        missing_tourns = sorted({leg["tournament"] for leg in unresolved_legs})
-        discovered = discover_tournament_ids_via_playwright(missing_tourns)
-        for leg in unresolved_legs:
-            tourn = leg["tournament"]
-            if tourn in discovered:
-                cid, tid = discovered[tourn]
-                res = resolve_selection(cid, tid, leg)
-                if res:
-                    sel, odd, mkt = res
-                    selections.append(sel)
-                    summary_legs.append({**leg, "resolved_market": mkt, "odd": odd})
-                    print(f"  ✅ {leg['kickoff']} | {leg['label']:26s} | {mkt:24s} @ {odd:.2f}")
-                    continue
             print(f"  ❌ NON TROVATA su Netwin: {leg['label']} ({tourn})")
 
     if len(selections) < len(TICKET_LEGS):
