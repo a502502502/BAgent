@@ -11,6 +11,7 @@ Supporta:
 
 from __future__ import annotations
 import json
+import re
 import time
 import logging
 from pathlib import Path
@@ -506,37 +507,34 @@ class NetwinOddsDownloader:
                 )
                 page.wait_for_timeout(450)
 
-                # Clicca tutti i tornei richiesti in un'unica passata JS
-                clicked_count = page.evaluate(
-                    """(targets) => {
-                        let clicked = 0;
-                        const lowerTargets = targets.map(t => t.toLowerCase().trim());
-                        const seen = new Set();
-                        for (const el of document.querySelectorAll("li, div, span, a")) {
-                            if (el.children.length === 0) {
-                                const t = (el.innerText || "").trim();
-                                const tl = t.toLowerCase();
-                                if (lowerTargets.some(lt => tl === lt || tl.includes(lt))) {
-                                    if (!seen.has(tl)) {
-                                        seen.add(tl);
-                                        el.click();
-                                        clicked++;
-                                    }
-                                }
-                            }
-                        }
-                        return clicked;
-                    }""",
-                    search_names,
-                )
-                logger.info(f"[TURBO] Selezionati {clicked_count} tornei in batch su Netwin.")
+                # Clicca ogni torneo via Playwright locator con attesa adattiva (esce appena arriva getTorneoCentrale)
+                clicked_count = 0
+                for tourney in target_tournaments:
+                    search_name = TOURNAMENT_ALIASES.get(tourney.lower().strip(), tourney)
+                    try:
+                        btn = page.locator(f":text-matches('^{re.escape(search_name)}$', 'i')")
+                        if btn.count() == 0:
+                            btn = page.locator(f":text-matches('{re.escape(search_name)}', 'i')")
+                        if btn.count() == 0:
+                            continue
+                        target_btn = btn.first
+                        if not target_btn.is_visible(timeout=1200):
+                            continue
+                        prev_count = len(captured_payloads)
+                        target_btn.click(timeout=2000)
+                        clicked_count += 1
+                        t_start = time.time()
+                        while time.time() - t_start < 3.0:
+                            page.wait_for_timeout(150)
+                            if len(captured_payloads) > prev_count and (time.time() - last_rx_ts[0]) > 0.35:
+                                break
+                    except Exception:
+                        continue
 
-                # Attesa adattiva: esce appena le risposte getTorneoCentrale si stabilizzano
-                t_start = time.time()
-                while time.time() - t_start < 2.8:
-                    page.wait_for_timeout(180)
-                    if captured_payloads and (time.time() - last_rx_ts[0]) > 0.55:
-                        break
+                logger.info(
+                    f"[TURBO] Selezionati {clicked_count}/{len(target_tournaments)} tornei su Netwin "
+                    f"(payload getTorneoCentrale catturati: {len(captured_payloads)})."
+                )
 
                 # Prepara tutte le coppie (cat_id, tourn_id) e scarica tutti gli aggregati in un unico Promise.all!
                 tourn_entries = []
@@ -619,6 +617,9 @@ class NetwinOddsDownloader:
         return all_results
 
     def _save_live_odds(self, matches: List[Dict[str, Any]]):
+        if not matches:
+            logger.warning(f"Nessuna partita scaricata da Netwin: mantengo intatto {LIVE_ODDS_FILE} senza azzerarlo.")
+            return
         try:
             existing = {}
             if LIVE_ODDS_FILE.exists():
