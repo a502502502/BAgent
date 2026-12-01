@@ -385,7 +385,11 @@ def scan_netwin_matches(
                     verdict=verdict,
                 )
             )
-    gems.sort(key=lambda gem: gem.edge, reverse=True)
+    from services.analysis.statistical_combo import statistical_score
+    gems.sort(
+        key=lambda gem: (statistical_score(gem.probability, gem.book_odd), gem.probability),
+        reverse=True,
+    )
     return gems
 
 

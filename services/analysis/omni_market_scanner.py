@@ -113,10 +113,12 @@ class OmniMarketScanner:
     ) -> float:
         """
         Calcola il Balanced Safety Score (BSS):
-        Trova il sweet spot tra Alta Probabilità + Quota Efficace + Edge Reale + Respiro a 90'
+        Equilibrio tra Alta Probabilità + Quota Efficace + Respiro a 90'
         e moltiplicatore empirico di efficacia da TipsterIntelligenceEngine.
+        L'edge è esclusivamente informativo e NON entra nel calcolo del BSS.
         """
-        if edge < 0.03 or p_real < 0.65:
+        del edge
+        if p_real < 0.65:
             return 0.0
 
         # Quota Utility Factor (premio range ideale 1.28 - 1.65)
@@ -150,8 +152,8 @@ class OmniMarketScanner:
             except Exception:
                 tipster_factor = 1.0
 
-        # BSS formula moltiplicata per il fattore empirico
-        bss = (p_real ** 1.6) * (1.0 + edge) * q_factor * res_factor * tipster_factor * 100.0
+        # BSS formula esclusivamente su probabilità, quota, resilienza e fattore empirico (zero impatto dell'edge)
+        bss = (p_real ** 1.6) * q_factor * res_factor * tipster_factor * 100.0
         return round(bss, 2)
 
     def scan_fixture(

@@ -51,6 +51,7 @@ from services.betting.strict_ticket_pipeline import (
     _fold_team,
     _KNOWN_TEAM_ALIASES,
 )
+from services.analysis.statistical_combo import statistical_score
 from services.football.reality_gate_guardian import RealityGateGuardian
 from services.betting.kelly_staking_engine import KellyStakingEngine
 
@@ -383,8 +384,8 @@ def step5_build_candidates(
 
             edge = (prob * odd_val) - 1.0
 
-            # Criterio di ammissione: prob >= 72% ed edge >= 4% (o edge positivo con prob >= 75%)
-            if prob < 0.68 or edge < -0.05:
+            # Edge è esclusivamente informativo: non filtra e non entra nei calcoli di ranking
+            if prob < 0.68:
                 continue
 
             sixth_sense_txt = (
@@ -411,13 +412,13 @@ def step5_build_candidates(
             if not audit_ok:
                 continue
 
-            # Pre-validazione singola gamba con StrictTicketPipeline
+            # Pre-validazione singola selezione con StrictTicketPipeline
             val_rep = pipeline.validate_candidate(cand)
             if not val_rep.passed:
                 continue
 
-            # Priorità basata su combinazione di edge ed affidabilità probabilità
-            score = (edge * 2.0) + (prob * 1.5)
+            # Priorità esclusivamente statistica su probabilità reale e quota (zero impatto dell'edge)
+            score = statistical_score(prob, odd_val)
             candidates_pool.append((score, cand))
 
     # Regola 5.6: Max 4 selezioni, stessa partita una sola volta, deduplicazione e diversificazione (max 2 per tipo di mercato)
@@ -455,7 +456,7 @@ def step6_and_7_validate_and_save(
 
     if not candidates:
         print("❌ Nessuna selezione idonea trovata per la giornata odierna.")
-        print("   Motivo: Nessun match soddisfa congiuntamente xG certificati 2026, orario futuro ed edge positivo.")
+        print("   Motivo: Nessun match soddisfa congiuntamente xG certificati 2026 e orario futuro.")
         if output_path.exists():
             output_path.unlink()
         return False

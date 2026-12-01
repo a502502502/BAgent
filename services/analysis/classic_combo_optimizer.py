@@ -63,11 +63,10 @@ class ComboSelection:
     @property
     def score(self) -> float:
         """
-        Punteggio composito per il ranking:
-        Score = (model_prob ^ 0.6) * (1 + max(-0.2, edge))
+        Punteggio statistico per il ranking basato esclusivamente sulla probabilità reale.
+        L'edge è solo informativo e non entra nel calcolo.
         """
-        ev_factor = 1.0 + max(-0.2, self.edge)
-        return (self.model_prob ** 0.6) * ev_factor
+        return self.model_prob
 
 
 class ClassicComboOptimizer:
@@ -472,10 +471,10 @@ class ClassicComboOptimizer:
         # Filtra per i requisiti:
         # 1. Quota nel target [min_quota, max_quota]
         # 2. Probabilità minima model_prob >= min_prob
-        # 3. Edge tollerato (EV >= -0.06 per non scartare quote vicine al fair value)
+        # (L'edge è solo informativo e non esclude alcuna selezione)
         filtered = [
             c for c in all_combos
-            if self.min_quota <= c.odd <= self.max_quota and c.model_prob >= self.min_prob and c.edge >= -0.06
+            if self.min_quota <= c.odd <= self.max_quota and c.model_prob >= self.min_prob
         ]
 
         # Ordina per score composito decrescente

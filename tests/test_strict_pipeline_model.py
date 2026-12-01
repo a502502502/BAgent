@@ -88,7 +88,7 @@ def test_probability_comes_from_the_engine_not_the_caller():
     assert report.real_probability != candidate.estimated_p_90
 
 
-def test_stake_follows_fractional_kelly():
+def test_stake_depends_on_probability_and_caps_at_eight_percent():
     pipeline = StrictTicketPipeline()
     stake = pipeline.calculate_recommended_stake(
         current_bankroll=100.0,
@@ -96,19 +96,27 @@ def test_stake_follows_fractional_kelly():
         num_selections=2,
         estimated_prob=0.40,
     )
-    assert stake == 2.5
+    assert stake == 3.0
     assert stake <= 8.0
 
 
-def test_negative_edge_stake_is_zero():
+def test_negative_edge_does_not_zero_or_change_stake():
     pipeline = StrictTicketPipeline()
-    stake = pipeline.calculate_recommended_stake(
+    stake_low_odd = pipeline.calculate_recommended_stake(
         current_bankroll=100.0,
-        total_odds=2.0,
+        total_odds=1.20,
         num_selections=1,
-        estimated_prob=0.20,
+        estimated_prob=0.60,
     )
-    assert stake == 0.0
+    stake_high_odd = pipeline.calculate_recommended_stake(
+        current_bankroll=100.0,
+        total_odds=2.50,
+        num_selections=1,
+        estimated_prob=0.60,
+    )
+    assert stake_low_odd > 0.0
+    assert stake_low_odd == stake_high_odd
+    assert stake_low_odd <= 8.0
 
 
 def test_same_match_markets_use_the_intersection_not_the_product():

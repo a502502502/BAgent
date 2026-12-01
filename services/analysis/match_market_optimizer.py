@@ -279,10 +279,8 @@ class MatchMarketOptimizer:
         return tuple(
             row for row in self._require().markets
             if row.odd is not None
-            and row.edge is not None
             and row.probability >= min_probability
             and 1.25 <= row.odd <= 1.80
-            and row.edge > 0
         )
 
     def find_alternative_combos(self, target_single_family: str = "1X2") -> tuple[ComboAlternative, ...]:

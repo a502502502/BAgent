@@ -180,7 +180,7 @@ _KNOWN_TEAM_ALIASES: dict[str, str] = {
     "athletico paranaense": "athletico",
     "bragantino": "bragantino",
     "red bull bragantino": "bragantino",
-    # Europa Tier 1 (Netwin IT -> FootyStats canonical)
+    # Europa Tier 1 (Netwin IT -> FootyStats / Football-Data canonical)
     "lilla": "lille",
     "nizza": "nice",
     "sporting": "sporting cp",
@@ -188,6 +188,29 @@ _KNOWN_TEAM_ALIASES: dict[str, str] = {
     "konyaspor club": "konyaspor",
     "psg": "psg",
     "paris saint germain": "psg",
+    "coventry city": "coventry",
+    "ipswich town": "ipswich",
+    "leeds united": "leeds",
+    "newcastle united": "newcastle",
+    "hull city": "hull",
+    "barcellona": "barcelona",
+    "siviglia": "sevilla",
+    "espanyol": "espanol",
+    "rayo vallecano": "vallecano",
+    "racing santander": "santander",
+    "deportivo la coruna": "la coruna",
+    "cf malaga": "malaga",
+    "lipsia": "rb leipzig",
+    "eintracht francoforte": "eintracht frankfurt",
+    "stoccarda": "stuttgart",
+    "colonia": "koln",
+    "excelsior rotterdam": "excelsior",
+    "losanna": "lausanne",
+    "steaua bucarest": "fcsb",
+    "afk csikszereda miercurea ciuc": "csikszereda m ciuc",
+    "petrolul ploiesti": "petrolul",
+    "sepsi osk sfantu gheorghe": "sepsi sf gheorghe",
+    "copenaghen": "copenhagen",
     # UEFA Nations League (Italian Netwin -> FootyStats English canonical)
     "germania": "germany",
     "grecia": "greece",
@@ -1251,17 +1274,27 @@ class StrictTicketPipeline:
         estimated_prob: Optional[float] = None,
     ) -> float:
         """
-        FASE 8: stake da Kelly frazionario sulla probabilità congiunta del ticket.
-        num_selections resta nel contratto dei chiamanti; il tetto 8% è dentro Kelly.
+        FASE 8: stake calcolato esclusivamente su bankroll e probabilità congiunta
+        del ticket (tetto max 8% del bankroll, fascia operativa 5-8% proporzionale a p).
+        L'edge è esclusivamente informativo e NON entra mai nel calcolo dello stake.
         """
-        del num_selections
-        if current_bankroll <= 0 or total_odds <= 1.0 or not estimated_prob or estimated_prob <= 0:
+        del total_odds, num_selections
+        if current_bankroll <= 0 or not estimated_prob or estimated_prob <= 0:
             return 0.0
-        recommendation = KellyStakingEngine(current_bankroll).calculate_stake(
-            odds=total_odds,
-            estimated_prob=estimated_prob,
-        )
-        return recommendation.recommended_stake
+
+        p = min(max(float(estimated_prob), 0.0), 1.0)
+        cap_pct = self.MAX_TICKET_BANKROLL_PCT  # 0.08 (8% max bankroll)
+        # Scala lineare sulla probabilità congiunta dentro il tetto dell'8% (es. p=0.50 -> 4%, p>=0.75 -> 6%-8%)
+        target_pct = min(cap_pct, max(0.02, p * cap_pct))
+        cap_eur = current_bankroll * cap_pct
+        raw_stake = current_bankroll * target_pct
+        stake = math.floor(raw_stake * 2.0 + 1e-9) / 2.0
+        book_min = 2.0 if current_bankroll >= 20.0 else 1.0
+        if stake < book_min and book_min <= cap_eur + 1e-9:
+            stake = book_min
+        elif stake > cap_eur + 1e-9:
+            stake = math.floor(cap_eur * 2.0 + 1e-9) / 2.0
+        return round(max(0.0, stake), 2)
 
     def validate_ticket(
         self,

@@ -125,9 +125,12 @@ def test_priced_markets_stay_on_the_board_with_a_verdict(tmp_path):
     assert "MultiGol 1-4" in markets
     assert "MultiGol 1-3" in markets
     assert "Over 2.5" in markets
-    assert gems[0].edge >= gems[-1].edge
-    assert gems[0].market == "MultiGol 1-4"
-    assert gems[0].verdict == "stella"
+    from services.analysis.statistical_combo import statistical_score
+    assert statistical_score(gems[0].probability, gems[0].book_odd) >= statistical_score(
+        gems[-1].probability, gems[-1].book_odd
+    )
+    mg14 = next(gem for gem in gems if gem.market == "MultiGol 1-4")
+    assert mg14.verdict == "stella"
     thin = next(gem for gem in gems if gem.market == "MultiGol 1-3")
     assert thin.verdict in {"occhio", "croce"}
     assert "Fuori dalla banda" in thin.notes

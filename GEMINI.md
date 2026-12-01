@@ -2,7 +2,7 @@
 
 Calcio quantitativo. Tennis abolito dal 22 settembre 2026: niente nuove proposte, scansioni o schedine sul tennis. Lo storico dei ticket già giocati resta archivio, non una raccomandazione.
 
-Poisson / Dixon-Coles sui gol, Negative Binomial sui corner. `Edge = (prob × quota) - 1` è solo informativo. Le probabilità vengono dai dati, non dalle quote. L'utente parla in chat: gli script li lancia l'assistente. Dire "selezioni" o "partite", mai "gambe".
+Poisson / Dixon-Coles sui gol, Negative Binomial sui corner. `Edge = (prob × quota) - 1` è **esclusivamente informativo e NON ha alcun impatto a livello di calcolo** (non entra in filtri di ammissione, non entra in score/ranking, non altera né azzera lo stake). Le selezioni si ordinano esclusivamente su probabilità reale e quota (`statistical_score(p, q)`). Le probabilità vengono dai dati, non dalle quote. L'utente parla in chat: gli script li lancia l'assistente. Dire "selezioni" o "partite", mai "gambe".
 
 Il testo integrale, con le lezioni e lo stato dei task di agosto 2026, è in `docs/archive/claude_full_20260928.md`. Il diario delle sessioni è in `docs/archive/session_log_2026.md`. Qui restano solo i vincoli.
 

@@ -1,88 +1,54 @@
 {
-  "ticket_id": "AUTO_SYNTH_30OCT_9.1X",
-  "title": "Multipla Autonoma Tipster-Style (7 Eventi)",
-  "architecture": "Hybrid Heterogeneous Asymmetric Mix (Regola #89 & #91)",
-  "num_legs": 7,
-  "total_odds": 9.11,
-  "odds_band": {
-    "min": 7.5,
-    "max": 13.0,
-    "inside": true
-  },
-  "bonus_multiplier_est": 10.48,
-  "joint_hit_rate_pct": 47.5,
-  "status": "READY",
-  "created_at": "2026-10-30 09:43:50",
-  "legs": [
+  "ticket_id": "TICKET_30NOV_SESTUPLA_UNICA_BIG",
+  "title": "Sestupla Unica Big 30 Novembre 2026 (6 Selezioni)",
+  "generated_at": "2026-11-30T15:53:30.564150+00:00",
+  "booking_code": "453006",
+  "num_selections": 6,
+  "stake": 2.0,
+  "screenshot": "C:\\Project\\BAgent\\reports\\receipts\\prenotazione_30nov_453006.png",
+  "status": "BOOKED",
+  "selections": [
     {
-      "match": "Chelsea vs Manchester United",
+      "kickoff_time": "2026-11-30 18:30 CET",
       "tournament": "Serie A",
-      "kickoff": "2026-10-31 13:30",
-      "market": "Combo 1X + Over 1.5",
-      "category": "COMBO",
-      "odd": 1.44,
-      "hit_rate": 83.3,
-      "rationale": "1X e Over 1.5 insieme nel 83.3% delle gare recenti di Chelsea (Over 1.5 di squadra 100.0%)."
+      "match_name": "Lecce vs Atalanta",
+      "market": "Under / Over",
+      "pick": "Over 2.5"
     },
     {
-      "match": "Brentford vs Nottingham Forest",
-      "tournament": "Serie A",
-      "kickoff": "2026-10-31 16:00",
-      "market": "Doppia Chance 1X",
-      "category": "DOPPIA_CHANCE",
-      "odd": 1.3,
-      "hit_rate": 75.0,
-      "rationale": "Brentford non perde nel 75.0% di 4 gare recenti (GF 2.0, Nottingham Forest GF 0.7)."
-    },
-    {
-      "match": "Milan vs Inter",
-      "tournament": "Premier League",
-      "kickoff": "2026-10-31 20:45",
-      "market": "MultiGol 1-3 Squadra Casa (Milan)",
-      "category": "MULTIGOL_SQUADRA",
-      "odd": 1.3,
-      "hit_rate": 100.0,
-      "rationale": "Milan segna tra 1 e 3 reti nell'100.0% delle gare recenti."
-    },
-    {
-      "match": "Newcastle vs Everton",
-      "tournament": "Serie A",
-      "kickoff": "2026-11-02 21:00",
-      "market": "MultiGol 1-3 Squadra Casa (Newcastle)",
-      "category": "MULTIGOL_SQUADRA",
-      "odd": 1.3,
-      "hit_rate": 100.0,
-      "rationale": "Newcastle segna tra 1 e 3 reti nell'100.0% delle gare recenti."
-    },
-    {
-      "match": "Lens vs Como",
-      "tournament": "Argentina",
-      "kickoff": "2026-11-04 21:00",
-      "market": "Chance Mix: X o Gol",
-      "category": "CHANCE_MIX",
-      "odd": 1.37,
-      "hit_rate": 84.5,
-      "rationale": "X o Gol storico al 84.5% (Casa GF 2.1, Ospite GF 2.1)."
-    },
-    {
-      "match": "Midtjylland vs Ajax",
+      "kickoff_time": "2026-11-30 19:00 CET",
       "tournament": "Super Lig",
-      "kickoff": "2026-11-05 18:45",
-      "market": "Gol (GG)",
-      "category": "GOL",
-      "odd": 1.43,
-      "hit_rate": 90.0,
-      "rationale": "Gol entrambe nelle ultime gare: Midtjylland 90.0%, Ajax 90.0%."
+      "match_name": "Besiktas vs Galatasaray",
+      "market": "Under / Over",
+      "pick": "Over 2.5"
     },
     {
-      "match": "Aarhus vs Sporting Braga",
-      "tournament": "Super Lig",
-      "kickoff": "2026-11-05 18:45",
-      "market": "Over 1.5 Cartellini Aarhus",
-      "category": "CARTELLINI",
-      "odd": 1.47,
-      "hit_rate": 100.0,
-      "rationale": "Aarhus prende almeno 2 cartellini nel 100.0% di 10 gare con tabellino (media 2.0)."
+      "kickoff_time": "2026-11-30 20:45 CET",
+      "tournament": "Serie A",
+      "match_name": "Cagliari vs Milan",
+      "market": "Under / Over",
+      "pick": "Over 1.5"
+    },
+    {
+      "kickoff_time": "2026-11-30 21:00 CET",
+      "tournament": "LaLiga",
+      "match_name": "Espanyol vs Getafe",
+      "market": "Under / Over",
+      "pick": "Under 3.5"
+    },
+    {
+      "kickoff_time": "2026-11-30 21:15 CET",
+      "tournament": "Liga Portugal",
+      "match_name": "Benfica vs Famalicao",
+      "market": "Under / Over",
+      "pick": "Over 2.5"
+    },
+    {
+      "kickoff_time": "2026-11-30 21:15 CET",
+      "tournament": "Liga Portugal",
+      "match_name": "Casa Pia vs Braga",
+      "market": "Under / Over",
+      "pick": "Over 1.5"
     }
   ]
 }
