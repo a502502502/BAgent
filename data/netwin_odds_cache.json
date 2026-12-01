@@ -436977,7 +436977,7 @@
   "monza vs como::x": {
     "match": "Monza vs Como",
     "market": "X",
-    "netwin_odd": 4.85
+    "netwin_odd": 4.9
   },
   "monza vs como::2": {
     "match": "Monza vs Como",
@@ -437107,7 +437107,7 @@
   "monza vs como::1 + under 4.5": {
     "match": "Monza vs Como",
     "market": "1 + Under 4.5",
-    "netwin_odd": 7.75
+    "netwin_odd": 7.8
   },
   "monza vs como::1 + over 4.5": {
     "match": "Monza vs Como",
@@ -437152,7 +437152,7 @@
   "monza vs como::x + over 1.5": {
     "match": "Monza vs Como",
     "market": "X + Over 1.5",
-    "netwin_odd": 5.85
+    "netwin_odd": 5.9
   },
   "monza vs como::2 + under 1.5": {
     "match": "Monza vs Como",
@@ -437177,7 +437177,7 @@
   "monza vs como::x + gol": {
     "match": "Monza vs Como",
     "market": "X + Gol",
-    "netwin_odd": 6.05
+    "netwin_odd": 6.1
   },
   "monza vs como::x + nogol": {
     "match": "Monza vs Como",
@@ -437197,7 +437197,7 @@
   "monza vs como::under 2.5 + gol": {
     "match": "Monza vs Como",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 9.7
+    "netwin_odd": 9.75
   },
   "monza vs como::over 2.5 + gol": {
     "match": "Monza vs Como",
@@ -437382,12 +437382,12 @@
   "bologna vs roma::2": {
     "match": "Bologna vs Roma",
     "market": "2",
-    "netwin_odd": 1.7
+    "netwin_odd": 1.69
   },
   "bologna vs roma::under 0.5": {
     "match": "Bologna vs Roma",
     "market": "Under 0.5",
-    "netwin_odd": 9.4
+    "netwin_odd": 9.45
   },
   "bologna vs roma::over 0.5": {
     "match": "Bologna vs Roma",
@@ -437407,22 +437407,22 @@
   "bologna vs roma::under 2.5": {
     "match": "Bologna vs Roma",
     "market": "Under 2.5",
-    "netwin_odd": 2.2
+    "netwin_odd": 2.21
   },
   "bologna vs roma::over 2.5": {
     "match": "Bologna vs Roma",
     "market": "Over 2.5",
-    "netwin_odd": 1.58
+    "netwin_odd": 1.57
   },
   "bologna vs roma::under 3.5": {
     "match": "Bologna vs Roma",
     "market": "Under 3.5",
-    "netwin_odd": 1.48
+    "netwin_odd": 1.49
   },
   "bologna vs roma::over 3.5": {
     "match": "Bologna vs Roma",
     "market": "Over 3.5",
-    "netwin_odd": 2.4
+    "netwin_odd": 2.39
   },
   "bologna vs roma::under 4.5": {
     "match": "Bologna vs Roma",
@@ -437432,7 +437432,7 @@
   "bologna vs roma::over 4.5": {
     "match": "Bologna vs Roma",
     "market": "Over 4.5",
-    "netwin_odd": 4.05
+    "netwin_odd": 4.0
   },
   "bologna vs roma::under 5.5": {
     "match": "Bologna vs Roma",
@@ -437442,7 +437442,7 @@
   "bologna vs roma::over 5.5": {
     "match": "Bologna vs Roma",
     "market": "Over 5.5",
-    "netwin_odd": 6.6
+    "netwin_odd": 6.55
   },
   "bologna vs roma::1 + under 2.5": {
     "match": "Bologna vs Roma",
@@ -437452,7 +437452,7 @@
   "bologna vs roma::1 + over 2.5": {
     "match": "Bologna vs Roma",
     "market": "1 + Over 2.5",
-    "netwin_odd": 6.9
+    "netwin_odd": 6.95
   },
   "bologna vs roma::x + under 2.5": {
     "match": "Bologna vs Roma",
@@ -437472,12 +437472,12 @@
   "bologna vs roma::2 + over 2.5": {
     "match": "Bologna vs Roma",
     "market": "2 + Over 2.5",
-    "netwin_odd": 2.38
+    "netwin_odd": 2.36
   },
   "bologna vs roma::1 + under 3.5": {
     "match": "Bologna vs Roma",
     "market": "1 + Under 3.5",
-    "netwin_odd": 6.0
+    "netwin_odd": 6.05
   },
   "bologna vs roma::1 + over 3.5": {
     "match": "Bologna vs Roma",
@@ -437487,7 +437487,7 @@
   "bologna vs roma::x + under 3.5": {
     "match": "Bologna vs Roma",
     "market": "X + Under 3.5",
-    "netwin_odd": 5.35
+    "netwin_odd": 5.4
   },
   "bologna vs roma::x + over 3.5": {
     "match": "Bologna vs Roma",
@@ -437502,12 +437502,12 @@
   "bologna vs roma::2 + over 3.5": {
     "match": "Bologna vs Roma",
     "market": "2 + Over 3.5",
-    "netwin_odd": 3.95
+    "netwin_odd": 3.9
   },
   "bologna vs roma::1 + under 4.5": {
     "match": "Bologna vs Roma",
     "market": "1 + Under 4.5",
-    "netwin_odd": 5.15
+    "netwin_odd": 5.2
   },
   "bologna vs roma::1 + over 4.5": {
     "match": "Bologna vs Roma",
@@ -437517,7 +437517,7 @@
   "bologna vs roma::x + under 4.5": {
     "match": "Bologna vs Roma",
     "market": "X + Under 4.5",
-    "netwin_odd": 3.95
+    "netwin_odd": 4.0
   },
   "bologna vs roma::x + over 4.5": {
     "match": "Bologna vs Roma",
@@ -437527,12 +437527,12 @@
   "bologna vs roma::2 + under 4.5": {
     "match": "Bologna vs Roma",
     "market": "2 + Under 4.5",
-    "netwin_odd": 2.11
+    "netwin_odd": 2.1
   },
   "bologna vs roma::2 + over 4.5": {
     "match": "Bologna vs Roma",
     "market": "2 + Over 4.5",
-    "netwin_odd": 6.45
+    "netwin_odd": 6.35
   },
   "bologna vs roma::1 + under 1.5": {
     "match": "Bologna vs Roma",
@@ -437542,12 +437542,12 @@
   "bologna vs roma::1 + over 1.5": {
     "match": "Bologna vs Roma",
     "market": "1 + Over 1.5",
-    "netwin_odd": 5.6
+    "netwin_odd": 5.65
   },
   "bologna vs roma::x + under 1.5": {
     "match": "Bologna vs Roma",
     "market": "X + Under 1.5",
-    "netwin_odd": 15.0
+    "netwin_odd": 16.0
   },
   "bologna vs roma::x + over 1.5": {
     "match": "Bologna vs Roma",
@@ -437562,17 +437562,17 @@
   "bologna vs roma::2 + over 1.5": {
     "match": "Bologna vs Roma",
     "market": "2 + Over 1.5",
-    "netwin_odd": 1.94
+    "netwin_odd": 1.93
   },
   "bologna vs roma::1 + gol": {
     "match": "Bologna vs Roma",
     "market": "1 + Gol",
-    "netwin_odd": 7.75
+    "netwin_odd": 7.8
   },
   "bologna vs roma::1 + nogol": {
     "match": "Bologna vs Roma",
     "market": "1 + NoGol",
-    "netwin_odd": 9.15
+    "netwin_odd": 9.25
   },
   "bologna vs roma::x + gol": {
     "match": "Bologna vs Roma",
@@ -437597,7 +437597,7 @@
   "bologna vs roma::under 2.5 + gol": {
     "match": "Bologna vs Roma",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 7.45
+    "netwin_odd": 7.5
   },
   "bologna vs roma::over 2.5 + gol": {
     "match": "Bologna vs Roma",
@@ -437612,17 +437612,17 @@
   "bologna vs roma::over 2.5 + nogol": {
     "match": "Bologna vs Roma",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 7.0
+    "netwin_odd": 6.95
   },
   "bologna vs roma::under 3.5 + gol": {
     "match": "Bologna vs Roma",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 2.98
+    "netwin_odd": 2.99
   },
   "bologna vs roma::over 3.5 + gol": {
     "match": "Bologna vs Roma",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 3.11
+    "netwin_odd": 3.1
   },
   "bologna vs roma::under 3.5 + nogol": {
     "match": "Bologna vs Roma",
@@ -437637,17 +437637,17 @@
   "bologna vs roma::1 1° tempo": {
     "match": "Bologna vs Roma",
     "market": "1 1° Tempo",
-    "netwin_odd": 4.75
+    "netwin_odd": 4.8
   },
   "bologna vs roma::x 1° tempo": {
     "match": "Bologna vs Roma",
     "market": "X 1° Tempo",
-    "netwin_odd": 2.42
+    "netwin_odd": 2.43
   },
   "bologna vs roma::2 1° tempo": {
     "match": "Bologna vs Roma",
     "market": "2 1° Tempo",
-    "netwin_odd": 2.19
+    "netwin_odd": 2.18
   },
   "bologna vs roma::under 0.5 1° tempo": {
     "match": "Bologna vs Roma",
@@ -437657,17 +437657,17 @@
   "bologna vs roma::over 0.5 1° tempo": {
     "match": "Bologna vs Roma",
     "market": "Over 0.5 1° Tempo",
-    "netwin_odd": 1.29
+    "netwin_odd": 1.28
   },
   "bologna vs roma::under 1.5 1° tempo": {
     "match": "Bologna vs Roma",
     "market": "Under 1.5 1° Tempo",
-    "netwin_odd": 1.52
+    "netwin_odd": 1.53
   },
   "bologna vs roma::over 1.5 1° tempo": {
     "match": "Bologna vs Roma",
     "market": "Over 1.5 1° Tempo",
-    "netwin_odd": 2.31
+    "netwin_odd": 2.3
   },
   "bologna vs roma::under 2.5 1° tempo": {
     "match": "Bologna vs Roma",
@@ -437692,7 +437692,7 @@
   "bologna vs roma::multigol 0-1 1° tempo": {
     "match": "Bologna vs Roma",
     "market": "MultiGol 0-1 1° Tempo",
-    "netwin_odd": 1.52
+    "netwin_odd": 1.53
   },
   "bologna vs roma::multigol 0-2 1° tempo": {
     "match": "Bologna vs Roma",
@@ -437717,12 +437717,12 @@
   "bologna vs roma::multigol 1-4 1° tempo": {
     "match": "Bologna vs Roma",
     "market": "MultiGol 1-4 1° Tempo",
-    "netwin_odd": 1.3
+    "netwin_odd": 1.29
   },
   "bologna vs roma::multigol 2-4 1° tempo": {
     "match": "Bologna vs Roma",
     "market": "MultiGol 2-4 1° Tempo",
-    "netwin_odd": 2.43
+    "netwin_odd": 2.42
   },
   "bologna vs roma::multigol 1-2 casa": {
     "match": "Bologna vs Roma",
@@ -437777,12 +437777,12 @@
   "bologna vs roma::dnb 1": {
     "match": "Bologna vs Roma",
     "market": "DNB 1",
-    "netwin_odd": 2.8
+    "netwin_odd": 2.85
   },
   "bologna vs roma::dnb 2": {
     "match": "Bologna vs Roma",
     "market": "DNB 2",
-    "netwin_odd": 1.4
+    "netwin_odd": 1.39
   },
   "lecce vs atalanta::1": {
     "match": "Lecce vs Atalanta",
@@ -438602,22 +438602,22 @@
   "venezia vs sassuolo::1": {
     "match": "Venezia vs Sassuolo",
     "market": "1",
-    "netwin_odd": 2.2
+    "netwin_odd": 2.26
   },
   "venezia vs sassuolo::x": {
     "match": "Venezia vs Sassuolo",
     "market": "X",
-    "netwin_odd": 3.45
+    "netwin_odd": 3.4
   },
   "venezia vs sassuolo::2": {
     "match": "Venezia vs Sassuolo",
     "market": "2",
-    "netwin_odd": 3.05
+    "netwin_odd": 3.0
   },
   "venezia vs sassuolo::under 0.5": {
     "match": "Venezia vs Sassuolo",
     "market": "Under 0.5",
-    "netwin_odd": 9.2
+    "netwin_odd": 9.1
   },
   "venezia vs sassuolo::over 0.5": {
     "match": "Venezia vs Sassuolo",
@@ -438627,7 +438627,7 @@
   "venezia vs sassuolo::under 1.5": {
     "match": "Venezia vs Sassuolo",
     "market": "Under 1.5",
-    "netwin_odd": 4.15
+    "netwin_odd": 4.1
   },
   "venezia vs sassuolo::over 1.5": {
     "match": "Venezia vs Sassuolo",
@@ -438637,22 +438637,22 @@
   "venezia vs sassuolo::under 2.5": {
     "match": "Venezia vs Sassuolo",
     "market": "Under 2.5",
-    "netwin_odd": 2.11
+    "netwin_odd": 2.09
   },
   "venezia vs sassuolo::over 2.5": {
     "match": "Venezia vs Sassuolo",
     "market": "Over 2.5",
-    "netwin_odd": 1.62
+    "netwin_odd": 1.63
   },
   "venezia vs sassuolo::under 3.5": {
     "match": "Venezia vs Sassuolo",
     "market": "Under 3.5",
-    "netwin_odd": 1.45
+    "netwin_odd": 1.44
   },
   "venezia vs sassuolo::over 3.5": {
     "match": "Venezia vs Sassuolo",
     "market": "Over 3.5",
-    "netwin_odd": 2.49
+    "netwin_odd": 2.5
   },
   "venezia vs sassuolo::under 4.5": {
     "match": "Venezia vs Sassuolo",
@@ -438662,7 +438662,7 @@
   "venezia vs sassuolo::over 4.5": {
     "match": "Venezia vs Sassuolo",
     "market": "Over 4.5",
-    "netwin_odd": 4.25
+    "netwin_odd": 4.3
   },
   "venezia vs sassuolo::under 5.5": {
     "match": "Venezia vs Sassuolo",
@@ -438672,22 +438672,22 @@
   "venezia vs sassuolo::over 5.5": {
     "match": "Venezia vs Sassuolo",
     "market": "Over 5.5",
-    "netwin_odd": 6.9
+    "netwin_odd": 6.95
   },
   "venezia vs sassuolo::1 + under 2.5": {
     "match": "Venezia vs Sassuolo",
     "market": "1 + Under 2.5",
-    "netwin_odd": 5.85
+    "netwin_odd": 5.95
   },
   "venezia vs sassuolo::1 + over 2.5": {
     "match": "Venezia vs Sassuolo",
     "market": "1 + Over 2.5",
-    "netwin_odd": 3.2
+    "netwin_odd": 3.3
   },
   "venezia vs sassuolo::x + under 2.5": {
     "match": "Venezia vs Sassuolo",
     "market": "X + Under 2.5",
-    "netwin_odd": 4.8
+    "netwin_odd": 4.7
   },
   "venezia vs sassuolo::x + over 2.5": {
     "match": "Venezia vs Sassuolo",
@@ -438697,27 +438697,27 @@
   "venezia vs sassuolo::2 + under 2.5": {
     "match": "Venezia vs Sassuolo",
     "market": "2 + Under 2.5",
-    "netwin_odd": 7.75
+    "netwin_odd": 7.55
   },
   "venezia vs sassuolo::2 + over 2.5": {
     "match": "Venezia vs Sassuolo",
     "market": "2 + Over 2.5",
-    "netwin_odd": 4.55
+    "netwin_odd": 4.5
   },
   "venezia vs sassuolo::1 + under 3.5": {
     "match": "Venezia vs Sassuolo",
     "market": "1 + Under 3.5",
-    "netwin_odd": 3.25
+    "netwin_odd": 3.3
   },
   "venezia vs sassuolo::1 + over 3.5": {
     "match": "Venezia vs Sassuolo",
     "market": "1 + Over 3.5",
-    "netwin_odd": 5.6
+    "netwin_odd": 5.8
   },
   "venezia vs sassuolo::x + under 3.5": {
     "match": "Venezia vs Sassuolo",
     "market": "X + Under 3.5",
-    "netwin_odd": 4.8
+    "netwin_odd": 4.7
   },
   "venezia vs sassuolo::x + over 3.5": {
     "match": "Venezia vs Sassuolo",
@@ -438727,27 +438727,27 @@
   "venezia vs sassuolo::2 + under 3.5": {
     "match": "Venezia vs Sassuolo",
     "market": "2 + Under 3.5",
-    "netwin_odd": 4.3
+    "netwin_odd": 4.2
   },
   "venezia vs sassuolo::2 + over 3.5": {
     "match": "Venezia vs Sassuolo",
     "market": "2 + Over 3.5",
-    "netwin_odd": 8.65
+    "netwin_odd": 8.5
   },
   "venezia vs sassuolo::1 + under 4.5": {
     "match": "Venezia vs Sassuolo",
     "market": "1 + Under 4.5",
-    "netwin_odd": 2.65
+    "netwin_odd": 2.7
   },
   "venezia vs sassuolo::1 + over 4.5": {
     "match": "Venezia vs Sassuolo",
     "market": "1 + Over 4.5",
-    "netwin_odd": 9.1
+    "netwin_odd": 9.5
   },
   "venezia vs sassuolo::x + under 4.5": {
     "match": "Venezia vs Sassuolo",
     "market": "X + Under 4.5",
-    "netwin_odd": 3.5
+    "netwin_odd": 3.45
   },
   "venezia vs sassuolo::x + over 4.5": {
     "match": "Venezia vs Sassuolo",
@@ -438757,7 +438757,7 @@
   "venezia vs sassuolo::2 + under 4.5": {
     "match": "Venezia vs Sassuolo",
     "market": "2 + Under 4.5",
-    "netwin_odd": 3.6
+    "netwin_odd": 3.55
   },
   "venezia vs sassuolo::2 + over 4.5": {
     "match": "Venezia vs Sassuolo",
@@ -438772,7 +438772,7 @@
   "venezia vs sassuolo::1 + over 1.5": {
     "match": "Venezia vs Sassuolo",
     "market": "1 + Over 1.5",
-    "netwin_odd": 2.6
+    "netwin_odd": 2.65
   },
   "venezia vs sassuolo::x + under 1.5": {
     "match": "Venezia vs Sassuolo",
@@ -438782,32 +438782,32 @@
   "venezia vs sassuolo::x + over 1.5": {
     "match": "Venezia vs Sassuolo",
     "market": "X + Over 1.5",
-    "netwin_odd": 4.2
+    "netwin_odd": 4.15
   },
   "venezia vs sassuolo::2 + under 1.5": {
     "match": "Venezia vs Sassuolo",
     "market": "2 + Under 1.5",
-    "netwin_odd": 13.0
+    "netwin_odd": 12.0
   },
   "venezia vs sassuolo::2 + over 1.5": {
     "match": "Venezia vs Sassuolo",
     "market": "2 + Over 1.5",
-    "netwin_odd": 3.7
+    "netwin_odd": 3.65
   },
   "venezia vs sassuolo::1 + gol": {
     "match": "Venezia vs Sassuolo",
     "market": "1 + Gol",
-    "netwin_odd": 3.95
+    "netwin_odd": 4.05
   },
   "venezia vs sassuolo::1 + nogol": {
     "match": "Venezia vs Sassuolo",
     "market": "1 + NoGol",
-    "netwin_odd": 4.3
+    "netwin_odd": 4.4
   },
   "venezia vs sassuolo::x + gol": {
     "match": "Venezia vs Sassuolo",
     "market": "X + Gol",
-    "netwin_odd": 4.25
+    "netwin_odd": 4.2
   },
   "venezia vs sassuolo::x + nogol": {
     "match": "Venezia vs Sassuolo",
@@ -438817,22 +438817,22 @@
   "venezia vs sassuolo::2 + gol": {
     "match": "Venezia vs Sassuolo",
     "market": "2 + Gol",
-    "netwin_odd": 5.35
+    "netwin_odd": 5.25
   },
   "venezia vs sassuolo::2 + nogol": {
     "match": "Venezia vs Sassuolo",
     "market": "2 + NoGol",
-    "netwin_odd": 6.2
+    "netwin_odd": 6.05
   },
   "venezia vs sassuolo::under 2.5 + gol": {
     "match": "Venezia vs Sassuolo",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 6.55
+    "netwin_odd": 6.45
   },
   "venezia vs sassuolo::over 2.5 + gol": {
     "match": "Venezia vs Sassuolo",
     "market": "Over 2.5 + Gol",
-    "netwin_odd": 1.87
+    "netwin_odd": 1.89
   },
   "venezia vs sassuolo::under 2.5 + nogol": {
     "match": "Venezia vs Sassuolo",
@@ -438842,42 +438842,42 @@
   "venezia vs sassuolo::over 2.5 + nogol": {
     "match": "Venezia vs Sassuolo",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 9.35
+    "netwin_odd": 9.5
   },
   "venezia vs sassuolo::under 3.5 + gol": {
     "match": "Venezia vs Sassuolo",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 2.76
+    "netwin_odd": 2.75
   },
   "venezia vs sassuolo::over 3.5 + gol": {
     "match": "Venezia vs Sassuolo",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.96
+    "netwin_odd": 3.0
   },
   "venezia vs sassuolo::under 3.5 + nogol": {
     "match": "Venezia vs Sassuolo",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 2.25
+    "netwin_odd": 2.23
   },
   "venezia vs sassuolo::over 3.5 + nogol": {
     "match": "Venezia vs Sassuolo",
     "market": "Over 3.5 + NoGol",
-    "netwin_odd": 27.9
+    "netwin_odd": 28.8
   },
   "venezia vs sassuolo::1 1° tempo": {
     "match": "Venezia vs Sassuolo",
     "market": "1 1° Tempo",
-    "netwin_odd": 2.75
+    "netwin_odd": 2.8
   },
   "venezia vs sassuolo::x 1° tempo": {
     "match": "Venezia vs Sassuolo",
     "market": "X 1° Tempo",
-    "netwin_odd": 2.3
+    "netwin_odd": 2.29
   },
   "venezia vs sassuolo::2 1° tempo": {
     "match": "Venezia vs Sassuolo",
     "market": "2 1° Tempo",
-    "netwin_odd": 3.55
+    "netwin_odd": 3.5
   },
   "venezia vs sassuolo::under 0.5 1° tempo": {
     "match": "Venezia vs Sassuolo",
@@ -438897,7 +438897,7 @@
   "venezia vs sassuolo::over 1.5 1° tempo": {
     "match": "Venezia vs Sassuolo",
     "market": "Over 1.5 1° Tempo",
-    "netwin_odd": 2.38
+    "netwin_odd": 2.4
   },
   "venezia vs sassuolo::under 2.5 1° tempo": {
     "match": "Venezia vs Sassuolo",
@@ -438907,12 +438907,12 @@
   "venezia vs sassuolo::over 2.5 1° tempo": {
     "match": "Venezia vs Sassuolo",
     "market": "Over 2.5 1° Tempo",
-    "netwin_odd": 5.1
+    "netwin_odd": 5.15
   },
   "venezia vs sassuolo::gol 1° tempo": {
     "match": "Venezia vs Sassuolo",
     "market": "Gol 1° Tempo",
-    "netwin_odd": 3.7
+    "netwin_odd": 3.75
   },
   "venezia vs sassuolo::nogol 1° tempo": {
     "match": "Venezia vs Sassuolo",
@@ -438932,12 +438932,12 @@
   "venezia vs sassuolo::multigol 1-2 1° tempo": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 1-2 1° Tempo",
-    "netwin_odd": 1.57
+    "netwin_odd": 1.58
   },
   "venezia vs sassuolo::multigol 1-3 1° tempo": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 1-3 1° Tempo",
-    "netwin_odd": 1.37
+    "netwin_odd": 1.38
   },
   "venezia vs sassuolo::multigol 2-3 1° tempo": {
     "match": "Venezia vs Sassuolo",
@@ -438952,72 +438952,72 @@
   "venezia vs sassuolo::multigol 2-4 1° tempo": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 2-4 1° Tempo",
-    "netwin_odd": 2.5
+    "netwin_odd": 2.52
   },
   "venezia vs sassuolo::multigol 1-2 casa": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 1-2 Casa",
-    "netwin_odd": 1.62
+    "netwin_odd": 1.61
   },
   "venezia vs sassuolo::multigol 1-3 casa": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 1-3 Casa",
-    "netwin_odd": 1.33
+    "netwin_odd": 1.34
   },
   "venezia vs sassuolo::multigol 2-3 casa": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 2-3 Casa",
-    "netwin_odd": 2.31
+    "netwin_odd": 2.34
   },
   "venezia vs sassuolo::multigol 1-4 casa": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 1-4 Casa",
-    "netwin_odd": 1.22
+    "netwin_odd": 1.23
   },
   "venezia vs sassuolo::multigol 1-5 casa": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 1-5 Casa",
-    "netwin_odd": 1.19
+    "netwin_odd": 1.2
   },
   "venezia vs sassuolo::multigol 1-6 casa": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 1-6 Casa",
-    "netwin_odd": 1.19
+    "netwin_odd": 1.2
   },
   "venezia vs sassuolo::multigol 0-1 casa": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 1.74
+    "netwin_odd": 1.71
   },
   "venezia vs sassuolo::multigol 2-4 casa": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 2-4 Casa",
-    "netwin_odd": 2.0
+    "netwin_odd": 2.04
   },
   "venezia vs sassuolo::multigol 2-5 casa": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 2-5 Casa",
-    "netwin_odd": 1.94
+    "netwin_odd": 1.98
   },
   "venezia vs sassuolo::multigol 2-6 casa": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 2-6 Casa",
-    "netwin_odd": 1.92
+    "netwin_odd": 1.96
   },
   "venezia vs sassuolo::multigol 0-2 casa": {
     "match": "Venezia vs Sassuolo",
     "market": "MultiGol 0-2 Casa",
-    "netwin_odd": 1.21
+    "netwin_odd": 1.2
   },
   "venezia vs sassuolo::dnb 1": {
     "match": "Venezia vs Sassuolo",
     "market": "DNB 1",
-    "netwin_odd": 1.67
+    "netwin_odd": 1.7
   },
   "venezia vs sassuolo::dnb 2": {
     "match": "Venezia vs Sassuolo",
     "market": "DNB 2",
-    "netwin_odd": 2.12
+    "netwin_odd": 2.08
   },
   "fiorentina vs cagliari::1": {
     "match": "Fiorentina vs Cagliari",
@@ -439027,7 +439027,7 @@
   "fiorentina vs cagliari::x": {
     "match": "Fiorentina vs Cagliari",
     "market": "X",
-    "netwin_odd": 3.9
+    "netwin_odd": 3.85
   },
   "fiorentina vs cagliari::2": {
     "match": "Fiorentina vs Cagliari",
@@ -439037,7 +439037,7 @@
   "fiorentina vs cagliari::under 0.5": {
     "match": "Fiorentina vs Cagliari",
     "market": "Under 0.5",
-    "netwin_odd": 9.25
+    "netwin_odd": 9.2
   },
   "fiorentina vs cagliari::over 0.5": {
     "match": "Fiorentina vs Cagliari",
@@ -439047,7 +439047,7 @@
   "fiorentina vs cagliari::under 1.5": {
     "match": "Fiorentina vs Cagliari",
     "market": "Under 1.5",
-    "netwin_odd": 4.15
+    "netwin_odd": 4.1
   },
   "fiorentina vs cagliari::over 1.5": {
     "match": "Fiorentina vs Cagliari",
@@ -439057,7 +439057,7 @@
   "fiorentina vs cagliari::under 2.5": {
     "match": "Fiorentina vs Cagliari",
     "market": "Under 2.5",
-    "netwin_odd": 2.12
+    "netwin_odd": 2.11
   },
   "fiorentina vs cagliari::over 2.5": {
     "match": "Fiorentina vs Cagliari",
@@ -439092,7 +439092,7 @@
   "fiorentina vs cagliari::over 5.5": {
     "match": "Fiorentina vs Cagliari",
     "market": "Over 5.5",
-    "netwin_odd": 6.9
+    "netwin_odd": 6.95
   },
   "fiorentina vs cagliari::1 + under 2.5": {
     "match": "Fiorentina vs Cagliari",
@@ -439102,7 +439102,7 @@
   "fiorentina vs cagliari::1 + over 2.5": {
     "match": "Fiorentina vs Cagliari",
     "market": "1 + Over 2.5",
-    "netwin_odd": 2.34
+    "netwin_odd": 2.35
   },
   "fiorentina vs cagliari::x + under 2.5": {
     "match": "Fiorentina vs Cagliari",
@@ -439122,7 +439122,7 @@
   "fiorentina vs cagliari::2 + over 2.5": {
     "match": "Fiorentina vs Cagliari",
     "market": "2 + Over 2.5",
-    "netwin_odd": 8.0
+    "netwin_odd": 8.05
   },
   "fiorentina vs cagliari::1 + under 3.5": {
     "match": "Fiorentina vs Cagliari",
@@ -439132,7 +439132,7 @@
   "fiorentina vs cagliari::1 + over 3.5": {
     "match": "Fiorentina vs Cagliari",
     "market": "1 + Over 3.5",
-    "netwin_odd": 3.9
+    "netwin_odd": 3.95
   },
   "fiorentina vs cagliari::x + under 3.5": {
     "match": "Fiorentina vs Cagliari",
@@ -439162,7 +439162,7 @@
   "fiorentina vs cagliari::1 + over 4.5": {
     "match": "Fiorentina vs Cagliari",
     "market": "1 + Over 4.5",
-    "netwin_odd": 6.55
+    "netwin_odd": 6.6
   },
   "fiorentina vs cagliari::x + under 4.5": {
     "match": "Fiorentina vs Cagliari",
@@ -439187,7 +439187,7 @@
   "fiorentina vs cagliari::1 + under 1.5": {
     "match": "Fiorentina vs Cagliari",
     "market": "1 + Under 1.5",
-    "netwin_odd": 8.45
+    "netwin_odd": 8.4
   },
   "fiorentina vs cagliari::1 + over 1.5": {
     "match": "Fiorentina vs Cagliari",
@@ -439212,7 +439212,7 @@
   "fiorentina vs cagliari::2 + over 1.5": {
     "match": "Fiorentina vs Cagliari",
     "market": "2 + Over 1.5",
-    "netwin_odd": 6.4
+    "netwin_odd": 6.45
   },
   "fiorentina vs cagliari::1 + gol": {
     "match": "Fiorentina vs Cagliari",
@@ -439227,7 +439227,7 @@
   "fiorentina vs cagliari::x + gol": {
     "match": "Fiorentina vs Cagliari",
     "market": "X + Gol",
-    "netwin_odd": 5.0
+    "netwin_odd": 4.95
   },
   "fiorentina vs cagliari::x + nogol": {
     "match": "Fiorentina vs Cagliari",
@@ -439237,12 +439237,12 @@
   "fiorentina vs cagliari::2 + gol": {
     "match": "Fiorentina vs Cagliari",
     "market": "2 + Gol",
-    "netwin_odd": 8.95
+    "netwin_odd": 9.0
   },
   "fiorentina vs cagliari::2 + nogol": {
     "match": "Fiorentina vs Cagliari",
     "market": "2 + NoGol",
-    "netwin_odd": 9.8
+    "netwin_odd": 9.75
   },
   "fiorentina vs cagliari::under 2.5 + gol": {
     "match": "Fiorentina vs Cagliari",
@@ -439252,7 +439252,7 @@
   "fiorentina vs cagliari::over 2.5 + gol": {
     "match": "Fiorentina vs Cagliari",
     "market": "Over 2.5 + Gol",
-    "netwin_odd": 2.02
+    "netwin_odd": 2.03
   },
   "fiorentina vs cagliari::under 2.5 + nogol": {
     "match": "Fiorentina vs Cagliari",
@@ -439267,12 +439267,12 @@
   "fiorentina vs cagliari::under 3.5 + gol": {
     "match": "Fiorentina vs Cagliari",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 3.02
+    "netwin_odd": 3.01
   },
   "fiorentina vs cagliari::over 3.5 + gol": {
     "match": "Fiorentina vs Cagliari",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 3.41
+    "netwin_odd": 3.42
   },
   "fiorentina vs cagliari::under 3.5 + nogol": {
     "match": "Fiorentina vs Cagliari",
@@ -439292,7 +439292,7 @@
   "fiorentina vs cagliari::x 1° tempo": {
     "match": "Fiorentina vs Cagliari",
     "market": "X 1° Tempo",
-    "netwin_odd": 2.42
+    "netwin_odd": 2.41
   },
   "fiorentina vs cagliari::2 1° tempo": {
     "match": "Fiorentina vs Cagliari",
@@ -439307,7 +439307,7 @@
   "fiorentina vs cagliari::over 0.5 1° tempo": {
     "match": "Fiorentina vs Cagliari",
     "market": "Over 0.5 1° Tempo",
-    "netwin_odd": 1.29
+    "netwin_odd": 1.3
   },
   "fiorentina vs cagliari::under 1.5 1° tempo": {
     "match": "Fiorentina vs Cagliari",
@@ -439327,7 +439327,7 @@
   "fiorentina vs cagliari::over 2.5 1° tempo": {
     "match": "Fiorentina vs Cagliari",
     "market": "Over 2.5 1° Tempo",
-    "netwin_odd": 5.05
+    "netwin_odd": 5.1
   },
   "fiorentina vs cagliari::gol 1° tempo": {
     "match": "Fiorentina vs Cagliari",
@@ -439337,7 +439337,7 @@
   "fiorentina vs cagliari::nogol 1° tempo": {
     "match": "Fiorentina vs Cagliari",
     "market": "NoGol 1° Tempo",
-    "netwin_odd": 1.21
+    "netwin_odd": 1.2
   },
   "fiorentina vs cagliari::multigol 0-1 1° tempo": {
     "match": "Fiorentina vs Cagliari",
@@ -439367,7 +439367,7 @@
   "fiorentina vs cagliari::multigol 1-4 1° tempo": {
     "match": "Fiorentina vs Cagliari",
     "market": "MultiGol 1-4 1° Tempo",
-    "netwin_odd": 1.3
+    "netwin_odd": 1.31
   },
   "fiorentina vs cagliari::multigol 2-4 1° tempo": {
     "match": "Fiorentina vs Cagliari",
@@ -439427,7 +439427,7 @@
   "fiorentina vs cagliari::multigol 0-2 casa": {
     "match": "Fiorentina vs Cagliari",
     "market": "MultiGol 0-2 Casa",
-    "netwin_odd": 1.35
+    "netwin_odd": 1.34
   },
   "fiorentina vs cagliari::multigol 3-4 casa": {
     "match": "Fiorentina vs Cagliari",
@@ -439457,22 +439457,22 @@
   "lazio vs atalanta::1": {
     "match": "Lazio vs Atalanta",
     "market": "1",
-    "netwin_odd": 1.9
+    "netwin_odd": 2.01
   },
   "lazio vs atalanta::x": {
     "match": "Lazio vs Atalanta",
     "market": "X",
-    "netwin_odd": 3.7
+    "netwin_odd": 3.65
   },
   "lazio vs atalanta::2": {
     "match": "Lazio vs Atalanta",
     "market": "2",
-    "netwin_odd": 3.65
+    "netwin_odd": 3.35
   },
   "lazio vs atalanta::under 0.5": {
     "match": "Lazio vs Atalanta",
     "market": "Under 0.5",
-    "netwin_odd": 9.8
+    "netwin_odd": 10.0
   },
   "lazio vs atalanta::over 0.5": {
     "match": "Lazio vs Atalanta",
@@ -439482,72 +439482,72 @@
   "lazio vs atalanta::under 1.5": {
     "match": "Lazio vs Atalanta",
     "market": "Under 1.5",
-    "netwin_odd": 4.9
+    "netwin_odd": 5.4
   },
   "lazio vs atalanta::over 1.5": {
     "match": "Lazio vs Atalanta",
     "market": "Over 1.5",
-    "netwin_odd": 1.13
+    "netwin_odd": 1.11
   },
   "lazio vs atalanta::under 2.5": {
     "match": "Lazio vs Atalanta",
     "market": "Under 2.5",
-    "netwin_odd": 2.41
+    "netwin_odd": 2.6
   },
   "lazio vs atalanta::over 2.5": {
     "match": "Lazio vs Atalanta",
     "market": "Over 2.5",
-    "netwin_odd": 1.48
+    "netwin_odd": 1.42
   },
   "lazio vs atalanta::under 3.5": {
     "match": "Lazio vs Atalanta",
     "market": "Under 3.5",
-    "netwin_odd": 1.59
+    "netwin_odd": 1.68
   },
   "lazio vs atalanta::over 3.5": {
     "match": "Lazio vs Atalanta",
     "market": "Over 3.5",
-    "netwin_odd": 2.18
+    "netwin_odd": 2.02
   },
   "lazio vs atalanta::under 4.5": {
     "match": "Lazio vs Atalanta",
     "market": "Under 4.5",
-    "netwin_odd": 1.23
+    "netwin_odd": 1.28
   },
   "lazio vs atalanta::over 4.5": {
     "match": "Lazio vs Atalanta",
     "market": "Over 4.5",
-    "netwin_odd": 3.55
+    "netwin_odd": 3.25
   },
   "lazio vs atalanta::under 5.5": {
     "match": "Lazio vs Atalanta",
     "market": "Under 5.5",
-    "netwin_odd": 1.09
+    "netwin_odd": 1.11
   },
   "lazio vs atalanta::over 5.5": {
     "match": "Lazio vs Atalanta",
     "market": "Over 5.5",
-    "netwin_odd": 5.85
+    "netwin_odd": 5.3
   },
   "lazio vs atalanta::1 + under 2.5": {
     "match": "Lazio vs Atalanta",
     "market": "1 + Under 2.5",
-    "netwin_odd": 5.95
+    "netwin_odd": 6.9
   },
   "lazio vs atalanta::1 + over 2.5": {
     "match": "Lazio vs Atalanta",
     "market": "1 + Over 2.5",
-    "netwin_odd": 2.55
+    "netwin_odd": 2.6
   },
   "lazio vs atalanta::x + under 2.5": {
     "match": "Lazio vs Atalanta",
     "market": "X + Under 2.5",
-    "netwin_odd": 5.55
+    "netwin_odd": 5.85
   },
   "lazio vs atalanta::x + over 2.5": {
     "match": "Lazio vs Atalanta",
     "market": "X + Over 2.5",
-    "netwin_odd": 9.5
+    "netwin_odd": 8.4
   },
   "lazio vs atalanta::2 + under 2.5": {
     "match": "Lazio vs Atalanta",
@@ -439557,12 +439557,12 @@
   "lazio vs atalanta::2 + over 2.5": {
     "match": "Lazio vs Atalanta",
     "market": "2 + Over 2.5",
-    "netwin_odd": 5.1
+    "netwin_odd": 4.45
   },
   "lazio vs atalanta::1 + under 3.5": {
     "match": "Lazio vs Atalanta",
     "market": "1 + Under 3.5",
-    "netwin_odd": 3.15
+    "netwin_odd": 3.5
   },
   "lazio vs atalanta::1 + over 3.5": {
     "match": "Lazio vs Atalanta",
@@ -439572,82 +439572,82 @@
   "lazio vs atalanta::x + under 3.5": {
     "match": "Lazio vs Atalanta",
     "market": "X + Under 3.5",
-    "netwin_odd": 5.6
+    "netwin_odd": 5.85
   },
   "lazio vs atalanta::x + over 3.5": {
     "match": "Lazio vs Atalanta",
     "market": "X + Over 3.5",
-    "netwin_odd": 9.55
+    "netwin_odd": 8.45
   },
   "lazio vs atalanta::2 + under 3.5": {
     "match": "Lazio vs Atalanta",
     "market": "2 + Under 3.5",
-    "netwin_odd": 5.4
+    "netwin_odd": 5.3
   },
   "lazio vs atalanta::2 + over 3.5": {
     "match": "Lazio vs Atalanta",
     "market": "2 + Over 3.5",
-    "netwin_odd": 9.35
+    "netwin_odd": 7.65
   },
   "lazio vs atalanta::1 + under 4.5": {
     "match": "Lazio vs Atalanta",
     "market": "1 + Under 4.5",
-    "netwin_odd": 2.47
+    "netwin_odd": 2.7
   },
   "lazio vs atalanta::1 + over 4.5": {
     "match": "Lazio vs Atalanta",
     "market": "1 + Over 4.5",
-    "netwin_odd": 6.3
+    "netwin_odd": 6.1
   },
   "lazio vs atalanta::x + under 4.5": {
     "match": "Lazio vs Atalanta",
     "market": "X + Under 4.5",
-    "netwin_odd": 3.9
+    "netwin_odd": 3.95
   },
   "lazio vs atalanta::x + over 4.5": {
     "match": "Lazio vs Atalanta",
     "market": "X + Over 4.5",
-    "netwin_odd": 38.0
+    "netwin_odd": 30.0
   },
   "lazio vs atalanta::2 + under 4.5": {
     "match": "Lazio vs Atalanta",
     "market": "2 + Under 4.5",
-    "netwin_odd": 4.45
+    "netwin_odd": 4.3
   },
   "lazio vs atalanta::2 + over 4.5": {
     "match": "Lazio vs Atalanta",
     "market": "2 + Over 4.5",
-    "netwin_odd": 14.0
+    "netwin_odd": 11.0
   },
   "lazio vs atalanta::1 + under 1.5": {
     "match": "Lazio vs Atalanta",
     "market": "1 + Under 1.5",
-    "netwin_odd": 11.0
+    "netwin_odd": 13.0
   },
   "lazio vs atalanta::1 + over 1.5": {
     "match": "Lazio vs Atalanta",
     "market": "1 + Over 1.5",
-    "netwin_odd": 2.12
+    "netwin_odd": 2.21
   },
   "lazio vs atalanta::x + under 1.5": {
     "match": "Lazio vs Atalanta",
     "market": "X + Under 1.5",
-    "netwin_odd": 18.0
+    "netwin_odd": 20.0
   },
   "lazio vs atalanta::x + over 1.5": {
     "match": "Lazio vs Atalanta",
     "market": "X + Over 1.5",
-    "netwin_odd": 4.35
+    "netwin_odd": 4.15
   },
   "lazio vs atalanta::2 + under 1.5": {
     "match": "Lazio vs Atalanta",
     "market": "2 + Under 1.5",
-    "netwin_odd": 17.0
+    "netwin_odd": 18.0
   },
   "lazio vs atalanta::2 + over 1.5": {
     "match": "Lazio vs Atalanta",
     "market": "2 + Over 1.5",
-    "netwin_odd": 4.25
+    "netwin_odd": 3.75
   },
   "lazio vs atalanta::1 + gol": {
     "match": "Lazio vs Atalanta",
@@ -439657,132 +439657,132 @@
   "lazio vs atalanta::1 + nogol": {
     "match": "Lazio vs Atalanta",
     "market": "1 + NoGol",
-    "netwin_odd": 3.95
+    "netwin_odd": 4.5
   },
   "lazio vs atalanta::x + gol": {
     "match": "Lazio vs Atalanta",
     "market": "X + Gol",
-    "netwin_odd": 4.4
+    "netwin_odd": 4.2
   },
   "lazio vs atalanta::x + nogol": {
     "match": "Lazio vs Atalanta",
     "market": "X + NoGol",
-    "netwin_odd": 18.0
+    "netwin_odd": 21.0
   },
   "lazio vs atalanta::2 + gol": {
     "match": "Lazio vs Atalanta",
     "market": "2 + Gol",
-    "netwin_odd": 5.85
+    "netwin_odd": 5.1
   },
   "lazio vs atalanta::2 + nogol": {
     "match": "Lazio vs Atalanta",
     "market": "2 + NoGol",
-    "netwin_odd": 8.2
+    "netwin_odd": 8.05
   },
   "lazio vs atalanta::under 2.5 + gol": {
     "match": "Lazio vs Atalanta",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 7.3
+    "netwin_odd": 7.4
   },
   "lazio vs atalanta::over 2.5 + gol": {
     "match": "Lazio vs Atalanta",
     "market": "Over 2.5 + Gol",
-    "netwin_odd": 1.73
+    "netwin_odd": 1.63
   },
   "lazio vs atalanta::under 2.5 + nogol": {
     "match": "Lazio vs Atalanta",
     "market": "Under 2.5 + NoGol",
-    "netwin_odd": 3.05
+    "netwin_odd": 3.3
   },
   "lazio vs atalanta::over 2.5 + nogol": {
     "match": "Lazio vs Atalanta",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 8.05
+    "netwin_odd": 8.45
   },
   "lazio vs atalanta::under 3.5 + gol": {
     "match": "Lazio vs Atalanta",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 2.92
+    "netwin_odd": 2.99
   },
   "lazio vs atalanta::over 3.5 + gol": {
     "match": "Lazio vs Atalanta",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.62
+    "netwin_odd": 2.37
   },
   "lazio vs atalanta::under 3.5 + nogol": {
     "match": "Lazio vs Atalanta",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 2.47
+    "netwin_odd": 2.65
   },
   "lazio vs atalanta::over 3.5 + nogol": {
     "match": "Lazio vs Atalanta",
     "market": "Over 3.5 + NoGol",
-    "netwin_odd": 20.0
+    "netwin_odd": 21.7
   },
   "lazio vs atalanta::1 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "1 1° Tempo",
-    "netwin_odd": 2.37
+    "netwin_odd": 2.45
   },
   "lazio vs atalanta::x 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "X 1° Tempo",
-    "netwin_odd": 2.46
+    "netwin_odd": 2.5
   },
   "lazio vs atalanta::2 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "2 1° Tempo",
-    "netwin_odd": 4.0
+    "netwin_odd": 3.65
   },
   "lazio vs atalanta::under 0.5 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "Under 0.5 1° Tempo",
-    "netwin_odd": 3.4
+    "netwin_odd": 3.6
   },
   "lazio vs atalanta::over 0.5 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "Over 0.5 1° Tempo",
-    "netwin_odd": 1.26
+    "netwin_odd": 1.23
   },
   "lazio vs atalanta::under 1.5 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "Under 1.5 1° Tempo",
-    "netwin_odd": 1.59
+    "netwin_odd": 1.65
   },
   "lazio vs atalanta::over 1.5 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "Over 1.5 1° Tempo",
-    "netwin_odd": 2.17
+    "netwin_odd": 2.06
   },
   "lazio vs atalanta::under 2.5 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "Under 2.5 1° Tempo",
-    "netwin_odd": 1.15
+    "netwin_odd": 1.18
   },
   "lazio vs atalanta::over 2.5 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "Over 2.5 1° Tempo",
-    "netwin_odd": 4.5
+    "netwin_odd": 4.2
   },
   "lazio vs atalanta::gol 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "Gol 1° Tempo",
-    "netwin_odd": 3.4
+    "netwin_odd": 3.2
   },
   "lazio vs atalanta::nogol 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "NoGol 1° Tempo",
-    "netwin_odd": 1.27
+    "netwin_odd": 1.3
   },
   "lazio vs atalanta::multigol 0-1 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 0-1 1° Tempo",
-    "netwin_odd": 1.59
+    "netwin_odd": 1.65
   },
   "lazio vs atalanta::multigol 0-2 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 0-2 1° Tempo",
-    "netwin_odd": 1.15
+    "netwin_odd": 1.18
   },
   "lazio vs atalanta::multigol 1-2 1° tempo": {
     "match": "Lazio vs Atalanta",
@@ -439792,22 +439792,22 @@
   "lazio vs atalanta::multigol 1-3 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 1-3 1° Tempo",
-    "netwin_odd": 1.34
+    "netwin_odd": 1.33
   },
   "lazio vs atalanta::multigol 2-3 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 2-3 1° Tempo",
-    "netwin_odd": 2.39
+    "netwin_odd": 2.3
   },
   "lazio vs atalanta::multigol 1-4 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 1-4 1° Tempo",
-    "netwin_odd": 1.27
+    "netwin_odd": 1.24
   },
   "lazio vs atalanta::multigol 2-4 1° tempo": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 2-4 1° Tempo",
-    "netwin_odd": 2.28
+    "netwin_odd": 2.16
   },
   "lazio vs atalanta::multigol 1-2 casa": {
     "match": "Lazio vs Atalanta",
@@ -439817,12 +439817,12 @@
   "lazio vs atalanta::multigol 1-3 casa": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 1-3 Casa",
-    "netwin_odd": 1.33
+    "netwin_odd": 1.32
   },
   "lazio vs atalanta::multigol 2-3 casa": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 2-3 Casa",
-    "netwin_odd": 2.1
+    "netwin_odd": 2.09
   },
   "lazio vs atalanta::multigol 1-4 casa": {
     "match": "Lazio vs Atalanta",
@@ -439842,57 +439842,57 @@
   "lazio vs atalanta::multigol 0-1 casa": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 2.04
+    "netwin_odd": 2.06
   },
   "lazio vs atalanta::multigol 2-4 casa": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 2-4 Casa",
-    "netwin_odd": 1.77
+    "netwin_odd": 1.75
   },
   "lazio vs atalanta::multigol 2-5 casa": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 2-5 Casa",
-    "netwin_odd": 1.71
+    "netwin_odd": 1.68
   },
   "lazio vs atalanta::multigol 2-6 casa": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 2-6 Casa",
-    "netwin_odd": 1.66
+    "netwin_odd": 1.64
   },
   "lazio vs atalanta::multigol 0-2 casa": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 0-2 Casa",
-    "netwin_odd": 1.32
+    "netwin_odd": 1.33
   },
   "lazio vs atalanta::multigol 3-4 casa": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 3-4 Casa",
-    "netwin_odd": 3.48
+    "netwin_odd": 3.42
   },
   "lazio vs atalanta::multigol 3-5 casa": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 3-5 Casa",
-    "netwin_odd": 3.07
+    "netwin_odd": 3.02
   },
   "lazio vs atalanta::multigol 3-6 casa": {
     "match": "Lazio vs Atalanta",
     "market": "MultiGol 3-6 Casa",
-    "netwin_odd": 2.94
+    "netwin_odd": 2.89
   },
   "lazio vs atalanta::dnb 1": {
     "match": "Lazio vs Atalanta",
     "market": "DNB 1",
-    "netwin_odd": 1.52
+    "netwin_odd": 1.59
   },
   "lazio vs atalanta::dnb 2": {
     "match": "Lazio vs Atalanta",
     "market": "DNB 2",
-    "netwin_odd": 2.42
+    "netwin_odd": 2.27
   },
   "genoa vs torino::1": {
     "match": "Genoa vs Torino",
     "market": "1",
-    "netwin_odd": 2.23
+    "netwin_odd": 2.26
   },
   "genoa vs torino::x": {
     "match": "Genoa vs Torino",
@@ -439902,7 +439902,7 @@
   "genoa vs torino::2": {
     "match": "Genoa vs Torino",
     "market": "2",
-    "netwin_odd": 3.35
+    "netwin_odd": 3.3
   },
   "genoa vs torino::under 0.5": {
     "match": "Genoa vs Torino",
@@ -439967,17 +439967,17 @@
   "genoa vs torino::1 + under 2.5": {
     "match": "Genoa vs Torino",
     "market": "1 + Under 2.5",
-    "netwin_odd": 4.4
+    "netwin_odd": 4.45
   },
   "genoa vs torino::1 + over 2.5": {
     "match": "Genoa vs Torino",
     "market": "1 + Over 2.5",
-    "netwin_odd": 3.95
+    "netwin_odd": 4.0
   },
   "genoa vs torino::x + under 2.5": {
     "match": "Genoa vs Torino",
     "market": "X + Under 2.5",
-    "netwin_odd": 3.7
+    "netwin_odd": 3.65
   },
   "genoa vs torino::x + over 2.5": {
     "match": "Genoa vs Torino",
@@ -439987,22 +439987,22 @@
   "genoa vs torino::2 + under 2.5": {
     "match": "Genoa vs Torino",
     "market": "2 + Under 2.5",
-    "netwin_odd": 6.25
+    "netwin_odd": 6.2
   },
   "genoa vs torino::2 + over 2.5": {
     "match": "Genoa vs Torino",
     "market": "2 + Over 2.5",
-    "netwin_odd": 6.25
+    "netwin_odd": 6.15
   },
   "genoa vs torino::1 + under 3.5": {
     "match": "Genoa vs Torino",
     "market": "1 + Under 3.5",
-    "netwin_odd": 2.8
+    "netwin_odd": 2.85
   },
   "genoa vs torino::1 + over 3.5": {
     "match": "Genoa vs Torino",
     "market": "1 + Over 3.5",
-    "netwin_odd": 8.3
+    "netwin_odd": 8.4
   },
   "genoa vs torino::x + under 3.5": {
     "match": "Genoa vs Torino",
@@ -440022,12 +440022,12 @@
   "genoa vs torino::2 + over 3.5": {
     "match": "Genoa vs Torino",
     "market": "2 + Over 3.5",
-    "netwin_odd": 15.0
+    "netwin_odd": 14.0
   },
   "genoa vs torino::1 + under 4.5": {
     "match": "Genoa vs Torino",
     "market": "1 + Under 4.5",
-    "netwin_odd": 2.41
+    "netwin_odd": 2.45
   },
   "genoa vs torino::1 + over 4.5": {
     "match": "Genoa vs Torino",
@@ -440037,7 +440037,7 @@
   "genoa vs torino::x + under 4.5": {
     "match": "Genoa vs Torino",
     "market": "X + Under 4.5",
-    "netwin_odd": 3.05
+    "netwin_odd": 3.0
   },
   "genoa vs torino::x + over 4.5": {
     "match": "Genoa vs Torino",
@@ -440052,17 +440052,17 @@
   "genoa vs torino::2 + over 4.5": {
     "match": "Genoa vs Torino",
     "market": "2 + Over 4.5",
-    "netwin_odd": 27.0
+    "netwin_odd": 26.0
   },
   "genoa vs torino::1 + under 1.5": {
     "match": "Genoa vs Torino",
     "market": "1 + Under 1.5",
-    "netwin_odd": 7.3
+    "netwin_odd": 7.35
   },
   "genoa vs torino::1 + over 1.5": {
     "match": "Genoa vs Torino",
     "market": "1 + Over 1.5",
-    "netwin_odd": 2.95
+    "netwin_odd": 3.0
   },
   "genoa vs torino::x + under 1.5": {
     "match": "Genoa vs Torino",
@@ -440072,27 +440072,27 @@
   "genoa vs torino::x + over 1.5": {
     "match": "Genoa vs Torino",
     "market": "X + Over 1.5",
-    "netwin_odd": 4.45
+    "netwin_odd": 4.4
   },
   "genoa vs torino::2 + under 1.5": {
     "match": "Genoa vs Torino",
     "market": "2 + Under 1.5",
-    "netwin_odd": 9.4
+    "netwin_odd": 9.35
   },
   "genoa vs torino::2 + over 1.5": {
     "match": "Genoa vs Torino",
     "market": "2 + Over 1.5",
-    "netwin_odd": 4.7
+    "netwin_odd": 4.6
   },
   "genoa vs torino::1 + gol": {
     "match": "Genoa vs Torino",
     "market": "1 + Gol",
-    "netwin_odd": 5.1
+    "netwin_odd": 5.15
   },
   "genoa vs torino::1 + nogol": {
     "match": "Genoa vs Torino",
     "market": "1 + NoGol",
-    "netwin_odd": 3.5
+    "netwin_odd": 3.6
   },
   "genoa vs torino::x + gol": {
     "match": "Genoa vs Torino",
@@ -440102,32 +440102,32 @@
   "genoa vs torino::x + nogol": {
     "match": "Genoa vs Torino",
     "market": "X + NoGol",
-    "netwin_odd": 8.55
+    "netwin_odd": 8.5
   },
   "genoa vs torino::2 + gol": {
     "match": "Genoa vs Torino",
     "market": "2 + Gol",
-    "netwin_odd": 7.4
+    "netwin_odd": 7.3
   },
   "genoa vs torino::2 + nogol": {
     "match": "Genoa vs Torino",
     "market": "2 + NoGol",
-    "netwin_odd": 5.4
+    "netwin_odd": 5.35
   },
   "genoa vs torino::under 2.5 + gol": {
     "match": "Genoa vs Torino",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 5.85
+    "netwin_odd": 5.8
   },
   "genoa vs torino::over 2.5 + gol": {
     "match": "Genoa vs Torino",
     "market": "Over 2.5 + Gol",
-    "netwin_odd": 2.48
+    "netwin_odd": 2.47
   },
   "genoa vs torino::under 2.5 + nogol": {
     "match": "Genoa vs Torino",
     "market": "Under 2.5 + NoGol",
-    "netwin_odd": 1.99
+    "netwin_odd": 2.0
   },
   "genoa vs torino::over 2.5 + nogol": {
     "match": "Genoa vs Torino",
@@ -440137,12 +440137,12 @@
   "genoa vs torino::under 3.5 + gol": {
     "match": "Genoa vs Torino",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 2.71
+    "netwin_odd": 2.7
   },
   "genoa vs torino::over 3.5 + gol": {
     "match": "Genoa vs Torino",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 4.81
+    "netwin_odd": 4.76
   },
   "genoa vs torino::under 3.5 + nogol": {
     "match": "Genoa vs Torino",
@@ -440152,12 +440152,12 @@
   "genoa vs torino::over 3.5 + nogol": {
     "match": "Genoa vs Torino",
     "market": "Over 3.5 + NoGol",
-    "netwin_odd": 32.5
+    "netwin_odd": 33.4
   },
   "genoa vs torino::1 1° tempo": {
     "match": "Genoa vs Torino",
     "market": "1 1° Tempo",
-    "netwin_odd": 2.9
+    "netwin_odd": 2.95
   },
   "genoa vs torino::x 1° tempo": {
     "match": "Genoa vs Torino",
@@ -440167,7 +440167,7 @@
   "genoa vs torino::2 1° tempo": {
     "match": "Genoa vs Torino",
     "market": "2 1° Tempo",
-    "netwin_odd": 4.05
+    "netwin_odd": 4.0
   },
   "genoa vs torino::under 0.5 1° tempo": {
     "match": "Genoa vs Torino",
@@ -440202,7 +440202,7 @@
   "genoa vs torino::gol 1° tempo": {
     "match": "Genoa vs Torino",
     "market": "Gol 1° Tempo",
-    "netwin_odd": 4.8
+    "netwin_odd": 4.75
   },
   "genoa vs torino::nogol 1° tempo": {
     "match": "Genoa vs Torino",
@@ -440277,22 +440277,22 @@
   "genoa vs torino::multigol 0-1 casa": {
     "match": "Genoa vs Torino",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 1.51
+    "netwin_odd": 1.5
   },
   "genoa vs torino::multigol 2-4 casa": {
     "match": "Genoa vs Torino",
     "market": "MultiGol 2-4 Casa",
-    "netwin_odd": 2.42
+    "netwin_odd": 2.43
   },
   "genoa vs torino::multigol 2-5 casa": {
     "match": "Genoa vs Torino",
     "market": "MultiGol 2-5 Casa",
-    "netwin_odd": 2.35
+    "netwin_odd": 2.36
   },
   "genoa vs torino::multigol 2-6 casa": {
     "match": "Genoa vs Torino",
     "market": "MultiGol 2-6 Casa",
-    "netwin_odd": 2.32
+    "netwin_odd": 2.33
   },
   "genoa vs torino::multigol 0-2 casa": {
     "match": "Genoa vs Torino",
@@ -440302,32 +440302,32 @@
   "genoa vs torino::dnb 1": {
     "match": "Genoa vs Torino",
     "market": "DNB 1",
-    "netwin_odd": 1.63
+    "netwin_odd": 1.65
   },
   "genoa vs torino::dnb 2": {
     "match": "Genoa vs Torino",
     "market": "DNB 2",
-    "netwin_odd": 2.18
+    "netwin_odd": 2.16
   },
   "juventus vs udinese::1": {
     "match": "Juventus vs Udinese",
     "market": "1",
-    "netwin_odd": 1.43
+    "netwin_odd": 1.45
   },
   "juventus vs udinese::x": {
     "match": "Juventus vs Udinese",
     "market": "X",
-    "netwin_odd": 4.4
+    "netwin_odd": 4.35
   },
   "juventus vs udinese::2": {
     "match": "Juventus vs Udinese",
     "market": "2",
-    "netwin_odd": 6.95
+    "netwin_odd": 6.6
   },
   "juventus vs udinese::under 0.5": {
     "match": "Juventus vs Udinese",
     "market": "Under 0.5",
-    "netwin_odd": 9.05
+    "netwin_odd": 9.0
   },
   "juventus vs udinese::over 0.5": {
     "match": "Juventus vs Udinese",
@@ -440337,7 +440337,7 @@
   "juventus vs udinese::under 1.5": {
     "match": "Juventus vs Udinese",
     "market": "Under 1.5",
-    "netwin_odd": 3.8
+    "netwin_odd": 3.75
   },
   "juventus vs udinese::over 1.5": {
     "match": "Juventus vs Udinese",
@@ -440347,17 +440347,17 @@
   "juventus vs udinese::under 2.5": {
     "match": "Juventus vs Udinese",
     "market": "Under 2.5",
-    "netwin_odd": 2.01
+    "netwin_odd": 1.99
   },
   "juventus vs udinese::over 2.5": {
     "match": "Juventus vs Udinese",
     "market": "Over 2.5",
-    "netwin_odd": 1.69
+    "netwin_odd": 1.7
   },
   "juventus vs udinese::under 3.5": {
     "match": "Juventus vs Udinese",
     "market": "Under 3.5",
-    "netwin_odd": 1.39
+    "netwin_odd": 1.38
   },
   "juventus vs udinese::over 3.5": {
     "match": "Juventus vs Udinese",
@@ -440367,22 +440367,22 @@
   "juventus vs udinese::under 4.5": {
     "match": "Juventus vs Udinese",
     "market": "Under 4.5",
-    "netwin_odd": 1.15
+    "netwin_odd": 1.14
   },
   "juventus vs udinese::over 4.5": {
     "match": "Juventus vs Udinese",
     "market": "Over 4.5",
-    "netwin_odd": 4.6
+    "netwin_odd": 4.65
   },
   "juventus vs udinese::under 5.5": {
     "match": "Juventus vs Udinese",
     "market": "Under 5.5",
-    "netwin_odd": 1.05
+    "netwin_odd": 1.04
   },
   "juventus vs udinese::over 5.5": {
     "match": "Juventus vs Udinese",
     "market": "Over 5.5",
-    "netwin_odd": 7.45
+    "netwin_odd": 7.55
   },
   "juventus vs udinese::1 + under 2.5": {
     "match": "Juventus vs Udinese",
@@ -440392,12 +440392,12 @@
   "juventus vs udinese::1 + over 2.5": {
     "match": "Juventus vs Udinese",
     "market": "1 + Over 2.5",
-    "netwin_odd": 2.14
+    "netwin_odd": 2.18
   },
   "juventus vs udinese::x + under 2.5": {
     "match": "Juventus vs Udinese",
     "market": "X + Under 2.5",
-    "netwin_odd": 5.45
+    "netwin_odd": 5.35
   },
   "juventus vs udinese::x + over 2.5": {
     "match": "Juventus vs Udinese",
@@ -440412,32 +440412,32 @@
   "juventus vs udinese::2 + over 2.5": {
     "match": "Juventus vs Udinese",
     "market": "2 + Over 2.5",
-    "netwin_odd": 13.0
+    "netwin_odd": 12.0
   },
   "juventus vs udinese::1 + under 3.5": {
     "match": "Juventus vs Udinese",
     "market": "1 + Under 3.5",
-    "netwin_odd": 2.11
+    "netwin_odd": 2.13
   },
   "juventus vs udinese::1 + over 3.5": {
     "match": "Juventus vs Udinese",
     "market": "1 + Over 3.5",
-    "netwin_odd": 3.6
+    "netwin_odd": 3.7
   },
   "juventus vs udinese::x + under 3.5": {
     "match": "Juventus vs Udinese",
     "market": "X + Under 3.5",
-    "netwin_odd": 5.45
+    "netwin_odd": 5.35
   },
   "juventus vs udinese::x + over 3.5": {
     "match": "Juventus vs Udinese",
     "market": "X + Over 3.5",
-    "netwin_odd": 19.0
+    "netwin_odd": 18.0
   },
   "juventus vs udinese::2 + under 3.5": {
     "match": "Juventus vs Udinese",
     "market": "2 + Under 3.5",
-    "netwin_odd": 8.25
+    "netwin_odd": 7.85
   },
   "juventus vs udinese::2 + over 3.5": {
     "match": "Juventus vs Udinese",
@@ -440447,17 +440447,17 @@
   "juventus vs udinese::1 + under 4.5": {
     "match": "Juventus vs Udinese",
     "market": "1 + Under 4.5",
-    "netwin_odd": 1.7
+    "netwin_odd": 1.72
   },
   "juventus vs udinese::1 + over 4.5": {
     "match": "Juventus vs Udinese",
     "market": "1 + Over 4.5",
-    "netwin_odd": 6.35
+    "netwin_odd": 6.55
   },
   "juventus vs udinese::x + under 4.5": {
     "match": "Juventus vs Udinese",
     "market": "X + Under 4.5",
-    "netwin_odd": 4.35
+    "netwin_odd": 4.3
   },
   "juventus vs udinese::x + over 4.5": {
     "match": "Juventus vs Udinese",
@@ -440467,12 +440467,12 @@
   "juventus vs udinese::2 + under 4.5": {
     "match": "Juventus vs Udinese",
     "market": "2 + Under 4.5",
-    "netwin_odd": 7.35
+    "netwin_odd": 7.0
   },
   "juventus vs udinese::2 + over 4.5": {
     "match": "Juventus vs Udinese",
     "market": "2 + Over 4.5",
-    "netwin_odd": 53.0
+    "netwin_odd": 50.0
   },
   "juventus vs udinese::1 + under 1.5": {
     "match": "Juventus vs Udinese",
@@ -440482,7 +440482,7 @@
   "juventus vs udinese::1 + over 1.5": {
     "match": "Juventus vs Udinese",
     "market": "1 + Over 1.5",
-    "netwin_odd": 1.67
+    "netwin_odd": 1.71
   },
   "juventus vs udinese::x + under 1.5": {
     "match": "Juventus vs Udinese",
@@ -440492,17 +440492,17 @@
   "juventus vs udinese::x + over 1.5": {
     "match": "Juventus vs Udinese",
     "market": "X + Over 1.5",
-    "netwin_odd": 6.05
+    "netwin_odd": 5.95
   },
   "juventus vs udinese::2 + under 1.5": {
     "match": "Juventus vs Udinese",
     "market": "2 + Under 1.5",
-    "netwin_odd": 18.0
+    "netwin_odd": 17.0
   },
   "juventus vs udinese::2 + over 1.5": {
     "match": "Juventus vs Udinese",
     "market": "2 + Over 1.5",
-    "netwin_odd": 10.0
+    "netwin_odd": 9.5
   },
   "juventus vs udinese::1 + gol": {
     "match": "Juventus vs Udinese",
@@ -440512,12 +440512,12 @@
   "juventus vs udinese::1 + nogol": {
     "match": "Juventus vs Udinese",
     "market": "1 + NoGol",
-    "netwin_odd": 2.24
+    "netwin_odd": 2.28
   },
   "juventus vs udinese::x + gol": {
     "match": "Juventus vs Udinese",
     "market": "X + Gol",
-    "netwin_odd": 6.15
+    "netwin_odd": 6.05
   },
   "juventus vs udinese::x + nogol": {
     "match": "Juventus vs Udinese",
@@ -440527,7 +440527,7 @@
   "juventus vs udinese::2 + gol": {
     "match": "Juventus vs Udinese",
     "market": "2 + Gol",
-    "netwin_odd": 14.0
+    "netwin_odd": 13.0
   },
   "juventus vs udinese::2 + nogol": {
     "match": "Juventus vs Udinese",
@@ -440537,57 +440537,57 @@
   "juventus vs udinese::under 2.5 + gol": {
     "match": "Juventus vs Udinese",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 8.55
+    "netwin_odd": 8.4
   },
   "juventus vs udinese::over 2.5 + gol": {
     "match": "Juventus vs Udinese",
     "market": "Over 2.5 + Gol",
-    "netwin_odd": 2.34
+    "netwin_odd": 2.33
   },
   "juventus vs udinese::under 2.5 + nogol": {
     "match": "Juventus vs Udinese",
     "market": "Under 2.5 + NoGol",
-    "netwin_odd": 2.33
+    "netwin_odd": 2.31
   },
   "juventus vs udinese::over 2.5 + nogol": {
     "match": "Juventus vs Udinese",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 5.1
+    "netwin_odd": 5.3
   },
   "juventus vs udinese::under 3.5 + gol": {
     "match": "Juventus vs Udinese",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 3.4
+    "netwin_odd": 3.35
   },
   "juventus vs udinese::over 3.5 + gol": {
     "match": "Juventus vs Udinese",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 4.09
+    "netwin_odd": 4.03
   },
   "juventus vs udinese::under 3.5 + nogol": {
     "match": "Juventus vs Udinese",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 1.82
+    "netwin_odd": 1.83
   },
   "juventus vs udinese::over 3.5 + nogol": {
     "match": "Juventus vs Udinese",
     "market": "Over 3.5 + NoGol",
-    "netwin_odd": 10.7
+    "netwin_odd": 11.5
   },
   "juventus vs udinese::1 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "1 1° Tempo",
-    "netwin_odd": 1.89
+    "netwin_odd": 1.93
   },
   "juventus vs udinese::x 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "X 1° Tempo",
-    "netwin_odd": 2.47
+    "netwin_odd": 2.44
   },
   "juventus vs udinese::2 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "2 1° Tempo",
-    "netwin_odd": 6.85
+    "netwin_odd": 6.6
   },
   "juventus vs udinese::under 0.5 1° tempo": {
     "match": "Juventus vs Udinese",
@@ -440602,22 +440602,22 @@
   "juventus vs udinese::under 1.5 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "Under 1.5 1° Tempo",
-    "netwin_odd": 1.47
+    "netwin_odd": 1.46
   },
   "juventus vs udinese::over 1.5 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "Over 1.5 1° Tempo",
-    "netwin_odd": 2.44
+    "netwin_odd": 2.47
   },
   "juventus vs udinese::under 2.5 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "Under 2.5 1° Tempo",
-    "netwin_odd": 1.11
+    "netwin_odd": 1.1
   },
   "juventus vs udinese::over 2.5 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "Over 2.5 1° Tempo",
-    "netwin_odd": 5.35
+    "netwin_odd": 5.4
   },
   "juventus vs udinese::gol 1° tempo": {
     "match": "Juventus vs Udinese",
@@ -440632,22 +440632,22 @@
   "juventus vs udinese::multigol 0-1 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 0-1 1° Tempo",
-    "netwin_odd": 1.47
+    "netwin_odd": 1.46
   },
   "juventus vs udinese::multigol 0-2 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 0-2 1° Tempo",
-    "netwin_odd": 1.11
+    "netwin_odd": 1.1
   },
   "juventus vs udinese::multigol 1-2 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 1-2 1° Tempo",
-    "netwin_odd": 1.55
+    "netwin_odd": 1.56
   },
   "juventus vs udinese::multigol 1-3 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 1-3 1° Tempo",
-    "netwin_odd": 1.36
+    "netwin_odd": 1.37
   },
   "juventus vs udinese::multigol 2-3 1° tempo": {
     "match": "Juventus vs Udinese",
@@ -440662,12 +440662,12 @@
   "juventus vs udinese::multigol 2-4 1° tempo": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 2-4 1° Tempo",
-    "netwin_odd": 2.56
+    "netwin_odd": 2.59
   },
   "juventus vs udinese::multigol 1-2 casa": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 1-2 Casa",
-    "netwin_odd": 1.76
+    "netwin_odd": 1.74
   },
   "juventus vs udinese::multigol 1-3 casa": {
     "match": "Juventus vs Udinese",
@@ -440677,7 +440677,7 @@
   "juventus vs udinese::multigol 2-3 casa": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 2-3 Casa",
-    "netwin_odd": 2.04
+    "netwin_odd": 2.05
   },
   "juventus vs udinese::multigol 1-4 casa": {
     "match": "Juventus vs Udinese",
@@ -440697,62 +440697,62 @@
   "juventus vs udinese::multigol 0-1 casa": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 2.24
+    "netwin_odd": 2.2
   },
   "juventus vs udinese::multigol 2-4 casa": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 2-4 Casa",
-    "netwin_odd": 1.65
+    "netwin_odd": 1.67
   },
   "juventus vs udinese::multigol 2-5 casa": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 2-5 Casa",
-    "netwin_odd": 1.59
+    "netwin_odd": 1.61
   },
   "juventus vs udinese::multigol 2-6 casa": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 2-6 Casa",
-    "netwin_odd": 1.55
+    "netwin_odd": 1.57
   },
   "juventus vs udinese::multigol 0-2 casa": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 0-2 Casa",
-    "netwin_odd": 1.4
+    "netwin_odd": 1.38
   },
   "juventus vs udinese::multigol 3-4 casa": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 3-4 Casa",
-    "netwin_odd": 3.12
+    "netwin_odd": 3.18
   },
   "juventus vs udinese::multigol 3-5 casa": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 3-5 Casa",
-    "netwin_odd": 2.76
+    "netwin_odd": 2.81
   },
   "juventus vs udinese::multigol 3-6 casa": {
     "match": "Juventus vs Udinese",
     "market": "MultiGol 3-6 Casa",
-    "netwin_odd": 2.64
+    "netwin_odd": 2.69
   },
   "juventus vs udinese::dnb 1": {
     "match": "Juventus vs Udinese",
     "market": "DNB 1",
-    "netwin_odd": 1.23
+    "netwin_odd": 1.24
   },
   "juventus vs udinese::dnb 2": {
     "match": "Juventus vs Udinese",
     "market": "DNB 2",
-    "netwin_odd": 3.9
+    "netwin_odd": 3.75
   },
   "milan vs parma::1": {
     "match": "Milan vs Parma",
     "market": "1",
-    "netwin_odd": 1.22
+    "netwin_odd": 1.21
   },
   "milan vs parma::x": {
     "match": "Milan vs Parma",
     "market": "X",
-    "netwin_odd": 6.1
+    "netwin_odd": 6.15
   },
   "milan vs parma::2": {
     "match": "Milan vs Parma",
@@ -440762,7 +440762,7 @@
   "milan vs parma::under 0.5": {
     "match": "Milan vs Parma",
     "market": "Under 0.5",
-    "netwin_odd": 9.95
+    "netwin_odd": 10.0
   },
   "milan vs parma::over 0.5": {
     "match": "Milan vs Parma",
@@ -440772,7 +440772,7 @@
   "milan vs parma::under 1.5": {
     "match": "Milan vs Parma",
     "market": "Under 1.5",
-    "netwin_odd": 4.8
+    "netwin_odd": 4.85
   },
   "milan vs parma::over 1.5": {
     "match": "Milan vs Parma",
@@ -440782,42 +440782,42 @@
   "milan vs parma::under 2.5": {
     "match": "Milan vs Parma",
     "market": "Under 2.5",
-    "netwin_odd": 2.42
+    "netwin_odd": 2.44
   },
   "milan vs parma::over 2.5": {
     "match": "Milan vs Parma",
     "market": "Over 2.5",
-    "netwin_odd": 1.48
+    "netwin_odd": 1.47
   },
   "milan vs parma::under 3.5": {
     "match": "Milan vs Parma",
     "market": "Under 3.5",
-    "netwin_odd": 1.57
+    "netwin_odd": 1.58
   },
   "milan vs parma::over 3.5": {
     "match": "Milan vs Parma",
     "market": "Over 3.5",
-    "netwin_odd": 2.21
+    "netwin_odd": 2.19
   },
   "milan vs parma::under 4.5": {
     "match": "Milan vs Parma",
     "market": "Under 4.5",
-    "netwin_odd": 1.23
+    "netwin_odd": 1.24
   },
   "milan vs parma::over 4.5": {
     "match": "Milan vs Parma",
     "market": "Over 4.5",
-    "netwin_odd": 3.6
+    "netwin_odd": 3.55
   },
   "milan vs parma::under 5.5": {
     "match": "Milan vs Parma",
     "market": "Under 5.5",
-    "netwin_odd": 1.08
+    "netwin_odd": 1.09
   },
   "milan vs parma::over 5.5": {
     "match": "Milan vs Parma",
     "market": "Over 5.5",
-    "netwin_odd": 5.95
+    "netwin_odd": 5.9
   },
   "milan vs parma::1 + under 2.5": {
     "match": "Milan vs Parma",
@@ -440827,12 +440827,12 @@
   "milan vs parma::1 + over 2.5": {
     "match": "Milan vs Parma",
     "market": "1 + Over 2.5",
-    "netwin_odd": 1.67
+    "netwin_odd": 1.65
   },
   "milan vs parma::x + under 2.5": {
     "match": "Milan vs Parma",
     "market": "X + Under 2.5",
-    "netwin_odd": 7.75
+    "netwin_odd": 7.85
   },
   "milan vs parma::x + over 2.5": {
     "match": "Milan vs Parma",
@@ -440842,7 +440842,7 @@
   "milan vs parma::2 + under 2.5": {
     "match": "Milan vs Parma",
     "market": "2 + Under 2.5",
-    "netwin_odd": 23.0
+    "netwin_odd": 24.0
   },
   "milan vs parma::2 + over 2.5": {
     "match": "Milan vs Parma",
@@ -440852,22 +440852,22 @@
   "milan vs parma::1 + under 3.5": {
     "match": "Milan vs Parma",
     "market": "1 + Under 3.5",
-    "netwin_odd": 2.03
+    "netwin_odd": 2.04
   },
   "milan vs parma::1 + over 3.5": {
     "match": "Milan vs Parma",
     "market": "1 + Over 3.5",
-    "netwin_odd": 2.55
+    "netwin_odd": 2.5
   },
   "milan vs parma::x + under 3.5": {
     "match": "Milan vs Parma",
     "market": "X + Under 3.5",
-    "netwin_odd": 7.85
+    "netwin_odd": 7.95
   },
   "milan vs parma::x + over 3.5": {
     "match": "Milan vs Parma",
     "market": "X + Over 3.5",
-    "netwin_odd": 26.0
+    "netwin_odd": 27.0
   },
   "milan vs parma::2 + under 3.5": {
     "match": "Milan vs Parma",
@@ -440887,12 +440887,12 @@
   "milan vs parma::1 + over 4.5": {
     "match": "Milan vs Parma",
     "market": "1 + Over 4.5",
-    "netwin_odd": 4.15
+    "netwin_odd": 4.1
   },
   "milan vs parma::x + under 4.5": {
     "match": "Milan vs Parma",
     "market": "X + Under 4.5",
-    "netwin_odd": 6.2
+    "netwin_odd": 6.25
   },
   "milan vs parma::x + over 4.5": {
     "match": "Milan vs Parma",
@@ -440907,32 +440907,32 @@
   "milan vs parma::2 + over 4.5": {
     "match": "Milan vs Parma",
     "market": "2 + Over 4.5",
-    "netwin_odd": 90.0
+    "netwin_odd": 93.0
   },
   "milan vs parma::1 + under 1.5": {
     "match": "Milan vs Parma",
     "market": "1 + Under 1.5",
-    "netwin_odd": 7.45
+    "netwin_odd": 7.5
   },
   "milan vs parma::1 + over 1.5": {
     "match": "Milan vs Parma",
     "market": "1 + Over 1.5",
-    "netwin_odd": 1.36
+    "netwin_odd": 1.35
   },
   "milan vs parma::x + under 1.5": {
     "match": "Milan vs Parma",
     "market": "X + Under 1.5",
-    "netwin_odd": 18.0
+    "netwin_odd": 19.0
   },
   "milan vs parma::x + over 1.5": {
     "match": "Milan vs Parma",
     "market": "X + Over 1.5",
-    "netwin_odd": 8.3
+    "netwin_odd": 8.35
   },
   "milan vs parma::2 + under 1.5": {
     "match": "Milan vs Parma",
     "market": "2 + Under 1.5",
-    "netwin_odd": 29.0
+    "netwin_odd": 30.0
   },
   "milan vs parma::2 + over 1.5": {
     "match": "Milan vs Parma",
@@ -440952,17 +440952,17 @@
   "milan vs parma::x + gol": {
     "match": "Milan vs Parma",
     "market": "X + Gol",
-    "netwin_odd": 8.75
+    "netwin_odd": 8.8
   },
   "milan vs parma::x + nogol": {
     "match": "Milan vs Parma",
     "market": "X + NoGol",
-    "netwin_odd": 19.0
+    "netwin_odd": 20.0
   },
   "milan vs parma::2 + gol": {
     "match": "Milan vs Parma",
     "market": "2 + Gol",
-    "netwin_odd": 23.0
+    "netwin_odd": 24.0
   },
   "milan vs parma::2 + nogol": {
     "match": "Milan vs Parma",
@@ -440987,32 +440987,32 @@
   "milan vs parma::over 2.5 + nogol": {
     "match": "Milan vs Parma",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 3.4
+    "netwin_odd": 3.35
   },
   "milan vs parma::under 3.5 + gol": {
     "match": "Milan vs Parma",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 4.46
+    "netwin_odd": 4.48
   },
   "milan vs parma::over 3.5 + gol": {
     "match": "Milan vs Parma",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 3.86
+    "netwin_odd": 3.81
   },
   "milan vs parma::under 3.5 + nogol": {
     "match": "Milan vs Parma",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 1.87
+    "netwin_odd": 1.89
   },
   "milan vs parma::over 3.5 + nogol": {
     "match": "Milan vs Parma",
     "market": "Over 3.5 + NoGol",
-    "netwin_odd": 6.15
+    "netwin_odd": 6.02
   },
   "milan vs parma::1 1° tempo": {
     "match": "Milan vs Parma",
     "market": "1 1° Tempo",
-    "netwin_odd": 1.59
+    "netwin_odd": 1.58
   },
   "milan vs parma::x 1° tempo": {
     "match": "Milan vs Parma",
@@ -441022,7 +441022,7 @@
   "milan vs parma::2 1° tempo": {
     "match": "Milan vs Parma",
     "market": "2 1° Tempo",
-    "netwin_odd": 9.7
+    "netwin_odd": 9.85
   },
   "milan vs parma::under 0.5 1° tempo": {
     "match": "Milan vs Parma",
@@ -441037,12 +441037,12 @@
   "milan vs parma::under 1.5 1° tempo": {
     "match": "Milan vs Parma",
     "market": "Under 1.5 1° Tempo",
-    "netwin_odd": 1.61
+    "netwin_odd": 1.62
   },
   "milan vs parma::over 1.5 1° tempo": {
     "match": "Milan vs Parma",
     "market": "Over 1.5 1° Tempo",
-    "netwin_odd": 2.13
+    "netwin_odd": 2.11
   },
   "milan vs parma::under 2.5 1° tempo": {
     "match": "Milan vs Parma",
@@ -441052,7 +441052,7 @@
   "milan vs parma::over 2.5 1° tempo": {
     "match": "Milan vs Parma",
     "market": "Over 2.5 1° Tempo",
-    "netwin_odd": 4.45
+    "netwin_odd": 4.4
   },
   "milan vs parma::gol 1° tempo": {
     "match": "Milan vs Parma",
@@ -441067,7 +441067,7 @@
   "milan vs parma::multigol 0-1 1° tempo": {
     "match": "Milan vs Parma",
     "market": "MultiGol 0-1 1° Tempo",
-    "netwin_odd": 1.61
+    "netwin_odd": 1.62
   },
   "milan vs parma::multigol 0-2 1° tempo": {
     "match": "Milan vs Parma",
@@ -441087,7 +441087,7 @@
   "milan vs parma::multigol 2-3 1° tempo": {
     "match": "Milan vs Parma",
     "market": "MultiGol 2-3 1° Tempo",
-    "netwin_odd": 2.34
+    "netwin_odd": 2.33
   },
   "milan vs parma::multigol 1-4 1° tempo": {
     "match": "Milan vs Parma",
@@ -441097,92 +441097,92 @@
   "milan vs parma::multigol 2-4 1° tempo": {
     "match": "Milan vs Parma",
     "market": "MultiGol 2-4 1° Tempo",
-    "netwin_odd": 2.24
+    "netwin_odd": 2.22
   },
   "milan vs parma::multigol 1-2 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 1-2 Casa",
-    "netwin_odd": 2.06
+    "netwin_odd": 2.07
   },
   "milan vs parma::multigol 1-3 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 1-3 Casa",
-    "netwin_odd": 1.43
+    "netwin_odd": 1.44
   },
   "milan vs parma::multigol 2-3 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 2-3 Casa",
-    "netwin_odd": 1.98
+    "netwin_odd": 1.99
   },
   "milan vs parma::multigol 1-4 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 1-4 Casa",
-    "netwin_odd": 1.18
+    "netwin_odd": 1.16
   },
   "milan vs parma::multigol 1-5 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 1-5 Casa",
-    "netwin_odd": 1.09
+    "netwin_odd": 1.08
   },
   "milan vs parma::multigol 1-6 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 1-6 Casa",
-    "netwin_odd": 1.06
+    "netwin_odd": 1.05
   },
   "milan vs parma::multigol 0-1 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 3.0
+    "netwin_odd": 3.05
   },
   "milan vs parma::multigol 2-4 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 2-4 Casa",
-    "netwin_odd": 1.53
+    "netwin_odd": 1.52
   },
   "milan vs parma::multigol 2-5 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 2-5 Casa",
-    "netwin_odd": 1.38
+    "netwin_odd": 1.37
   },
   "milan vs parma::multigol 2-6 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 2-6 Casa",
-    "netwin_odd": 1.33
+    "netwin_odd": 1.32
   },
   "milan vs parma::multigol 0-2 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 0-2 Casa",
-    "netwin_odd": 1.72
+    "netwin_odd": 1.73
   },
   "milan vs parma::multigol 3-4 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 3-4 Casa",
-    "netwin_odd": 2.57
+    "netwin_odd": 2.54
   },
   "milan vs parma::multigol 3-5 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 3-5 Casa",
-    "netwin_odd": 2.12
+    "netwin_odd": 2.1
   },
   "milan vs parma::multigol 3-6 casa": {
     "match": "Milan vs Parma",
     "market": "MultiGol 3-6 Casa",
-    "netwin_odd": 1.99
+    "netwin_odd": 1.97
   },
   "milan vs parma::dnb 1": {
     "match": "Milan vs Parma",
     "market": "DNB 1",
-    "netwin_odd": 1.12
+    "netwin_odd": 1.11
   },
   "milan vs parma::dnb 2": {
     "match": "Milan vs Parma",
     "market": "DNB 2",
-    "netwin_odd": 5.75
+    "netwin_odd": 5.85
   },
   "frosinone vs inter::1": {
     "match": "Frosinone vs Inter",
     "market": "1",
-    "netwin_odd": 4.9
+    "netwin_odd": 5.05
   },
   "frosinone vs inter::x": {
     "match": "Frosinone vs Inter",
@@ -441192,7 +441192,7 @@
   "frosinone vs inter::2": {
     "match": "Frosinone vs Inter",
     "market": "2",
-    "netwin_odd": 1.51
+    "netwin_odd": 1.49
   },
   "frosinone vs inter::under 0.5": {
     "match": "Frosinone vs Inter",
@@ -441207,7 +441207,7 @@
   "frosinone vs inter::under 1.5": {
     "match": "Frosinone vs Inter",
     "market": "Under 1.5",
-    "netwin_odd": 7.9
+    "netwin_odd": 7.95
   },
   "frosinone vs inter::over 1.5": {
     "match": "Frosinone vs Inter",
@@ -441227,12 +441227,12 @@
   "frosinone vs inter::under 3.5": {
     "match": "Frosinone vs Inter",
     "market": "Under 3.5",
-    "netwin_odd": 2.19
+    "netwin_odd": 2.2
   },
   "frosinone vs inter::over 3.5": {
     "match": "Frosinone vs Inter",
     "market": "Over 3.5",
-    "netwin_odd": 1.58
+    "netwin_odd": 1.57
   },
   "frosinone vs inter::under 4.5": {
     "match": "Frosinone vs Inter",
@@ -441242,7 +441242,7 @@
   "frosinone vs inter::over 4.5": {
     "match": "Frosinone vs Inter",
     "market": "Over 4.5",
-    "netwin_odd": 2.28
+    "netwin_odd": 2.27
   },
   "frosinone vs inter::under 5.5": {
     "match": "Frosinone vs Inter",
@@ -441252,7 +441252,7 @@
   "frosinone vs inter::over 5.5": {
     "match": "Frosinone vs Inter",
     "market": "Over 5.5",
-    "netwin_odd": 3.55
+    "netwin_odd": 3.5
   },
   "frosinone vs inter::under 6.5": {
     "match": "Frosinone vs Inter",
@@ -441262,27 +441262,27 @@
   "frosinone vs inter::over 6.5": {
     "match": "Frosinone vs Inter",
     "market": "Over 6.5",
-    "netwin_odd": 5.6
+    "netwin_odd": 5.55
   },
   "frosinone vs inter::1 + under 2.5": {
     "match": "Frosinone vs Inter",
     "market": "1 + Under 2.5",
-    "netwin_odd": 20.0
+    "netwin_odd": 21.0
   },
   "frosinone vs inter::1 + over 2.5": {
     "match": "Frosinone vs Inter",
     "market": "1 + Over 2.5",
-    "netwin_odd": 5.95
+    "netwin_odd": 6.1
   },
   "frosinone vs inter::x + under 2.5": {
     "match": "Frosinone vs Inter",
     "market": "X + Under 2.5",
-    "netwin_odd": 9.55
+    "netwin_odd": 9.6
   },
   "frosinone vs inter::x + over 2.5": {
     "match": "Frosinone vs Inter",
     "market": "X + Over 2.5",
-    "netwin_odd": 8.9
+    "netwin_odd": 9.0
   },
   "frosinone vs inter::2 + under 2.5": {
     "match": "Frosinone vs Inter",
@@ -441292,42 +441292,42 @@
   "frosinone vs inter::2 + over 2.5": {
     "match": "Frosinone vs Inter",
     "market": "2 + Over 2.5",
-    "netwin_odd": 1.73
+    "netwin_odd": 1.71
   },
   "frosinone vs inter::1 + under 3.5": {
     "match": "Frosinone vs Inter",
     "market": "1 + Under 3.5",
-    "netwin_odd": 9.05
+    "netwin_odd": 9.25
   },
   "frosinone vs inter::1 + over 3.5": {
     "match": "Frosinone vs Inter",
     "market": "1 + Over 3.5",
-    "netwin_odd": 9.5
+    "netwin_odd": 9.8
   },
   "frosinone vs inter::x + under 3.5": {
     "match": "Frosinone vs Inter",
     "market": "X + Under 3.5",
-    "netwin_odd": 9.75
+    "netwin_odd": 9.8
   },
   "frosinone vs inter::x + over 3.5": {
     "match": "Frosinone vs Inter",
     "market": "X + Over 3.5",
-    "netwin_odd": 9.1
+    "netwin_odd": 9.2
   },
   "frosinone vs inter::2 + under 3.5": {
     "match": "Frosinone vs Inter",
     "market": "2 + Under 3.5",
-    "netwin_odd": 3.6
+    "netwin_odd": 3.55
   },
   "frosinone vs inter::2 + over 3.5": {
     "match": "Frosinone vs Inter",
     "market": "2 + Over 3.5",
-    "netwin_odd": 2.31
+    "netwin_odd": 2.28
   },
   "frosinone vs inter::1 + under 4.5": {
     "match": "Frosinone vs Inter",
     "market": "1 + Under 4.5",
-    "netwin_odd": 7.25
+    "netwin_odd": 7.45
   },
   "frosinone vs inter::1 + over 4.5": {
     "match": "Frosinone vs Inter",
@@ -441337,7 +441337,7 @@
   "frosinone vs inter::x + under 4.5": {
     "match": "Frosinone vs Inter",
     "market": "X + Under 4.5",
-    "netwin_odd": 5.8
+    "netwin_odd": 5.85
   },
   "frosinone vs inter::x + over 4.5": {
     "match": "Frosinone vs Inter",
@@ -441352,17 +441352,17 @@
   "frosinone vs inter::2 + over 4.5": {
     "match": "Frosinone vs Inter",
     "market": "2 + Over 4.5",
-    "netwin_odd": 3.15
+    "netwin_odd": 3.1
   },
   "frosinone vs inter::1 + under 1.5": {
     "match": "Frosinone vs Inter",
     "market": "1 + Under 1.5",
-    "netwin_odd": 32.0
+    "netwin_odd": 35.0
   },
   "frosinone vs inter::1 + over 1.5": {
     "match": "Frosinone vs Inter",
     "market": "1 + Over 1.5",
-    "netwin_odd": 5.2
+    "netwin_odd": 5.35
   },
   "frosinone vs inter::x + under 1.5": {
     "match": "Frosinone vs Inter",
@@ -441382,12 +441382,12 @@
   "frosinone vs inter::2 + over 1.5": {
     "match": "Frosinone vs Inter",
     "market": "2 + Over 1.5",
-    "netwin_odd": 1.56
+    "netwin_odd": 1.54
   },
   "frosinone vs inter::1 + gol": {
     "match": "Frosinone vs Inter",
     "market": "1 + Gol",
-    "netwin_odd": 6.55
+    "netwin_odd": 6.7
   },
   "frosinone vs inter::1 + nogol": {
     "match": "Frosinone vs Inter",
@@ -441397,7 +441397,7 @@
   "frosinone vs inter::x + gol": {
     "match": "Frosinone vs Inter",
     "market": "X + Gol",
-    "netwin_odd": 5.35
+    "netwin_odd": 5.4
   },
   "frosinone vs inter::x + nogol": {
     "match": "Frosinone vs Inter",
@@ -441407,17 +441407,17 @@
   "frosinone vs inter::2 + gol": {
     "match": "Frosinone vs Inter",
     "market": "2 + Gol",
-    "netwin_odd": 2.21
+    "netwin_odd": 2.19
   },
   "frosinone vs inter::2 + nogol": {
     "match": "Frosinone vs Inter",
     "market": "2 + NoGol",
-    "netwin_odd": 3.85
+    "netwin_odd": 3.8
   },
   "frosinone vs inter::under 2.5 + gol": {
     "match": "Frosinone vs Inter",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 11.0
+    "netwin_odd": 12.0
   },
   "frosinone vs inter::over 2.5 + gol": {
     "match": "Frosinone vs Inter",
@@ -441427,17 +441427,17 @@
   "frosinone vs inter::under 2.5 + nogol": {
     "match": "Frosinone vs Inter",
     "market": "Under 2.5 + NoGol",
-    "netwin_odd": 4.65
+    "netwin_odd": 4.7
   },
   "frosinone vs inter::over 2.5 + nogol": {
     "match": "Frosinone vs Inter",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 5.9
+    "netwin_odd": 5.8
   },
   "frosinone vs inter::under 3.5 + gol": {
     "match": "Frosinone vs Inter",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 3.97
+    "netwin_odd": 3.98
   },
   "frosinone vs inter::over 3.5 + gol": {
     "match": "Frosinone vs Inter",
@@ -441447,7 +441447,7 @@
   "frosinone vs inter::under 3.5 + nogol": {
     "match": "Frosinone vs Inter",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 3.39
+    "netwin_odd": 3.4
   },
   "frosinone vs inter::over 3.5 + nogol": {
     "match": "Frosinone vs Inter",
@@ -441457,22 +441457,22 @@
   "frosinone vs inter::1 1° tempo": {
     "match": "Frosinone vs Inter",
     "market": "1 1° Tempo",
-    "netwin_odd": 4.7
+    "netwin_odd": 4.8
   },
   "frosinone vs inter::x 1° tempo": {
     "match": "Frosinone vs Inter",
     "market": "X 1° Tempo",
-    "netwin_odd": 2.95
+    "netwin_odd": 3.0
   },
   "frosinone vs inter::2 1° tempo": {
     "match": "Frosinone vs Inter",
     "market": "2 1° Tempo",
-    "netwin_odd": 1.88
+    "netwin_odd": 1.86
   },
   "frosinone vs inter::under 0.5 1° tempo": {
     "match": "Frosinone vs Inter",
     "market": "Under 0.5 1° Tempo",
-    "netwin_odd": 4.65
+    "netwin_odd": 4.7
   },
   "frosinone vs inter::over 0.5 1° tempo": {
     "match": "Frosinone vs Inter",
@@ -441497,7 +441497,7 @@
   "frosinone vs inter::over 2.5 1° tempo": {
     "match": "Frosinone vs Inter",
     "market": "Over 2.5 1° Tempo",
-    "netwin_odd": 3.15
+    "netwin_odd": 3.1
   },
   "frosinone vs inter::gol 1° tempo": {
     "match": "Frosinone vs Inter",
@@ -441552,22 +441552,22 @@
   "frosinone vs inter::multigol 1-3 casa": {
     "match": "Frosinone vs Inter",
     "market": "MultiGol 1-3 Casa",
-    "netwin_odd": 1.37
+    "netwin_odd": 1.38
   },
   "frosinone vs inter::multigol 2-3 casa": {
     "match": "Frosinone vs Inter",
     "market": "MultiGol 2-3 Casa",
-    "netwin_odd": 2.55
+    "netwin_odd": 2.6
   },
   "frosinone vs inter::multigol 1-4 casa": {
     "match": "Frosinone vs Inter",
     "market": "MultiGol 1-4 Casa",
-    "netwin_odd": 1.29
+    "netwin_odd": 1.27
   },
   "frosinone vs inter::multigol 1-5 casa": {
     "match": "Frosinone vs Inter",
     "market": "MultiGol 1-5 Casa",
-    "netwin_odd": 1.26
+    "netwin_odd": 1.27
   },
   "frosinone vs inter::multigol 1-6 casa": {
     "match": "Frosinone vs Inter",
@@ -441577,22 +441577,22 @@
   "frosinone vs inter::multigol 0-1 casa": {
     "match": "Frosinone vs Inter",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 1.56
+    "netwin_odd": 1.55
   },
   "frosinone vs inter::multigol 2-4 casa": {
     "match": "Frosinone vs Inter",
     "market": "MultiGol 2-4 Casa",
-    "netwin_odd": 2.29
+    "netwin_odd": 2.31
   },
   "frosinone vs inter::multigol 2-5 casa": {
     "match": "Frosinone vs Inter",
     "market": "MultiGol 2-5 Casa",
-    "netwin_odd": 2.22
+    "netwin_odd": 2.24
   },
   "frosinone vs inter::multigol 2-6 casa": {
     "match": "Frosinone vs Inter",
     "market": "MultiGol 2-6 Casa",
-    "netwin_odd": 2.2
+    "netwin_odd": 2.22
   },
   "frosinone vs inter::multigol 0-2 casa": {
     "match": "Frosinone vs Inter",
@@ -441602,27 +441602,27 @@
   "frosinone vs inter::dnb 1": {
     "match": "Frosinone vs Inter",
     "market": "DNB 1",
-    "netwin_odd": 3.15
+    "netwin_odd": 3.2
   },
   "frosinone vs inter::dnb 2": {
     "match": "Frosinone vs Inter",
     "market": "DNB 2",
-    "netwin_odd": 1.33
+    "netwin_odd": 1.32
   },
   "napoli vs lecce::1": {
     "match": "Napoli vs Lecce",
     "market": "1",
-    "netwin_odd": 1.36
+    "netwin_odd": 1.34
   },
   "napoli vs lecce::x": {
     "match": "Napoli vs Lecce",
     "market": "X",
-    "netwin_odd": 4.95
+    "netwin_odd": 5.05
   },
   "napoli vs lecce::2": {
     "match": "Napoli vs Lecce",
     "market": "2",
-    "netwin_odd": 7.65
+    "netwin_odd": 8.0
   },
   "napoli vs lecce::under 0.5": {
     "match": "Napoli vs Lecce",
@@ -441687,37 +441687,37 @@
   "napoli vs lecce::1 + under 2.5": {
     "match": "Napoli vs Lecce",
     "market": "1 + Under 2.5",
-    "netwin_odd": 3.85
+    "netwin_odd": 3.8
   },
   "napoli vs lecce::1 + over 2.5": {
     "match": "Napoli vs Lecce",
     "market": "1 + Over 2.5",
-    "netwin_odd": 1.88
+    "netwin_odd": 1.86
   },
   "napoli vs lecce::x + under 2.5": {
     "match": "Napoli vs Lecce",
     "market": "X + Under 2.5",
-    "netwin_odd": 6.45
+    "netwin_odd": 6.55
   },
   "napoli vs lecce::x + over 2.5": {
     "match": "Napoli vs Lecce",
     "market": "X + Over 2.5",
-    "netwin_odd": 18.0
+    "netwin_odd": 19.0
   },
   "napoli vs lecce::2 + under 2.5": {
     "match": "Napoli vs Lecce",
     "market": "2 + Under 2.5",
-    "netwin_odd": 16.0
+    "netwin_odd": 17.0
   },
   "napoli vs lecce::2 + over 2.5": {
     "match": "Napoli vs Lecce",
     "market": "2 + Over 2.5",
-    "netwin_odd": 13.0
+    "netwin_odd": 14.0
   },
   "napoli vs lecce::1 + under 3.5": {
     "match": "Napoli vs Lecce",
     "market": "1 + Under 3.5",
-    "netwin_odd": 2.19
+    "netwin_odd": 2.16
   },
   "napoli vs lecce::1 + over 3.5": {
     "match": "Napoli vs Lecce",
@@ -441727,62 +441727,62 @@
   "napoli vs lecce::x + under 3.5": {
     "match": "Napoli vs Lecce",
     "market": "X + Under 3.5",
-    "netwin_odd": 6.5
+    "netwin_odd": 6.6
   },
   "napoli vs lecce::x + over 3.5": {
     "match": "Napoli vs Lecce",
     "market": "X + Over 3.5",
-    "netwin_odd": 18.0
+    "netwin_odd": 19.0
   },
   "napoli vs lecce::2 + under 3.5": {
     "match": "Napoli vs Lecce",
     "market": "2 + Under 3.5",
-    "netwin_odd": 9.5
+    "netwin_odd": 9.9
   },
   "napoli vs lecce::2 + over 3.5": {
     "match": "Napoli vs Lecce",
     "market": "2 + Over 3.5",
-    "netwin_odd": 32.0
+    "netwin_odd": 35.0
   },
   "napoli vs lecce::1 + under 4.5": {
     "match": "Napoli vs Lecce",
     "market": "1 + Under 4.5",
-    "netwin_odd": 1.7
+    "netwin_odd": 1.68
   },
   "napoli vs lecce::1 + over 4.5": {
     "match": "Napoli vs Lecce",
     "market": "1 + Over 4.5",
-    "netwin_odd": 4.9
+    "netwin_odd": 4.85
   },
   "napoli vs lecce::x + under 4.5": {
     "match": "Napoli vs Lecce",
     "market": "X + Under 4.5",
-    "netwin_odd": 5.0
+    "netwin_odd": 5.1
   },
   "napoli vs lecce::x + over 4.5": {
     "match": "Napoli vs Lecce",
     "market": "X + Over 4.5",
-    "netwin_odd": 98.0
+    "netwin_odd": 101.0
   },
   "napoli vs lecce::2 + under 4.5": {
     "match": "Napoli vs Lecce",
     "market": "2 + Under 4.5",
-    "netwin_odd": 8.45
+    "netwin_odd": 8.8
   },
   "napoli vs lecce::2 + over 4.5": {
     "match": "Napoli vs Lecce",
     "market": "2 + Over 4.5",
-    "netwin_odd": 48.0
+    "netwin_odd": 53.0
   },
   "napoli vs lecce::1 + under 1.5": {
     "match": "Napoli vs Lecce",
     "market": "1 + Under 1.5",
-    "netwin_odd": 7.8
+    "netwin_odd": 7.7
   },
   "napoli vs lecce::1 + over 1.5": {
     "match": "Napoli vs Lecce",
     "market": "1 + Over 1.5",
-    "netwin_odd": 1.53
+    "netwin_odd": 1.51
   },
   "napoli vs lecce::x + under 1.5": {
     "match": "Napoli vs Lecce",
@@ -441792,7 +441792,7 @@
   "napoli vs lecce::x + over 1.5": {
     "match": "Napoli vs Lecce",
     "market": "X + Over 1.5",
-    "netwin_odd": 6.4
+    "netwin_odd": 6.6
   },
   "napoli vs lecce::2 + under 1.5": {
     "match": "Napoli vs Lecce",
@@ -441802,7 +441802,7 @@
   "napoli vs lecce::2 + over 1.5": {
     "match": "Napoli vs Lecce",
     "market": "2 + Over 1.5",
-    "netwin_odd": 10.0
+    "netwin_odd": 11.0
   },
   "napoli vs lecce::1 + gol": {
     "match": "Napoli vs Lecce",
@@ -441812,12 +441812,12 @@
   "napoli vs lecce::1 + nogol": {
     "match": "Napoli vs Lecce",
     "market": "1 + NoGol",
-    "netwin_odd": 2.22
+    "netwin_odd": 2.17
   },
   "napoli vs lecce::x + gol": {
     "match": "Napoli vs Lecce",
     "market": "X + Gol",
-    "netwin_odd": 6.6
+    "netwin_odd": 6.8
   },
   "napoli vs lecce::x + nogol": {
     "match": "Napoli vs Lecce",
@@ -441827,7 +441827,7 @@
   "napoli vs lecce::2 + gol": {
     "match": "Napoli vs Lecce",
     "market": "2 + Gol",
-    "netwin_odd": 14.0
+    "netwin_odd": 15.0
   },
   "napoli vs lecce::2 + nogol": {
     "match": "Napoli vs Lecce",
@@ -441837,12 +441837,12 @@
   "napoli vs lecce::under 2.5 + gol": {
     "match": "Napoli vs Lecce",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 9.75
+    "netwin_odd": 10.0
   },
   "napoli vs lecce::over 2.5 + gol": {
     "match": "Napoli vs Lecce",
     "market": "Over 2.5 + Gol",
-    "netwin_odd": 2.14
+    "netwin_odd": 2.17
   },
   "napoli vs lecce::under 2.5 + nogol": {
     "match": "Napoli vs Lecce",
@@ -441852,32 +441852,32 @@
   "napoli vs lecce::over 2.5 + nogol": {
     "match": "Napoli vs Lecce",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 4.5
+    "netwin_odd": 4.35
   },
   "napoli vs lecce::under 3.5 + gol": {
     "match": "Napoli vs Lecce",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 3.64
+    "netwin_odd": 3.72
   },
   "napoli vs lecce::over 3.5 + gol": {
     "match": "Napoli vs Lecce",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 3.49
+    "netwin_odd": 3.52
   },
   "napoli vs lecce::under 3.5 + nogol": {
     "match": "Napoli vs Lecce",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 1.98
+    "netwin_odd": 1.97
   },
   "napoli vs lecce::over 3.5 + nogol": {
     "match": "Napoli vs Lecce",
     "market": "Over 3.5 + NoGol",
-    "netwin_odd": 8.77
+    "netwin_odd": 8.43
   },
   "napoli vs lecce::1 1° tempo": {
     "match": "Napoli vs Lecce",
     "market": "1 1° Tempo",
-    "netwin_odd": 1.78
+    "netwin_odd": 1.76
   },
   "napoli vs lecce::x 1° tempo": {
     "match": "Napoli vs Lecce",
@@ -441887,7 +441887,7 @@
   "napoli vs lecce::2 1° tempo": {
     "match": "Napoli vs Lecce",
     "market": "2 1° Tempo",
-    "netwin_odd": 7.15
+    "netwin_odd": 7.4
   },
   "napoli vs lecce::under 0.5 1° tempo": {
     "match": "Napoli vs Lecce",
@@ -441922,7 +441922,7 @@
   "napoli vs lecce::gol 1° tempo": {
     "match": "Napoli vs Lecce",
     "market": "Gol 1° Tempo",
-    "netwin_odd": 4.25
+    "netwin_odd": 4.35
   },
   "napoli vs lecce::nogol 1° tempo": {
     "match": "Napoli vs Lecce",
@@ -441952,7 +441952,7 @@
   "napoli vs lecce::multigol 2-3 1° tempo": {
     "match": "Napoli vs Lecce",
     "market": "MultiGol 2-3 1° Tempo",
-    "netwin_odd": 2.43
+    "netwin_odd": 2.42
   },
   "napoli vs lecce::multigol 1-4 1° tempo": {
     "match": "Napoli vs Lecce",
@@ -441967,12 +441967,12 @@
   "napoli vs lecce::multigol 1-2 casa": {
     "match": "Napoli vs Lecce",
     "market": "MultiGol 1-2 Casa",
-    "netwin_odd": 1.88
+    "netwin_odd": 1.89
   },
   "napoli vs lecce::multigol 1-3 casa": {
     "match": "Napoli vs Lecce",
     "market": "MultiGol 1-3 Casa",
-    "netwin_odd": 1.37
+    "netwin_odd": 1.38
   },
   "napoli vs lecce::multigol 2-3 casa": {
     "match": "Napoli vs Lecce",
@@ -441997,72 +441997,72 @@
   "napoli vs lecce::multigol 0-1 casa": {
     "match": "Napoli vs Lecce",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 2.55
+    "netwin_odd": 2.6
   },
   "napoli vs lecce::multigol 2-4 casa": {
     "match": "Napoli vs Lecce",
     "market": "MultiGol 2-4 Casa",
-    "netwin_odd": 1.52
+    "netwin_odd": 1.51
   },
   "napoli vs lecce::multigol 2-5 casa": {
     "match": "Napoli vs Lecce",
     "market": "MultiGol 2-5 Casa",
-    "netwin_odd": 1.47
+    "netwin_odd": 1.46
   },
   "napoli vs lecce::multigol 2-6 casa": {
     "match": "Napoli vs Lecce",
     "market": "MultiGol 2-6 Casa",
-    "netwin_odd": 1.42
+    "netwin_odd": 1.41
   },
   "napoli vs lecce::multigol 0-2 casa": {
     "match": "Napoli vs Lecce",
     "market": "MultiGol 0-2 Casa",
-    "netwin_odd": 1.54
+    "netwin_odd": 1.55
   },
   "napoli vs lecce::multigol 3-4 casa": {
     "match": "Napoli vs Lecce",
     "market": "MultiGol 3-4 Casa",
-    "netwin_odd": 2.68
+    "netwin_odd": 2.64
   },
   "napoli vs lecce::multigol 3-5 casa": {
     "match": "Napoli vs Lecce",
     "market": "MultiGol 3-5 Casa",
-    "netwin_odd": 2.36
+    "netwin_odd": 2.33
   },
   "napoli vs lecce::multigol 3-6 casa": {
     "match": "Napoli vs Lecce",
     "market": "MultiGol 3-6 Casa",
-    "netwin_odd": 2.26
+    "netwin_odd": 2.23
   },
   "napoli vs lecce::dnb 1": {
     "match": "Napoli vs Lecce",
     "market": "DNB 1",
-    "netwin_odd": 1.2
+    "netwin_odd": 1.19
   },
   "napoli vs lecce::dnb 2": {
     "match": "Napoli vs Lecce",
     "market": "DNB 2",
-    "netwin_odd": 4.25
+    "netwin_odd": 4.4
   },
   "siviglia vs cf malaga::1": {
     "match": "Siviglia vs Cf Malaga",
     "market": "1",
-    "netwin_odd": 1.46
+    "netwin_odd": 1.43
   },
   "siviglia vs cf malaga::x": {
     "match": "Siviglia vs Cf Malaga",
     "market": "X",
-    "netwin_odd": 4.4
+    "netwin_odd": 4.5
   },
   "siviglia vs cf malaga::2": {
     "match": "Siviglia vs Cf Malaga",
     "market": "2",
-    "netwin_odd": 6.4
+    "netwin_odd": 6.7
   },
   "siviglia vs cf malaga::under 0.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "Under 0.5",
-    "netwin_odd": 9.4
+    "netwin_odd": 9.45
   },
   "siviglia vs cf malaga::over 0.5": {
     "match": "Siviglia vs Cf Malaga",
@@ -442092,7 +442092,7 @@
   "siviglia vs cf malaga::under 3.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "Under 3.5",
-    "netwin_odd": 1.39
+    "netwin_odd": 1.38
   },
   "siviglia vs cf malaga::over 3.5": {
     "match": "Siviglia vs Cf Malaga",
@@ -442122,27 +442122,27 @@
   "siviglia vs cf malaga::1 + under 2.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "1 + Under 2.5",
-    "netwin_odd": 3.55
+    "netwin_odd": 3.5
   },
   "siviglia vs cf malaga::1 + over 2.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "1 + Over 2.5",
-    "netwin_odd": 2.17
+    "netwin_odd": 2.14
   },
   "siviglia vs cf malaga::x + under 2.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "X + Under 2.5",
-    "netwin_odd": 5.35
+    "netwin_odd": 5.4
   },
   "siviglia vs cf malaga::x + over 2.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "X + Over 2.5",
-    "netwin_odd": 18.0
+    "netwin_odd": 19.0
   },
   "siviglia vs cf malaga::2 + under 2.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "2 + Under 2.5",
-    "netwin_odd": 12.0
+    "netwin_odd": 13.0
   },
   "siviglia vs cf malaga::2 + over 2.5": {
     "match": "Siviglia vs Cf Malaga",
@@ -442152,47 +442152,47 @@
   "siviglia vs cf malaga::1 + under 3.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "1 + Under 3.5",
-    "netwin_odd": 2.13
+    "netwin_odd": 2.09
   },
   "siviglia vs cf malaga::1 + over 3.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "1 + Over 3.5",
-    "netwin_odd": 3.7
+    "netwin_odd": 3.65
   },
   "siviglia vs cf malaga::x + under 3.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "X + Under 3.5",
-    "netwin_odd": 5.3
+    "netwin_odd": 5.4
   },
   "siviglia vs cf malaga::x + over 3.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "X + Over 3.5",
-    "netwin_odd": 18.0
+    "netwin_odd": 19.0
   },
   "siviglia vs cf malaga::2 + under 3.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "2 + Under 3.5",
-    "netwin_odd": 7.6
+    "netwin_odd": 7.9
   },
   "siviglia vs cf malaga::2 + over 3.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "2 + Over 3.5",
-    "netwin_odd": 29.0
+    "netwin_odd": 32.0
   },
   "siviglia vs cf malaga::1 + under 4.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "1 + Under 4.5",
-    "netwin_odd": 1.72
+    "netwin_odd": 1.69
   },
   "siviglia vs cf malaga::1 + over 4.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "1 + Over 4.5",
-    "netwin_odd": 6.45
+    "netwin_odd": 6.35
   },
   "siviglia vs cf malaga::x + under 4.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "X + Under 4.5",
-    "netwin_odd": 4.25
+    "netwin_odd": 4.3
   },
   "siviglia vs cf malaga::x + over 4.5": {
     "match": "Siviglia vs Cf Malaga",
@@ -442202,22 +442202,22 @@
   "siviglia vs cf malaga::2 + under 4.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "2 + Under 4.5",
-    "netwin_odd": 6.8
+    "netwin_odd": 7.05
   },
   "siviglia vs cf malaga::2 + over 4.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "2 + Over 4.5",
-    "netwin_odd": 48.0
+    "netwin_odd": 50.0
   },
   "siviglia vs cf malaga::1 + under 1.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "1 + Under 1.5",
-    "netwin_odd": 6.85
+    "netwin_odd": 6.75
   },
   "siviglia vs cf malaga::1 + over 1.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "1 + Over 1.5",
-    "netwin_odd": 1.7
+    "netwin_odd": 1.68
   },
   "siviglia vs cf malaga::x + under 1.5": {
     "match": "Siviglia vs Cf Malaga",
@@ -442227,7 +442227,7 @@
   "siviglia vs cf malaga::x + over 1.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "X + Over 1.5",
-    "netwin_odd": 5.85
+    "netwin_odd": 6.0
   },
   "siviglia vs cf malaga::2 + under 1.5": {
     "match": "Siviglia vs Cf Malaga",
@@ -442237,7 +442237,7 @@
   "siviglia vs cf malaga::2 + over 1.5": {
     "match": "Siviglia vs Cf Malaga",
     "market": "2 + Over 1.5",
-    "netwin_odd": 9.1
+    "netwin_odd": 9.6
   },
   "siviglia vs cf malaga::1 + gol": {
     "match": "Siviglia vs Cf Malaga",
@@ -442247,12 +442247,12 @@
   "siviglia vs cf malaga::1 + nogol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "1 + NoGol",
-    "netwin_odd": 2.29
+    "netwin_odd": 2.23
   },
   "siviglia vs cf malaga::x + gol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "X + Gol",
-    "netwin_odd": 5.95
+    "netwin_odd": 6.1
   },
   "siviglia vs cf malaga::x + nogol": {
     "match": "Siviglia vs Cf Malaga",
@@ -442262,67 +442262,67 @@
   "siviglia vs cf malaga::2 + gol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "2 + Gol",
-    "netwin_odd": 13.0
+    "netwin_odd": 14.0
   },
   "siviglia vs cf malaga::2 + nogol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "2 + NoGol",
-    "netwin_odd": 11.0
+    "netwin_odd": 12.0
   },
   "siviglia vs cf malaga::under 2.5 + gol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 8.4
+    "netwin_odd": 8.55
   },
   "siviglia vs cf malaga::over 2.5 + gol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "Over 2.5 + Gol",
-    "netwin_odd": 2.3
+    "netwin_odd": 2.33
   },
   "siviglia vs cf malaga::under 2.5 + nogol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "Under 2.5 + NoGol",
-    "netwin_odd": 2.32
+    "netwin_odd": 2.31
   },
   "siviglia vs cf malaga::over 2.5 + nogol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 5.4
+    "netwin_odd": 5.2
   },
   "siviglia vs cf malaga::under 3.5 + gol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 3.33
+    "netwin_odd": 3.4
   },
   "siviglia vs cf malaga::over 3.5 + gol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 4.12
+    "netwin_odd": 4.15
   },
   "siviglia vs cf malaga::under 3.5 + nogol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 1.82
+    "netwin_odd": 1.81
   },
   "siviglia vs cf malaga::over 3.5 + nogol": {
     "match": "Siviglia vs Cf Malaga",
     "market": "Over 3.5 + NoGol",
-    "netwin_odd": 11.5
+    "netwin_odd": 10.7
   },
   "siviglia vs cf malaga::1 1° tempo": {
     "match": "Siviglia vs Cf Malaga",
     "market": "1 1° Tempo",
-    "netwin_odd": 1.94
+    "netwin_odd": 1.91
   },
   "siviglia vs cf malaga::x 1° tempo": {
     "match": "Siviglia vs Cf Malaga",
     "market": "X 1° Tempo",
-    "netwin_odd": 2.43
+    "netwin_odd": 2.45
   },
   "siviglia vs cf malaga::2 1° tempo": {
     "match": "Siviglia vs Cf Malaga",
     "market": "2 1° Tempo",
-    "netwin_odd": 6.5
+    "netwin_odd": 6.7
   },
   "siviglia vs cf malaga::under 0.5 1° tempo": {
     "match": "Siviglia vs Cf Malaga",
@@ -442357,7 +442357,7 @@
   "siviglia vs cf malaga::gol 1° tempo": {
     "match": "Siviglia vs Cf Malaga",
     "market": "Gol 1° Tempo",
-    "netwin_odd": 4.55
+    "netwin_odd": 4.6
   },
   "siviglia vs cf malaga::nogol 1° tempo": {
     "match": "Siviglia vs Cf Malaga",
@@ -442377,7 +442377,7 @@
   "siviglia vs cf malaga::multigol 1-2 1° tempo": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 1-2 1° Tempo",
-    "netwin_odd": 1.56
+    "netwin_odd": 1.55
   },
   "siviglia vs cf malaga::multigol 1-3 1° tempo": {
     "match": "Siviglia vs Cf Malaga",
@@ -442402,12 +442402,12 @@
   "siviglia vs cf malaga::multigol 1-2 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 1-2 Casa",
-    "netwin_odd": 1.75
+    "netwin_odd": 1.76
   },
   "siviglia vs cf malaga::multigol 1-3 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 1-3 Casa",
-    "netwin_odd": 1.34
+    "netwin_odd": 1.35
   },
   "siviglia vs cf malaga::multigol 2-3 casa": {
     "match": "Siviglia vs Cf Malaga",
@@ -442417,67 +442417,67 @@
   "siviglia vs cf malaga::multigol 1-4 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 1-4 Casa",
-    "netwin_odd": 1.17
+    "netwin_odd": 1.16
   },
   "siviglia vs cf malaga::multigol 1-5 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 1-5 Casa",
-    "netwin_odd": 1.13
+    "netwin_odd": 1.12
   },
   "siviglia vs cf malaga::multigol 1-6 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 1-6 Casa",
-    "netwin_odd": 1.12
+    "netwin_odd": 1.11
   },
   "siviglia vs cf malaga::multigol 0-1 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 2.22
+    "netwin_odd": 2.25
   },
   "siviglia vs cf malaga::multigol 2-4 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 2-4 Casa",
-    "netwin_odd": 1.7
+    "netwin_odd": 1.67
   },
   "siviglia vs cf malaga::multigol 2-5 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 2-5 Casa",
-    "netwin_odd": 1.63
+    "netwin_odd": 1.61
   },
   "siviglia vs cf malaga::multigol 2-6 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 2-6 Casa",
-    "netwin_odd": 1.59
+    "netwin_odd": 1.57
   },
   "siviglia vs cf malaga::multigol 0-2 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 0-2 Casa",
-    "netwin_odd": 1.39
+    "netwin_odd": 1.4
   },
   "siviglia vs cf malaga::multigol 3-4 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 3-4 Casa",
-    "netwin_odd": 3.24
+    "netwin_odd": 3.18
   },
   "siviglia vs cf malaga::multigol 3-5 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 3-5 Casa",
-    "netwin_odd": 2.86
+    "netwin_odd": 2.81
   },
   "siviglia vs cf malaga::multigol 3-6 casa": {
     "match": "Siviglia vs Cf Malaga",
     "market": "MultiGol 3-6 Casa",
-    "netwin_odd": 2.74
+    "netwin_odd": 2.69
   },
   "siviglia vs cf malaga::dnb 1": {
     "match": "Siviglia vs Cf Malaga",
     "market": "DNB 1",
-    "netwin_odd": 1.24
+    "netwin_odd": 1.23
   },
   "siviglia vs cf malaga::dnb 2": {
     "match": "Siviglia vs Cf Malaga",
     "market": "DNB 2",
-    "netwin_odd": 3.65
+    "netwin_odd": 3.75
   },
   "espanyol vs getafe::1": {
     "match": "Espanyol vs Getafe",
@@ -443152,12 +443152,12 @@
   "villarreal vs real sociedad::over 3.5 + gol": {
     "match": "Villarreal vs Real Sociedad",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.27
+    "netwin_odd": 2.25
   },
   "villarreal vs real sociedad::under 3.5 + nogol": {
     "match": "Villarreal vs Real Sociedad",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 2.74
+    "netwin_odd": 2.77
   },
   "villarreal vs real sociedad::over 3.5 + nogol": {
     "match": "Villarreal vs Real Sociedad",
@@ -443342,7 +443342,7 @@
   "barcellona vs celta vigo::x": {
     "match": "Barcellona vs Celta Vigo",
     "market": "X",
-    "netwin_odd": 9.55
+    "netwin_odd": 9.5
   },
   "barcellona vs celta vigo::2": {
     "match": "Barcellona vs Celta Vigo",
@@ -443472,12 +443472,12 @@
   "barcellona vs celta vigo::2 + under 3.5": {
     "match": "Barcellona vs Celta Vigo",
     "market": "2 + Under 3.5",
-    "netwin_odd": 27.0
+    "netwin_odd": 26.0
   },
   "barcellona vs celta vigo::2 + over 3.5": {
     "match": "Barcellona vs Celta Vigo",
     "market": "2 + Over 3.5",
-    "netwin_odd": 58.0
+    "netwin_odd": 53.0
   },
   "barcellona vs celta vigo::1 + under 4.5": {
     "match": "Barcellona vs Celta Vigo",
@@ -443527,7 +443527,7 @@
   "barcellona vs celta vigo::x + over 1.5": {
     "match": "Barcellona vs Celta Vigo",
     "market": "X + Over 1.5",
-    "netwin_odd": 10.0
+    "netwin_odd": 9.95
   },
   "barcellona vs celta vigo::2 + under 1.5": {
     "match": "Barcellona vs Celta Vigo",
@@ -443537,12 +443537,12 @@
   "barcellona vs celta vigo::2 + over 1.5": {
     "match": "Barcellona vs Celta Vigo",
     "market": "2 + Over 1.5",
-    "netwin_odd": 20.0
+    "netwin_odd": 19.0
   },
   "barcellona vs celta vigo::1 + gol": {
     "match": "Barcellona vs Celta Vigo",
     "market": "1 + Gol",
-    "netwin_odd": 2.1
+    "netwin_odd": 2.09
   },
   "barcellona vs celta vigo::1 + nogol": {
     "match": "Barcellona vs Celta Vigo",
@@ -443562,7 +443562,7 @@
   "barcellona vs celta vigo::2 + gol": {
     "match": "Barcellona vs Celta Vigo",
     "market": "2 + Gol",
-    "netwin_odd": 29.0
+    "netwin_odd": 28.0
   },
   "barcellona vs celta vigo::2 + nogol": {
     "match": "Barcellona vs Celta Vigo",
@@ -443572,7 +443572,7 @@
   "barcellona vs celta vigo::under 2.5 + gol": {
     "match": "Barcellona vs Celta Vigo",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 23.0
+    "netwin_odd": 22.0
   },
   "barcellona vs celta vigo::over 2.5 + gol": {
     "match": "Barcellona vs Celta Vigo",
@@ -443587,7 +443587,7 @@
   "barcellona vs celta vigo::over 2.5 + nogol": {
     "match": "Barcellona vs Celta Vigo",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 2.6
+    "netwin_odd": 2.65
   },
   "barcellona vs celta vigo::1 1° tempo": {
     "match": "Barcellona vs Celta Vigo",
@@ -443607,7 +443607,7 @@
   "barcellona vs celta vigo::under 0.5 1° tempo": {
     "match": "Barcellona vs Celta Vigo",
     "market": "Under 0.5 1° Tempo",
-    "netwin_odd": 5.25
+    "netwin_odd": 5.3
   },
   "barcellona vs celta vigo::over 0.5 1° tempo": {
     "match": "Barcellona vs Celta Vigo",
@@ -443637,7 +443637,7 @@
   "barcellona vs celta vigo::gol 1° tempo": {
     "match": "Barcellona vs Celta Vigo",
     "market": "Gol 1° Tempo",
-    "netwin_odd": 3.75
+    "netwin_odd": 3.7
   },
   "barcellona vs celta vigo::nogol 1° tempo": {
     "match": "Barcellona vs Celta Vigo",
@@ -443682,12 +443682,12 @@
   "barcellona vs celta vigo::multigol 1-2 casa": {
     "match": "Barcellona vs Celta Vigo",
     "market": "MultiGol 1-2 Casa",
-    "netwin_odd": 3.3
+    "netwin_odd": 3.25
   },
   "barcellona vs celta vigo::multigol 1-3 casa": {
     "match": "Barcellona vs Celta Vigo",
     "market": "MultiGol 1-3 Casa",
-    "netwin_odd": 1.91
+    "netwin_odd": 1.9
   },
   "barcellona vs celta vigo::multigol 2-3 casa": {
     "match": "Barcellona vs Celta Vigo",
@@ -443717,7 +443717,7 @@
   "osasuna vs elche::1": {
     "match": "Osasuna vs Elche",
     "market": "1",
-    "netwin_odd": 2.1
+    "netwin_odd": 2.07
   },
   "osasuna vs elche::x": {
     "match": "Osasuna vs Elche",
@@ -443727,12 +443727,12 @@
   "osasuna vs elche::2": {
     "match": "Osasuna vs Elche",
     "market": "2",
-    "netwin_odd": 3.35
+    "netwin_odd": 3.4
   },
   "osasuna vs elche::under 0.5": {
     "match": "Osasuna vs Elche",
     "market": "Under 0.5",
-    "netwin_odd": 8.7
+    "netwin_odd": 8.65
   },
   "osasuna vs elche::over 0.5": {
     "match": "Osasuna vs Elche",
@@ -443742,22 +443742,22 @@
   "osasuna vs elche::under 1.5": {
     "match": "Osasuna vs Elche",
     "market": "Under 1.5",
-    "netwin_odd": 3.5
+    "netwin_odd": 3.45
   },
   "osasuna vs elche::over 1.5": {
     "match": "Osasuna vs Elche",
     "market": "Over 1.5",
-    "netwin_odd": 1.26
+    "netwin_odd": 1.27
   },
   "osasuna vs elche::under 2.5": {
     "match": "Osasuna vs Elche",
     "market": "Under 2.5",
-    "netwin_odd": 1.86
+    "netwin_odd": 1.85
   },
   "osasuna vs elche::over 2.5": {
     "match": "Osasuna vs Elche",
     "market": "Over 2.5",
-    "netwin_odd": 1.84
+    "netwin_odd": 1.85
   },
   "osasuna vs elche::under 3.5": {
     "match": "Osasuna vs Elche",
@@ -443772,12 +443772,12 @@
   "osasuna vs elche::under 4.5": {
     "match": "Osasuna vs Elche",
     "market": "Under 4.5",
-    "netwin_odd": 1.12
+    "netwin_odd": 1.11
   },
   "osasuna vs elche::over 4.5": {
     "match": "Osasuna vs Elche",
     "market": "Over 4.5",
-    "netwin_odd": 5.45
+    "netwin_odd": 5.5
   },
   "osasuna vs elche::under 5.5": {
     "match": "Osasuna vs Elche",
@@ -443787,17 +443787,17 @@
   "osasuna vs elche::over 5.5": {
     "match": "Osasuna vs Elche",
     "market": "Over 5.5",
-    "netwin_odd": 8.9
+    "netwin_odd": 8.95
   },
   "osasuna vs elche::1 + under 2.5": {
     "match": "Osasuna vs Elche",
     "market": "1 + Under 2.5",
-    "netwin_odd": 4.8
+    "netwin_odd": 4.7
   },
   "osasuna vs elche::1 + over 2.5": {
     "match": "Osasuna vs Elche",
     "market": "1 + Over 2.5",
-    "netwin_odd": 3.3
+    "netwin_odd": 3.25
   },
   "osasuna vs elche::x + under 2.5": {
     "match": "Osasuna vs Elche",
@@ -443807,7 +443807,7 @@
   "osasuna vs elche::x + over 2.5": {
     "match": "Osasuna vs Elche",
     "market": "X + Over 2.5",
-    "netwin_odd": 12.0
+    "netwin_odd": 13.0
   },
   "osasuna vs elche::2 + under 2.5": {
     "match": "Osasuna vs Elche",
@@ -443817,22 +443817,22 @@
   "osasuna vs elche::2 + over 2.5": {
     "match": "Osasuna vs Elche",
     "market": "2 + Over 2.5",
-    "netwin_odd": 5.55
+    "netwin_odd": 5.65
   },
   "osasuna vs elche::1 + under 3.5": {
     "match": "Osasuna vs Elche",
     "market": "1 + Under 3.5",
-    "netwin_odd": 2.85
+    "netwin_odd": 2.8
   },
   "osasuna vs elche::1 + over 3.5": {
     "match": "Osasuna vs Elche",
     "market": "1 + Over 3.5",
-    "netwin_odd": 6.2
+    "netwin_odd": 6.15
   },
   "osasuna vs elche::x + under 3.5": {
     "match": "Osasuna vs Elche",
     "market": "X + Under 3.5",
-    "netwin_odd": 4.2
+    "netwin_odd": 4.25
   },
   "osasuna vs elche::x + over 3.5": {
     "match": "Osasuna vs Elche",
@@ -443842,7 +443842,7 @@
   "osasuna vs elche::2 + under 3.5": {
     "match": "Osasuna vs Elche",
     "market": "2 + Under 3.5",
-    "netwin_odd": 4.25
+    "netwin_odd": 4.3
   },
   "osasuna vs elche::2 + over 3.5": {
     "match": "Osasuna vs Elche",
@@ -443852,7 +443852,7 @@
   "osasuna vs elche::1 + under 4.5": {
     "match": "Osasuna vs Elche",
     "market": "1 + Under 4.5",
-    "netwin_odd": 2.39
+    "netwin_odd": 2.36
   },
   "osasuna vs elche::1 + over 4.5": {
     "match": "Osasuna vs Elche",
@@ -443877,12 +443877,12 @@
   "osasuna vs elche::2 + over 4.5": {
     "match": "Osasuna vs Elche",
     "market": "2 + Over 4.5",
-    "netwin_odd": 20.0
+    "netwin_odd": 21.0
   },
   "osasuna vs elche::1 + under 1.5": {
     "match": "Osasuna vs Elche",
     "market": "1 + Under 1.5",
-    "netwin_odd": 8.35
+    "netwin_odd": 8.2
   },
   "osasuna vs elche::1 + over 1.5": {
     "match": "Osasuna vs Elche",
@@ -443897,7 +443897,7 @@
   "osasuna vs elche::x + over 1.5": {
     "match": "Osasuna vs Elche",
     "market": "X + Over 1.5",
-    "netwin_odd": 4.35
+    "netwin_odd": 4.4
   },
   "osasuna vs elche::2 + under 1.5": {
     "match": "Osasuna vs Elche",
@@ -443907,7 +443907,7 @@
   "osasuna vs elche::2 + over 1.5": {
     "match": "Osasuna vs Elche",
     "market": "2 + Over 1.5",
-    "netwin_odd": 4.35
+    "netwin_odd": 4.4
   },
   "osasuna vs elche::1 + gol": {
     "match": "Osasuna vs Elche",
@@ -443917,12 +443917,12 @@
   "osasuna vs elche::1 + nogol": {
     "match": "Osasuna vs Elche",
     "market": "1 + NoGol",
-    "netwin_odd": 3.65
+    "netwin_odd": 3.55
   },
   "osasuna vs elche::x + gol": {
     "match": "Osasuna vs Elche",
     "market": "X + Gol",
-    "netwin_odd": 4.4
+    "netwin_odd": 4.45
   },
   "osasuna vs elche::x + nogol": {
     "match": "Osasuna vs Elche",
@@ -443932,7 +443932,7 @@
   "osasuna vs elche::2 + gol": {
     "match": "Osasuna vs Elche",
     "market": "2 + Gol",
-    "netwin_odd": 6.45
+    "netwin_odd": 6.6
   },
   "osasuna vs elche::2 + nogol": {
     "match": "Osasuna vs Elche",
@@ -443942,37 +443942,37 @@
   "osasuna vs elche::under 2.5 + gol": {
     "match": "Osasuna vs Elche",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 6.25
+    "netwin_odd": 6.3
   },
   "osasuna vs elche::over 2.5 + gol": {
     "match": "Osasuna vs Elche",
     "market": "Over 2.5 + Gol",
-    "netwin_odd": 2.13
+    "netwin_odd": 2.15
   },
   "osasuna vs elche::under 2.5 + nogol": {
     "match": "Osasuna vs Elche",
     "market": "Under 2.5 + NoGol",
-    "netwin_odd": 2.3
+    "netwin_odd": 2.28
   },
   "osasuna vs elche::over 2.5 + nogol": {
     "match": "Osasuna vs Elche",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 9.5
+    "netwin_odd": 9.4
   },
   "osasuna vs elche::under 3.5 + gol": {
     "match": "Osasuna vs Elche",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 2.69
+    "netwin_odd": 2.75
   },
   "osasuna vs elche::over 3.5 + gol": {
     "match": "Osasuna vs Elche",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 3.81
+    "netwin_odd": 3.75
   },
   "osasuna vs elche::under 3.5 + nogol": {
     "match": "Osasuna vs Elche",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 1.96
+    "netwin_odd": 1.95
   },
   "osasuna vs elche::over 3.5 + nogol": {
     "match": "Osasuna vs Elche",
@@ -443987,12 +443987,12 @@
   "osasuna vs elche::x 1° tempo": {
     "match": "Osasuna vs Elche",
     "market": "X 1° Tempo",
-    "netwin_odd": 2.19
+    "netwin_odd": 2.18
   },
   "osasuna vs elche::2 1° tempo": {
     "match": "Osasuna vs Elche",
     "market": "2 1° Tempo",
-    "netwin_odd": 3.95
+    "netwin_odd": 4.0
   },
   "osasuna vs elche::under 0.5 1° tempo": {
     "match": "Osasuna vs Elche",
@@ -444027,12 +444027,12 @@
   "osasuna vs elche::gol 1° tempo": {
     "match": "Osasuna vs Elche",
     "market": "Gol 1° Tempo",
-    "netwin_odd": 4.2
+    "netwin_odd": 4.25
   },
   "osasuna vs elche::nogol 1° tempo": {
     "match": "Osasuna vs Elche",
     "market": "NoGol 1° Tempo",
-    "netwin_odd": 1.19
+    "netwin_odd": 1.18
   },
   "osasuna vs elche::multigol 0-1 1° tempo": {
     "match": "Osasuna vs Elche",
@@ -444077,7 +444077,7 @@
   "osasuna vs elche::multigol 1-3 casa": {
     "match": "Osasuna vs Elche",
     "market": "MultiGol 1-3 Casa",
-    "netwin_odd": 1.36
+    "netwin_odd": 1.35
   },
   "osasuna vs elche::multigol 2-3 casa": {
     "match": "Osasuna vs Elche",
@@ -444102,7 +444102,7 @@
   "osasuna vs elche::multigol 0-1 casa": {
     "match": "Osasuna vs Elche",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 1.67
+    "netwin_odd": 1.68
   },
   "osasuna vs elche::multigol 2-4 casa": {
     "match": "Osasuna vs Elche",
@@ -444127,17 +444127,17 @@
   "osasuna vs elche::dnb 1": {
     "match": "Osasuna vs Elche",
     "market": "DNB 1",
-    "netwin_odd": 1.59
+    "netwin_odd": 1.58
   },
   "osasuna vs elche::dnb 2": {
     "match": "Osasuna vs Elche",
     "market": "DNB 2",
-    "netwin_odd": 2.22
+    "netwin_odd": 2.24
   },
   "athletic bilbao vs real madrid::1": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "1",
-    "netwin_odd": 4.6
+    "netwin_odd": 4.65
   },
   "athletic bilbao vs real madrid::x": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444147,7 +444147,7 @@
   "athletic bilbao vs real madrid::2": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "2",
-    "netwin_odd": 1.63
+    "netwin_odd": 1.62
   },
   "athletic bilbao vs real madrid::under 0.5": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444217,7 +444217,7 @@
   "athletic bilbao vs real madrid::1 + over 2.5": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "1 + Over 2.5",
-    "netwin_odd": 6.6
+    "netwin_odd": 6.7
   },
   "athletic bilbao vs real madrid::x + under 2.5": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444242,7 +444242,7 @@
   "athletic bilbao vs real madrid::1 + under 3.5": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "1 + Under 3.5",
-    "netwin_odd": 6.55
+    "netwin_odd": 6.6
   },
   "athletic bilbao vs real madrid::1 + over 3.5": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444272,7 +444272,7 @@
   "athletic bilbao vs real madrid::1 + under 4.5": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "1 + Under 4.5",
-    "netwin_odd": 5.55
+    "netwin_odd": 5.6
   },
   "athletic bilbao vs real madrid::1 + over 4.5": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444292,7 +444292,7 @@
   "athletic bilbao vs real madrid::2 + under 4.5": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "2 + Under 4.5",
-    "netwin_odd": 2.15
+    "netwin_odd": 2.14
   },
   "athletic bilbao vs real madrid::2 + over 4.5": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444307,7 +444307,7 @@
   "athletic bilbao vs real madrid::1 + over 1.5": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "1 + Over 1.5",
-    "netwin_odd": 5.5
+    "netwin_odd": 5.55
   },
   "athletic bilbao vs real madrid::x + under 1.5": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444327,17 +444327,17 @@
   "athletic bilbao vs real madrid::2 + over 1.5": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "2 + Over 1.5",
-    "netwin_odd": 1.8
+    "netwin_odd": 1.79
   },
   "athletic bilbao vs real madrid::1 + gol": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "1 + Gol",
-    "netwin_odd": 7.4
+    "netwin_odd": 7.45
   },
   "athletic bilbao vs real madrid::1 + nogol": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "1 + NoGol",
-    "netwin_odd": 10.0
+    "netwin_odd": 11.0
   },
   "athletic bilbao vs real madrid::x + gol": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444362,12 +444362,12 @@
   "athletic bilbao vs real madrid::under 2.5 + gol": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 8.15
+    "netwin_odd": 8.1
   },
   "athletic bilbao vs real madrid::over 2.5 + gol": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "Over 2.5 + Gol",
-    "netwin_odd": 1.76
+    "netwin_odd": 1.77
   },
   "athletic bilbao vs real madrid::under 2.5 + nogol": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444377,7 +444377,7 @@
   "athletic bilbao vs real madrid::over 2.5 + nogol": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 6.55
+    "netwin_odd": 6.5
   },
   "athletic bilbao vs real madrid::under 3.5 + gol": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444387,7 +444387,7 @@
   "athletic bilbao vs real madrid::over 3.5 + gol": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.66
+    "netwin_odd": 2.68
   },
   "athletic bilbao vs real madrid::under 3.5 + nogol": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444397,7 +444397,7 @@
   "athletic bilbao vs real madrid::over 3.5 + nogol": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "Over 3.5 + NoGol",
-    "netwin_odd": 14.5
+    "netwin_odd": 13.8
   },
   "athletic bilbao vs real madrid::1 1° tempo": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444412,12 +444412,12 @@
   "athletic bilbao vs real madrid::2 1° tempo": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "2 1° Tempo",
-    "netwin_odd": 2.09
+    "netwin_odd": 2.08
   },
   "athletic bilbao vs real madrid::under 0.5 1° tempo": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "Under 0.5 1° Tempo",
-    "netwin_odd": 3.5
+    "netwin_odd": 3.55
   },
   "athletic bilbao vs real madrid::over 0.5 1° tempo": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444502,7 +444502,7 @@
   "athletic bilbao vs real madrid::multigol 2-3 casa": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "MultiGol 2-3 Casa",
-    "netwin_odd": 3.15
+    "netwin_odd": 3.2
   },
   "athletic bilbao vs real madrid::multigol 1-4 casa": {
     "match": "Athletic Bilbao vs Real Madrid",
@@ -444532,22 +444532,22 @@
   "athletic bilbao vs real madrid::dnb 2": {
     "match": "Athletic Bilbao vs Real Madrid",
     "market": "DNB 2",
-    "netwin_odd": 1.37
+    "netwin_odd": 1.36
   },
   "barcellona vs atletico madrid::1": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "1",
-    "netwin_odd": 1.38
+    "netwin_odd": 1.4
   },
   "barcellona vs atletico madrid::x": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "X",
-    "netwin_odd": 5.5
+    "netwin_odd": 5.4
   },
   "barcellona vs atletico madrid::2": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "2",
-    "netwin_odd": 6.15
+    "netwin_odd": 6.25
   },
   "barcellona vs atletico madrid::under 0.5": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444622,7 +444622,7 @@
   "barcellona vs atletico madrid::1 + under 2.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "1 + Under 2.5",
-    "netwin_odd": 6.55
+    "netwin_odd": 6.6
   },
   "barcellona vs atletico madrid::1 + over 2.5": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444632,7 +444632,7 @@
   "barcellona vs atletico madrid::x + under 2.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "X + Under 2.5",
-    "netwin_odd": 9.4
+    "netwin_odd": 9.35
   },
   "barcellona vs atletico madrid::x + over 2.5": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444642,27 +444642,27 @@
   "barcellona vs atletico madrid::2 + under 2.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "2 + Under 2.5",
-    "netwin_odd": 22.0
+    "netwin_odd": 21.0
   },
   "barcellona vs atletico madrid::2 + over 2.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "2 + Over 2.5",
-    "netwin_odd": 7.8
+    "netwin_odd": 7.65
   },
   "barcellona vs atletico madrid::1 + under 3.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "1 + Under 3.5",
-    "netwin_odd": 3.1
+    "netwin_odd": 3.15
   },
   "barcellona vs atletico madrid::1 + over 3.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "1 + Over 3.5",
-    "netwin_odd": 2.16
+    "netwin_odd": 2.17
   },
   "barcellona vs atletico madrid::x + under 3.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "X + Under 3.5",
-    "netwin_odd": 9.65
+    "netwin_odd": 9.6
   },
   "barcellona vs atletico madrid::x + over 3.5": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444677,22 +444677,22 @@
   "barcellona vs atletico madrid::2 + over 3.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "2 + Over 3.5",
-    "netwin_odd": 14.0
+    "netwin_odd": 13.0
   },
   "barcellona vs atletico madrid::1 + under 4.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "1 + Under 4.5",
-    "netwin_odd": 2.21
+    "netwin_odd": 2.22
   },
   "barcellona vs atletico madrid::1 + over 4.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "1 + Over 4.5",
-    "netwin_odd": 3.0
+    "netwin_odd": 3.05
   },
   "barcellona vs atletico madrid::x + under 4.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "X + Under 4.5",
-    "netwin_odd": 6.05
+    "netwin_odd": 6.0
   },
   "barcellona vs atletico madrid::x + over 4.5": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444702,12 +444702,12 @@
   "barcellona vs atletico madrid::2 + under 4.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "2 + Under 4.5",
-    "netwin_odd": 8.55
+    "netwin_odd": 8.45
   },
   "barcellona vs atletico madrid::2 + over 4.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "2 + Over 4.5",
-    "netwin_odd": 19.0
+    "netwin_odd": 18.0
   },
   "barcellona vs atletico madrid::1 + under 1.5": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444717,7 +444717,7 @@
   "barcellona vs atletico madrid::1 + over 1.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "1 + Over 1.5",
-    "netwin_odd": 1.43
+    "netwin_odd": 1.44
   },
   "barcellona vs atletico madrid::x + under 1.5": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444727,7 +444727,7 @@
   "barcellona vs atletico madrid::x + over 1.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "X + Over 1.5",
-    "netwin_odd": 5.7
+    "netwin_odd": 5.65
   },
   "barcellona vs atletico madrid::2 + under 1.5": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444737,7 +444737,7 @@
   "barcellona vs atletico madrid::2 + over 1.5": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "2 + Over 1.5",
-    "netwin_odd": 6.7
+    "netwin_odd": 6.6
   },
   "barcellona vs atletico madrid::1 + gol": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444747,12 +444747,12 @@
   "barcellona vs atletico madrid::1 + nogol": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "1 + NoGol",
-    "netwin_odd": 3.1
+    "netwin_odd": 3.15
   },
   "barcellona vs atletico madrid::x + gol": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "X + Gol",
-    "netwin_odd": 6.0
+    "netwin_odd": 5.95
   },
   "barcellona vs atletico madrid::x + nogol": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444762,7 +444762,7 @@
   "barcellona vs atletico madrid::2 + gol": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "2 + Gol",
-    "netwin_odd": 8.6
+    "netwin_odd": 8.45
   },
   "barcellona vs atletico madrid::2 + nogol": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444787,7 +444787,7 @@
   "barcellona vs atletico madrid::over 2.5 + nogol": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 4.9
+    "netwin_odd": 4.95
   },
   "barcellona vs atletico madrid::under 3.5 + gol": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444817,12 +444817,12 @@
   "barcellona vs atletico madrid::x 1° tempo": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "X 1° Tempo",
-    "netwin_odd": 3.05
+    "netwin_odd": 3.0
   },
   "barcellona vs atletico madrid::2 1° tempo": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "2 1° Tempo",
-    "netwin_odd": 5.65
+    "netwin_odd": 5.6
   },
   "barcellona vs atletico madrid::under 0.5 1° tempo": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444902,7 +444902,7 @@
   "barcellona vs atletico madrid::multigol 1-2 casa": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "MultiGol 1-2 Casa",
-    "netwin_odd": 2.24
+    "netwin_odd": 2.23
   },
   "barcellona vs atletico madrid::multigol 1-3 casa": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444937,37 +444937,37 @@
   "barcellona vs atletico madrid::multigol 2-4 casa": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "MultiGol 2-4 Casa",
-    "netwin_odd": 1.48
+    "netwin_odd": 1.49
   },
   "barcellona vs atletico madrid::multigol 2-5 casa": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "MultiGol 2-5 Casa",
-    "netwin_odd": 1.33
+    "netwin_odd": 1.34
   },
   "barcellona vs atletico madrid::multigol 2-6 casa": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "MultiGol 2-6 Casa",
-    "netwin_odd": 1.27
+    "netwin_odd": 1.29
   },
   "barcellona vs atletico madrid::multigol 0-2 casa": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "MultiGol 0-2 Casa",
-    "netwin_odd": 1.88
+    "netwin_odd": 1.87
   },
   "barcellona vs atletico madrid::multigol 3-4 casa": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "MultiGol 3-4 Casa",
-    "netwin_odd": 2.38
+    "netwin_odd": 2.39
   },
   "barcellona vs atletico madrid::multigol 3-5 casa": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "MultiGol 3-5 Casa",
-    "netwin_odd": 1.97
+    "netwin_odd": 1.98
   },
   "barcellona vs atletico madrid::multigol 3-6 casa": {
     "match": "Barcellona vs Atletico Madrid",
     "market": "MultiGol 3-6 Casa",
-    "netwin_odd": 1.84
+    "netwin_odd": 1.85
   },
   "barcellona vs atletico madrid::dnb 1": {
     "match": "Barcellona vs Atletico Madrid",
@@ -444982,22 +444982,22 @@
   "real sociedad vs real madrid::1": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "1",
-    "netwin_odd": 5.25
+    "netwin_odd": 5.7
   },
   "real sociedad vs real madrid::x": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "X",
-    "netwin_odd": 5.0
+    "netwin_odd": 5.1
   },
   "real sociedad vs real madrid::2": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "2",
-    "netwin_odd": 1.47
+    "netwin_odd": 1.45
   },
   "real sociedad vs real madrid::under 0.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Under 0.5",
-    "netwin_odd": 11.0
+    "netwin_odd": 12.0
   },
   "real sociedad vs real madrid::over 0.5": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445022,7 +445022,7 @@
   "real sociedad vs real madrid::over 2.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Over 2.5",
-    "netwin_odd": 1.29
+    "netwin_odd": 1.28
   },
   "real sociedad vs real madrid::under 3.5": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445037,7 +445037,7 @@
   "real sociedad vs real madrid::under 4.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Under 4.5",
-    "netwin_odd": 1.43
+    "netwin_odd": 1.44
   },
   "real sociedad vs real madrid::over 4.5": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445057,47 +445057,47 @@
   "real sociedad vs real madrid::1 + under 2.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "1 + Under 2.5",
-    "netwin_odd": 18.0
+    "netwin_odd": 19.0
   },
   "real sociedad vs real madrid::1 + over 2.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "1 + Over 2.5",
-    "netwin_odd": 6.65
+    "netwin_odd": 7.1
   },
   "real sociedad vs real madrid::x + under 2.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "X + Under 2.5",
-    "netwin_odd": 8.45
+    "netwin_odd": 8.6
   },
   "real sociedad vs real madrid::x + over 2.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "X + Over 2.5",
-    "netwin_odd": 9.8
+    "netwin_odd": 10.0
   },
   "real sociedad vs real madrid::2 + under 2.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "2 + Under 2.5",
-    "netwin_odd": 6.6
+    "netwin_odd": 6.4
   },
   "real sociedad vs real madrid::2 + over 2.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "2 + Over 2.5",
-    "netwin_odd": 1.75
+    "netwin_odd": 1.71
   },
   "real sociedad vs real madrid::1 + under 3.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "1 + Under 3.5",
-    "netwin_odd": 8.7
+    "netwin_odd": 9.1
   },
   "real sociedad vs real madrid::1 + over 3.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "1 + Over 3.5",
-    "netwin_odd": 11.0
+    "netwin_odd": 12.0
   },
   "real sociedad vs real madrid::x + under 3.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "X + Under 3.5",
-    "netwin_odd": 8.65
+    "netwin_odd": 8.8
   },
   "real sociedad vs real madrid::x + over 3.5": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445107,42 +445107,42 @@
   "real sociedad vs real madrid::2 + under 3.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "2 + Under 3.5",
-    "netwin_odd": 3.15
+    "netwin_odd": 3.1
   },
   "real sociedad vs real madrid::2 + over 3.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "2 + Over 3.5",
-    "netwin_odd": 2.41
+    "netwin_odd": 2.35
   },
   "real sociedad vs real madrid::1 + under 4.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "1 + Under 4.5",
-    "netwin_odd": 7.15
+    "netwin_odd": 7.5
   },
   "real sociedad vs real madrid::1 + over 4.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "1 + Over 4.5",
-    "netwin_odd": 16.0
+    "netwin_odd": 17.0
   },
   "real sociedad vs real madrid::x + under 4.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "X + Under 4.5",
-    "netwin_odd": 5.45
+    "netwin_odd": 5.6
   },
   "real sociedad vs real madrid::x + over 4.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "X + Over 4.5",
-    "netwin_odd": 32.0
+    "netwin_odd": 35.0
   },
   "real sociedad vs real madrid::2 + under 4.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "2 + Under 4.5",
-    "netwin_odd": 2.28
+    "netwin_odd": 2.22
   },
   "real sociedad vs real madrid::2 + over 4.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "2 + Over 4.5",
-    "netwin_odd": 3.4
+    "netwin_odd": 3.35
   },
   "real sociedad vs real madrid::1 + under 1.5": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445152,7 +445152,7 @@
   "real sociedad vs real madrid::1 + over 1.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "1 + Over 1.5",
-    "netwin_odd": 5.7
+    "netwin_odd": 6.1
   },
   "real sociedad vs real madrid::x + under 1.5": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445162,7 +445162,7 @@
   "real sociedad vs real madrid::x + over 1.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "X + Over 1.5",
-    "netwin_odd": 5.25
+    "netwin_odd": 5.4
   },
   "real sociedad vs real madrid::2 + under 1.5": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445172,22 +445172,22 @@
   "real sociedad vs real madrid::2 + over 1.5": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "2 + Over 1.5",
-    "netwin_odd": 1.54
+    "netwin_odd": 1.51
   },
   "real sociedad vs real madrid::1 + gol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "1 + Gol",
-    "netwin_odd": 7.35
+    "netwin_odd": 7.85
   },
   "real sociedad vs real madrid::1 + nogol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "1 + NoGol",
-    "netwin_odd": 15.0
+    "netwin_odd": 16.0
   },
   "real sociedad vs real madrid::x + gol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "X + Gol",
-    "netwin_odd": 5.45
+    "netwin_odd": 5.6
   },
   "real sociedad vs real madrid::x + nogol": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445197,12 +445197,12 @@
   "real sociedad vs real madrid::2 + gol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "2 + Gol",
-    "netwin_odd": 2.3
+    "netwin_odd": 2.27
   },
   "real sociedad vs real madrid::2 + nogol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "2 + NoGol",
-    "netwin_odd": 3.35
+    "netwin_odd": 3.25
   },
   "real sociedad vs real madrid::under 2.5 + gol": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445212,42 +445212,42 @@
   "real sociedad vs real madrid::over 2.5 + gol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Over 2.5 + Gol",
-    "netwin_odd": 1.53
+    "netwin_odd": 1.55
   },
   "real sociedad vs real madrid::under 2.5 + nogol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Under 2.5 + NoGol",
-    "netwin_odd": 4.1
+    "netwin_odd": 4.05
   },
   "real sociedad vs real madrid::over 2.5 + nogol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 5.6
+    "netwin_odd": 5.35
   },
   "real sociedad vs real madrid::under 3.5 + gol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 3.77
+    "netwin_odd": 3.81
   },
   "real sociedad vs real madrid::over 3.5 + gol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.04
+    "netwin_odd": 2.09
   },
   "real sociedad vs real madrid::under 3.5 + nogol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 3.02
+    "netwin_odd": 2.97
   },
   "real sociedad vs real madrid::over 3.5 + nogol": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Over 3.5 + NoGol",
-    "netwin_odd": 10.7
+    "netwin_odd": 9.92
   },
   "real sociedad vs real madrid::1 1° tempo": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "1 1° Tempo",
-    "netwin_odd": 5.05
+    "netwin_odd": 5.25
   },
   "real sociedad vs real madrid::x 1° tempo": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445257,7 +445257,7 @@
   "real sociedad vs real madrid::2 1° tempo": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "2 1° Tempo",
-    "netwin_odd": 1.87
+    "netwin_odd": 1.83
   },
   "real sociedad vs real madrid::under 0.5 1° tempo": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445277,7 +445277,7 @@
   "real sociedad vs real madrid::over 1.5 1° tempo": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Over 1.5 1° Tempo",
-    "netwin_odd": 1.81
+    "netwin_odd": 1.8
   },
   "real sociedad vs real madrid::under 2.5 1° tempo": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445292,12 +445292,12 @@
   "real sociedad vs real madrid::gol 1° tempo": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "Gol 1° Tempo",
-    "netwin_odd": 3.0
+    "netwin_odd": 3.05
   },
   "real sociedad vs real madrid::nogol 1° tempo": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "NoGol 1° Tempo",
-    "netwin_odd": 1.34
+    "netwin_odd": 1.33
   },
   "real sociedad vs real madrid::multigol 0-1 1° tempo": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445332,7 +445332,7 @@
   "real sociedad vs real madrid::multigol 2-4 1° tempo": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "MultiGol 2-4 1° Tempo",
-    "netwin_odd": 1.9
+    "netwin_odd": 1.89
   },
   "real sociedad vs real madrid::multigol 1-2 casa": {
     "match": "Real Sociedad vs Real Madrid",
@@ -445342,62 +445342,62 @@
   "real sociedad vs real madrid::multigol 1-3 casa": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "MultiGol 1-3 Casa",
-    "netwin_odd": 1.42
+    "netwin_odd": 1.44
   },
   "real sociedad vs real madrid::multigol 2-3 casa": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "MultiGol 2-3 Casa",
-    "netwin_odd": 2.85
+    "netwin_odd": 2.95
   },
   "real sociedad vs real madrid::multigol 1-4 casa": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "MultiGol 1-4 Casa",
-    "netwin_odd": 1.33
+    "netwin_odd": 1.35
   },
   "real sociedad vs real madrid::multigol 1-5 casa": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "MultiGol 1-5 Casa",
-    "netwin_odd": 1.33
+    "netwin_odd": 1.35
   },
   "real sociedad vs real madrid::multigol 0-1 casa": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 1.46
+    "netwin_odd": 1.43
   },
   "real sociedad vs real madrid::multigol 2-4 casa": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "MultiGol 2-4 Casa",
-    "netwin_odd": 2.58
+    "netwin_odd": 2.63
   },
   "real sociedad vs real madrid::multigol 2-5 casa": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "MultiGol 2-5 Casa",
-    "netwin_odd": 2.51
+    "netwin_odd": 2.55
   },
   "real sociedad vs real madrid::multigol 2-6 casa": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "MultiGol 2-6 Casa",
-    "netwin_odd": 2.48
+    "netwin_odd": 2.53
   },
   "real sociedad vs real madrid::multigol 0-2 casa": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "MultiGol 0-2 Casa",
-    "netwin_odd": 1.11
+    "netwin_odd": 1.1
   },
   "real sociedad vs real madrid::dnb 1": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "DNB 1",
-    "netwin_odd": 3.25
+    "netwin_odd": 3.4
   },
   "real sociedad vs real madrid::dnb 2": {
     "match": "Real Sociedad vs Real Madrid",
     "market": "DNB 2",
-    "netwin_odd": 1.3
+    "netwin_odd": 1.27
   },
   "atletico madrid vs real betis::1": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "1",
-    "netwin_odd": 1.58
+    "netwin_odd": 1.59
   },
   "atletico madrid vs real betis::x": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445407,7 +445407,7 @@
   "atletico madrid vs real betis::2": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "2",
-    "netwin_odd": 4.9
+    "netwin_odd": 4.85
   },
   "atletico madrid vs real betis::under 0.5": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445472,7 +445472,7 @@
   "atletico madrid vs real betis::1 + under 2.5": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "1 + Under 2.5",
-    "netwin_odd": 5.05
+    "netwin_odd": 5.1
   },
   "atletico madrid vs real betis::1 + over 2.5": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445482,7 +445482,7 @@
   "atletico madrid vs real betis::x + under 2.5": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "X + Under 2.5",
-    "netwin_odd": 6.1
+    "netwin_odd": 6.05
   },
   "atletico madrid vs real betis::x + over 2.5": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445497,7 +445497,7 @@
   "atletico madrid vs real betis::2 + over 2.5": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "2 + Over 2.5",
-    "netwin_odd": 7.1
+    "netwin_odd": 7.0
   },
   "atletico madrid vs real betis::1 + under 3.5": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445507,7 +445507,7 @@
   "atletico madrid vs real betis::1 + over 3.5": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "1 + Over 3.5",
-    "netwin_odd": 3.2
+    "netwin_odd": 3.25
   },
   "atletico madrid vs real betis::x + under 3.5": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445522,7 +445522,7 @@
   "atletico madrid vs real betis::2 + under 3.5": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "2 + Under 3.5",
-    "netwin_odd": 6.85
+    "netwin_odd": 6.8
   },
   "atletico madrid vs real betis::2 + over 3.5": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445532,12 +445532,12 @@
   "atletico madrid vs real betis::1 + under 4.5": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "1 + Under 4.5",
-    "netwin_odd": 2.08
+    "netwin_odd": 2.09
   },
   "atletico madrid vs real betis::1 + over 4.5": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "1 + Over 4.5",
-    "netwin_odd": 5.0
+    "netwin_odd": 5.05
   },
   "atletico madrid vs real betis::x + under 4.5": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445547,12 +445547,12 @@
   "atletico madrid vs real betis::x + over 4.5": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "X + Over 4.5",
-    "netwin_odd": 48.0
+    "netwin_odd": 45.0
   },
   "atletico madrid vs real betis::2 + under 4.5": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "2 + Under 4.5",
-    "netwin_odd": 5.85
+    "netwin_odd": 5.8
   },
   "atletico madrid vs real betis::2 + over 4.5": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445567,7 +445567,7 @@
   "atletico madrid vs real betis::1 + over 1.5": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "1 + Over 1.5",
-    "netwin_odd": 1.75
+    "netwin_odd": 1.76
   },
   "atletico madrid vs real betis::x + under 1.5": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445587,7 +445587,7 @@
   "atletico madrid vs real betis::2 + over 1.5": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "2 + Over 1.5",
-    "netwin_odd": 5.85
+    "netwin_odd": 5.8
   },
   "atletico madrid vs real betis::1 + gol": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445597,7 +445597,7 @@
   "atletico madrid vs real betis::1 + nogol": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "1 + NoGol",
-    "netwin_odd": 3.05
+    "netwin_odd": 3.1
   },
   "atletico madrid vs real betis::x + gol": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445612,7 +445612,7 @@
   "atletico madrid vs real betis::2 + gol": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "2 + Gol",
-    "netwin_odd": 7.9
+    "netwin_odd": 7.8
   },
   "atletico madrid vs real betis::2 + nogol": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445637,7 +445637,7 @@
   "atletico madrid vs real betis::over 2.5 + nogol": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 6.25
+    "netwin_odd": 6.3
   },
   "atletico madrid vs real betis::under 3.5 + gol": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445647,12 +445647,12 @@
   "atletico madrid vs real betis::over 3.5 + gol": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.78
+    "netwin_odd": 2.73
   },
   "atletico madrid vs real betis::under 3.5 + nogol": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 2.34
+    "netwin_odd": 2.37
   },
   "atletico madrid vs real betis::over 3.5 + nogol": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445662,7 +445662,7 @@
   "atletico madrid vs real betis::1 1° tempo": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "1 1° Tempo",
-    "netwin_odd": 2.03
+    "netwin_odd": 2.04
   },
   "atletico madrid vs real betis::x 1° tempo": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445672,7 +445672,7 @@
   "atletico madrid vs real betis::2 1° tempo": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "2 1° Tempo",
-    "netwin_odd": 5.0
+    "netwin_odd": 4.95
   },
   "atletico madrid vs real betis::under 0.5 1° tempo": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445737,7 +445737,7 @@
   "atletico madrid vs real betis::multigol 2-3 1° tempo": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "MultiGol 2-3 1° Tempo",
-    "netwin_odd": 2.34
+    "netwin_odd": 2.35
   },
   "atletico madrid vs real betis::multigol 1-4 1° tempo": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445807,17 +445807,17 @@
   "atletico madrid vs real betis::multigol 3-4 casa": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "MultiGol 3-4 Casa",
-    "netwin_odd": 2.96
+    "netwin_odd": 2.98
   },
   "atletico madrid vs real betis::multigol 3-5 casa": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "MultiGol 3-5 Casa",
-    "netwin_odd": 2.62
+    "netwin_odd": 2.63
   },
   "atletico madrid vs real betis::multigol 3-6 casa": {
     "match": "Atletico Madrid vs Real Betis",
     "market": "MultiGol 3-6 Casa",
-    "netwin_odd": 2.51
+    "netwin_odd": 2.52
   },
   "atletico madrid vs real betis::dnb 1": {
     "match": "Atletico Madrid vs Real Betis",
@@ -445832,7 +445832,7 @@
   "getafe vs valencia::1": {
     "match": "Getafe vs Valencia",
     "market": "1",
-    "netwin_odd": 2.38
+    "netwin_odd": 2.44
   },
   "getafe vs valencia::x": {
     "match": "Getafe vs Valencia",
@@ -445842,7 +445842,7 @@
   "getafe vs valencia::2": {
     "match": "Getafe vs Valencia",
     "market": "2",
-    "netwin_odd": 3.2
+    "netwin_odd": 3.15
   },
   "getafe vs valencia::under 0.5": {
     "match": "Getafe vs Valencia",
@@ -445907,12 +445907,12 @@
   "getafe vs valencia::1 + under 2.5": {
     "match": "Getafe vs Valencia",
     "market": "1 + Under 2.5",
-    "netwin_odd": 4.05
+    "netwin_odd": 4.1
   },
   "getafe vs valencia::1 + over 2.5": {
     "match": "Getafe vs Valencia",
     "market": "1 + Over 2.5",
-    "netwin_odd": 4.9
+    "netwin_odd": 5.0
   },
   "getafe vs valencia::x + under 2.5": {
     "match": "Getafe vs Valencia",
@@ -445927,17 +445927,17 @@
   "getafe vs valencia::2 + under 2.5": {
     "match": "Getafe vs Valencia",
     "market": "2 + Under 2.5",
-    "netwin_odd": 5.2
+    "netwin_odd": 5.1
   },
   "getafe vs valencia::2 + over 2.5": {
     "match": "Getafe vs Valencia",
     "market": "2 + Over 2.5",
-    "netwin_odd": 6.95
+    "netwin_odd": 6.75
   },
   "getafe vs valencia::1 + under 3.5": {
     "match": "Getafe vs Valencia",
     "market": "1 + Under 3.5",
-    "netwin_odd": 2.75
+    "netwin_odd": 2.8
   },
   "getafe vs valencia::1 + over 3.5": {
     "match": "Getafe vs Valencia",
@@ -445957,7 +445957,7 @@
   "getafe vs valencia::2 + under 3.5": {
     "match": "Getafe vs Valencia",
     "market": "2 + Under 3.5",
-    "netwin_odd": 3.55
+    "netwin_odd": 3.5
   },
   "getafe vs valencia::2 + over 3.5": {
     "match": "Getafe vs Valencia",
@@ -445967,12 +445967,12 @@
   "getafe vs valencia::1 + under 4.5": {
     "match": "Getafe vs Valencia",
     "market": "1 + Under 4.5",
-    "netwin_odd": 2.45
+    "netwin_odd": 2.5
   },
   "getafe vs valencia::1 + over 4.5": {
     "match": "Getafe vs Valencia",
     "market": "1 + Over 4.5",
-    "netwin_odd": 24.0
+    "netwin_odd": 25.0
   },
   "getafe vs valencia::x + under 4.5": {
     "match": "Getafe vs Valencia",
@@ -445987,22 +445987,22 @@
   "getafe vs valencia::2 + under 4.5": {
     "match": "Getafe vs Valencia",
     "market": "2 + Under 4.5",
-    "netwin_odd": 3.25
+    "netwin_odd": 3.15
   },
   "getafe vs valencia::2 + over 4.5": {
     "match": "Getafe vs Valencia",
     "market": "2 + Over 4.5",
-    "netwin_odd": 38.0
+    "netwin_odd": 35.0
   },
   "getafe vs valencia::1 + under 1.5": {
     "match": "Getafe vs Valencia",
     "market": "1 + Under 1.5",
-    "netwin_odd": 6.3
+    "netwin_odd": 6.4
   },
   "getafe vs valencia::1 + over 1.5": {
     "match": "Getafe vs Valencia",
     "market": "1 + Over 1.5",
-    "netwin_odd": 3.45
+    "netwin_odd": 3.55
   },
   "getafe vs valencia::x + under 1.5": {
     "match": "Getafe vs Valencia",
@@ -446012,32 +446012,32 @@
   "getafe vs valencia::x + over 1.5": {
     "match": "Getafe vs Valencia",
     "market": "X + Over 1.5",
-    "netwin_odd": 4.7
+    "netwin_odd": 4.65
   },
   "getafe vs valencia::2 + under 1.5": {
     "match": "Getafe vs Valencia",
     "market": "2 + Under 1.5",
-    "netwin_odd": 7.65
+    "netwin_odd": 7.5
   },
   "getafe vs valencia::2 + over 1.5": {
     "match": "Getafe vs Valencia",
     "market": "2 + Over 1.5",
-    "netwin_odd": 4.9
+    "netwin_odd": 4.75
   },
   "getafe vs valencia::1 + gol": {
     "match": "Getafe vs Valencia",
     "market": "1 + Gol",
-    "netwin_odd": 6.4
+    "netwin_odd": 6.5
   },
   "getafe vs valencia::1 + nogol": {
     "match": "Getafe vs Valencia",
     "market": "1 + NoGol",
-    "netwin_odd": 3.4
+    "netwin_odd": 3.5
   },
   "getafe vs valencia::x + gol": {
     "match": "Getafe vs Valencia",
     "market": "X + Gol",
-    "netwin_odd": 4.7
+    "netwin_odd": 4.65
   },
   "getafe vs valencia::x + nogol": {
     "match": "Getafe vs Valencia",
@@ -446047,17 +446047,17 @@
   "getafe vs valencia::2 + gol": {
     "match": "Getafe vs Valencia",
     "market": "2 + Gol",
-    "netwin_odd": 8.4
+    "netwin_odd": 8.2
   },
   "getafe vs valencia::2 + nogol": {
     "match": "Getafe vs Valencia",
     "market": "2 + NoGol",
-    "netwin_odd": 4.65
+    "netwin_odd": 4.55
   },
   "getafe vs valencia::under 2.5 + gol": {
     "match": "Getafe vs Valencia",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 5.7
+    "netwin_odd": 5.65
   },
   "getafe vs valencia::over 2.5 + gol": {
     "match": "Getafe vs Valencia",
@@ -446072,17 +446072,17 @@
   "getafe vs valencia::over 2.5 + nogol": {
     "match": "Getafe vs Valencia",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 12.0
+    "netwin_odd": 13.0
   },
   "getafe vs valencia::under 3.5 + gol": {
     "match": "Getafe vs Valencia",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 2.75
+    "netwin_odd": 2.74
   },
   "getafe vs valencia::over 3.5 + gol": {
     "match": "Getafe vs Valencia",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 6.58
+    "netwin_odd": 6.6
   },
   "getafe vs valencia::under 3.5 + nogol": {
     "match": "Getafe vs Valencia",
@@ -446092,12 +446092,12 @@
   "getafe vs valencia::over 3.5 + nogol": {
     "match": "Getafe vs Valencia",
     "market": "Over 3.5 + NoGol",
-    "netwin_odd": 41.3
+    "netwin_odd": 42.3
   },
   "getafe vs valencia::1 1° tempo": {
     "match": "Getafe vs Valencia",
     "market": "1 1° Tempo",
-    "netwin_odd": 3.2
+    "netwin_odd": 3.3
   },
   "getafe vs valencia::x 1° tempo": {
     "match": "Getafe vs Valencia",
@@ -446107,7 +446107,7 @@
   "getafe vs valencia::2 1° tempo": {
     "match": "Getafe vs Valencia",
     "market": "2 1° Tempo",
-    "netwin_odd": 4.15
+    "netwin_odd": 4.05
   },
   "getafe vs valencia::under 0.5 1° tempo": {
     "match": "Getafe vs Valencia",
@@ -446187,52 +446187,52 @@
   "getafe vs valencia::multigol 1-2 casa": {
     "match": "Getafe vs Valencia",
     "market": "MultiGol 1-2 Casa",
-    "netwin_odd": 1.66
+    "netwin_odd": 1.67
   },
   "getafe vs valencia::multigol 1-3 casa": {
     "match": "Getafe vs Valencia",
     "market": "MultiGol 1-3 Casa",
-    "netwin_odd": 1.47
+    "netwin_odd": 1.48
   },
   "getafe vs valencia::multigol 2-3 casa": {
     "match": "Getafe vs Valencia",
     "market": "MultiGol 2-3 Casa",
-    "netwin_odd": 3.2
+    "netwin_odd": 3.25
   },
   "getafe vs valencia::multigol 1-4 casa": {
     "match": "Getafe vs Valencia",
     "market": "MultiGol 1-4 Casa",
-    "netwin_odd": 1.39
+    "netwin_odd": 1.4
   },
   "getafe vs valencia::multigol 1-5 casa": {
     "match": "Getafe vs Valencia",
     "market": "MultiGol 1-5 Casa",
-    "netwin_odd": 1.39
+    "netwin_odd": 1.4
   },
   "getafe vs valencia::multigol 0-1 casa": {
     "match": "Getafe vs Valencia",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 1.37
+    "netwin_odd": 1.36
   },
   "getafe vs valencia::multigol 0-2 casa": {
     "match": "Getafe vs Valencia",
     "market": "MultiGol 0-2 Casa",
-    "netwin_odd": 1.08
+    "netwin_odd": 1.07
   },
   "getafe vs valencia::dnb 1": {
     "match": "Getafe vs Valencia",
     "market": "DNB 1",
-    "netwin_odd": 1.67
+    "netwin_odd": 1.7
   },
   "getafe vs valencia::dnb 2": {
     "match": "Getafe vs Valencia",
     "market": "DNB 2",
-    "netwin_odd": 2.07
+    "netwin_odd": 2.04
   },
   "racing santander vs deportivo la coruña::1": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "1",
-    "netwin_odd": 2.25
+    "netwin_odd": 2.28
   },
   "racing santander vs deportivo la coruña::x": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446242,7 +446242,7 @@
   "racing santander vs deportivo la coruña::2": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "2",
-    "netwin_odd": 2.85
+    "netwin_odd": 2.8
   },
   "racing santander vs deportivo la coruña::under 0.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446267,7 +446267,7 @@
   "racing santander vs deportivo la coruña::under 2.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "Under 2.5",
-    "netwin_odd": 2.42
+    "netwin_odd": 2.41
   },
   "racing santander vs deportivo la coruña::over 2.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446282,12 +446282,12 @@
   "racing santander vs deportivo la coruña::over 3.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "Over 3.5",
-    "netwin_odd": 2.21
+    "netwin_odd": 2.22
   },
   "racing santander vs deportivo la coruña::under 4.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "Under 4.5",
-    "netwin_odd": 1.24
+    "netwin_odd": 1.23
   },
   "racing santander vs deportivo la coruña::over 4.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446312,12 +446312,12 @@
   "racing santander vs deportivo la coruña::1 + over 2.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "1 + Over 2.5",
-    "netwin_odd": 3.0
+    "netwin_odd": 3.05
   },
   "racing santander vs deportivo la coruña::x + under 2.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "X + Under 2.5",
-    "netwin_odd": 5.45
+    "netwin_odd": 5.4
   },
   "racing santander vs deportivo la coruña::x + over 2.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446327,7 +446327,7 @@
   "racing santander vs deportivo la coruña::2 + under 2.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "2 + Under 2.5",
-    "netwin_odd": 8.45
+    "netwin_odd": 8.35
   },
   "racing santander vs deportivo la coruña::2 + over 2.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446342,12 +446342,12 @@
   "racing santander vs deportivo la coruña::1 + over 3.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "1 + Over 3.5",
-    "netwin_odd": 4.95
+    "netwin_odd": 5.05
   },
   "racing santander vs deportivo la coruña::x + under 3.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "X + Under 3.5",
-    "netwin_odd": 5.5
+    "netwin_odd": 5.45
   },
   "racing santander vs deportivo la coruña::x + over 3.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446357,12 +446357,12 @@
   "racing santander vs deportivo la coruña::2 + under 3.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "2 + Under 3.5",
-    "netwin_odd": 4.4
+    "netwin_odd": 4.35
   },
   "racing santander vs deportivo la coruña::2 + over 3.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "2 + Over 3.5",
-    "netwin_odd": 6.65
+    "netwin_odd": 6.6
   },
   "racing santander vs deportivo la coruña::1 + under 4.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446372,7 +446372,7 @@
   "racing santander vs deportivo la coruña::1 + over 4.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "1 + Over 4.5",
-    "netwin_odd": 7.55
+    "netwin_odd": 7.7
   },
   "racing santander vs deportivo la coruña::x + under 4.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446387,7 +446387,7 @@
   "racing santander vs deportivo la coruña::2 + under 4.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "2 + Under 4.5",
-    "netwin_odd": 3.6
+    "netwin_odd": 3.55
   },
   "racing santander vs deportivo la coruña::2 + over 4.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446417,22 +446417,22 @@
   "racing santander vs deportivo la coruña::2 + under 1.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "2 + Under 1.5",
-    "netwin_odd": 15.0
+    "netwin_odd": 14.0
   },
   "racing santander vs deportivo la coruña::2 + over 1.5": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "2 + Over 1.5",
-    "netwin_odd": 3.25
+    "netwin_odd": 3.2
   },
   "racing santander vs deportivo la coruña::1 + gol": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "1 + Gol",
-    "netwin_odd": 3.65
+    "netwin_odd": 3.7
   },
   "racing santander vs deportivo la coruña::1 + nogol": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "1 + NoGol",
-    "netwin_odd": 4.9
+    "netwin_odd": 4.95
   },
   "racing santander vs deportivo la coruña::x + gol": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446452,12 +446452,12 @@
   "racing santander vs deportivo la coruña::2 + nogol": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "2 + NoGol",
-    "netwin_odd": 6.4
+    "netwin_odd": 6.3
   },
   "racing santander vs deportivo la coruña::under 2.5 + gol": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "Under 2.5 + Gol",
-    "netwin_odd": 7.1
+    "netwin_odd": 7.05
   },
   "racing santander vs deportivo la coruña::over 2.5 + gol": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446472,7 +446472,7 @@
   "racing santander vs deportivo la coruña::over 2.5 + nogol": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 9.1
+    "netwin_odd": 9.15
   },
   "racing santander vs deportivo la coruña::under 3.5 + gol": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446482,12 +446482,12 @@
   "racing santander vs deportivo la coruña::over 3.5 + gol": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.55
+    "netwin_odd": 2.57
   },
   "racing santander vs deportivo la coruña::under 3.5 + nogol": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 2.53
+    "netwin_odd": 2.51
   },
   "racing santander vs deportivo la coruña::over 3.5 + nogol": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446502,12 +446502,12 @@
   "racing santander vs deportivo la coruña::x 1° tempo": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "X 1° Tempo",
-    "netwin_odd": 2.43
+    "netwin_odd": 2.42
   },
   "racing santander vs deportivo la coruña::2 1° tempo": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "2 1° Tempo",
-    "netwin_odd": 3.3
+    "netwin_odd": 3.25
   },
   "racing santander vs deportivo la coruña::under 0.5 1° tempo": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446527,7 +446527,7 @@
   "racing santander vs deportivo la coruña::over 1.5 1° tempo": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "Over 1.5 1° Tempo",
-    "netwin_odd": 2.16
+    "netwin_odd": 2.17
   },
   "racing santander vs deportivo la coruña::under 2.5 1° tempo": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446537,12 +446537,12 @@
   "racing santander vs deportivo la coruña::over 2.5 1° tempo": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "Over 2.5 1° Tempo",
-    "netwin_odd": 4.45
+    "netwin_odd": 4.5
   },
   "racing santander vs deportivo la coruña::gol 1° tempo": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "Gol 1° Tempo",
-    "netwin_odd": 3.3
+    "netwin_odd": 3.35
   },
   "racing santander vs deportivo la coruña::nogol 1° tempo": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446582,12 +446582,12 @@
   "racing santander vs deportivo la coruña::multigol 2-4 1° tempo": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "MultiGol 2-4 1° Tempo",
-    "netwin_odd": 2.27
+    "netwin_odd": 2.28
   },
   "racing santander vs deportivo la coruña::multigol 1-2 casa": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "MultiGol 1-2 Casa",
-    "netwin_odd": 1.65
+    "netwin_odd": 1.64
   },
   "racing santander vs deportivo la coruña::multigol 1-3 casa": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446597,42 +446597,42 @@
   "racing santander vs deportivo la coruña::multigol 2-3 casa": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "MultiGol 2-3 Casa",
-    "netwin_odd": 2.24
+    "netwin_odd": 2.25
   },
   "racing santander vs deportivo la coruña::multigol 1-4 casa": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "MultiGol 1-4 Casa",
-    "netwin_odd": 1.19
+    "netwin_odd": 1.21
   },
   "racing santander vs deportivo la coruña::multigol 1-5 casa": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "MultiGol 1-5 Casa",
-    "netwin_odd": 1.17
+    "netwin_odd": 1.18
   },
   "racing santander vs deportivo la coruña::multigol 1-6 casa": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "MultiGol 1-6 Casa",
-    "netwin_odd": 1.17
+    "netwin_odd": 1.18
   },
   "racing santander vs deportivo la coruña::multigol 0-1 casa": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 1.87
+    "netwin_odd": 1.85
   },
   "racing santander vs deportivo la coruña::multigol 2-4 casa": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "MultiGol 2-4 Casa",
-    "netwin_odd": 1.89
+    "netwin_odd": 1.91
   },
   "racing santander vs deportivo la coruña::multigol 2-5 casa": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "MultiGol 2-5 Casa",
-    "netwin_odd": 1.84
+    "netwin_odd": 1.86
   },
   "racing santander vs deportivo la coruña::multigol 2-6 casa": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "MultiGol 2-6 Casa",
-    "netwin_odd": 1.82
+    "netwin_odd": 1.84
   },
   "racing santander vs deportivo la coruña::multigol 0-2 casa": {
     "match": "Racing Santander vs Deportivo La Coruña",
@@ -446642,27 +446642,27 @@
   "racing santander vs deportivo la coruña::dnb 1": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "DNB 1",
-    "netwin_odd": 1.71
+    "netwin_odd": 1.72
   },
   "racing santander vs deportivo la coruña::dnb 2": {
     "match": "Racing Santander vs Deportivo La Coruña",
     "market": "DNB 2",
-    "netwin_odd": 2.02
+    "netwin_odd": 2.0
   },
   "alavés vs espanyol::1": {
     "match": "Alavés vs Espanyol",
     "market": "1",
-    "netwin_odd": 1.95
+    "netwin_odd": 1.96
   },
   "alavés vs espanyol::x": {
     "match": "Alavés vs Espanyol",
     "market": "X",
-    "netwin_odd": 3.4
+    "netwin_odd": 3.35
   },
   "alavés vs espanyol::2": {
     "match": "Alavés vs Espanyol",
     "market": "2",
-    "netwin_odd": 3.85
+    "netwin_odd": 3.8
   },
   "alavés vs espanyol::under 0.5": {
     "match": "Alavés vs Espanyol",
@@ -446747,12 +446747,12 @@
   "alavés vs espanyol::2 + under 2.5": {
     "match": "Alavés vs Espanyol",
     "market": "2 + Under 2.5",
-    "netwin_odd": 7.35
+    "netwin_odd": 7.3
   },
   "alavés vs espanyol::2 + over 2.5": {
     "match": "Alavés vs Espanyol",
     "market": "2 + Over 2.5",
-    "netwin_odd": 7.05
+    "netwin_odd": 6.95
   },
   "alavés vs espanyol::1 + under 3.5": {
     "match": "Alavés vs Espanyol",
@@ -446777,17 +446777,17 @@
   "alavés vs espanyol::2 + under 3.5": {
     "match": "Alavés vs Espanyol",
     "market": "2 + Under 3.5",
-    "netwin_odd": 4.6
+    "netwin_odd": 4.55
   },
   "alavés vs espanyol::2 + over 3.5": {
     "match": "Alavés vs Espanyol",
     "market": "2 + Over 3.5",
-    "netwin_odd": 17.0
+    "netwin_odd": 16.0
   },
   "alavés vs espanyol::1 + under 4.5": {
     "match": "Alavés vs Espanyol",
     "market": "1 + Under 4.5",
-    "netwin_odd": 2.15
+    "netwin_odd": 2.16
   },
   "alavés vs espanyol::1 + over 4.5": {
     "match": "Alavés vs Espanyol",
@@ -446802,7 +446802,7 @@
   "alavés vs espanyol::x + over 4.5": {
     "match": "Alavés vs Espanyol",
     "market": "X + Over 4.5",
-    "netwin_odd": 93.0
+    "netwin_odd": 90.0
   },
   "alavés vs espanyol::2 + under 4.5": {
     "match": "Alavés vs Espanyol",
@@ -446817,17 +446817,17 @@
   "alavés vs espanyol::1 + under 1.5": {
     "match": "Alavés vs Espanyol",
     "market": "1 + Under 1.5",
-    "netwin_odd": 7.05
+    "netwin_odd": 7.1
   },
   "alavés vs espanyol::1 + over 1.5": {
     "match": "Alavés vs Espanyol",
     "market": "1 + Over 1.5",
-    "netwin_odd": 2.45
+    "netwin_odd": 2.47
   },
   "alavés vs espanyol::x + under 1.5": {
     "match": "Alavés vs Espanyol",
     "market": "X + Under 1.5",
-    "netwin_odd": 9.55
+    "netwin_odd": 9.5
   },
   "alavés vs espanyol::x + over 1.5": {
     "match": "Alavés vs Espanyol",
@@ -446842,7 +446842,7 @@
   "alavés vs espanyol::2 + over 1.5": {
     "match": "Alavés vs Espanyol",
     "market": "2 + Over 1.5",
-    "netwin_odd": 5.35
+    "netwin_odd": 5.3
   },
   "alavés vs espanyol::1 + gol": {
     "match": "Alavés vs Espanyol",
@@ -446852,7 +446852,7 @@
   "alavés vs espanyol::1 + nogol": {
     "match": "Alavés vs Espanyol",
     "market": "1 + NoGol",
-    "netwin_odd": 3.1
+    "netwin_odd": 3.15
   },
   "alavés vs espanyol::x + gol": {
     "match": "Alavés vs Espanyol",
@@ -446862,17 +446862,17 @@
   "alavés vs espanyol::x + nogol": {
     "match": "Alavés vs Espanyol",
     "market": "X + NoGol",
-    "netwin_odd": 9.6
+    "netwin_odd": 9.55
   },
   "alavés vs espanyol::2 + gol": {
     "match": "Alavés vs Espanyol",
     "market": "2 + Gol",
-    "netwin_odd": 8.1
+    "netwin_odd": 8.05
   },
   "alavés vs espanyol::2 + nogol": {
     "match": "Alavés vs Espanyol",
     "market": "2 + NoGol",
-    "netwin_odd": 6.45
+    "netwin_odd": 6.4
   },
   "alavés vs espanyol::under 2.5 + gol": {
     "match": "Alavés vs Espanyol",
@@ -446892,17 +446892,17 @@
   "alavés vs espanyol::over 2.5 + nogol": {
     "match": "Alavés vs Espanyol",
     "market": "Over 2.5 + NoGol",
-    "netwin_odd": 9.1
+    "netwin_odd": 9.15
   },
   "alavés vs espanyol::under 3.5 + gol": {
     "match": "Alavés vs Espanyol",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 2.78
+    "netwin_odd": 2.77
   },
   "alavés vs espanyol::over 3.5 + gol": {
     "match": "Alavés vs Espanyol",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 4.52
+    "netwin_odd": 4.54
   },
   "alavés vs espanyol::under 3.5 + nogol": {
     "match": "Alavés vs Espanyol",
@@ -446957,12 +446957,12 @@
   "alavés vs espanyol::over 2.5 1° tempo": {
     "match": "Alavés vs Espanyol",
     "market": "Over 2.5 1° Tempo",
-    "netwin_odd": 6.45
+    "netwin_odd": 6.4
   },
   "alavés vs espanyol::gol 1° tempo": {
     "match": "Alavés vs Espanyol",
     "market": "Gol 1° Tempo",
-    "netwin_odd": 4.65
+    "netwin_odd": 4.6
   },
   "alavés vs espanyol::nogol 1° tempo": {
     "match": "Alavés vs Espanyol",
@@ -447007,7 +447007,7 @@
   "alavés vs espanyol::multigol 1-2 casa": {
     "match": "Alavés vs Espanyol",
     "market": "MultiGol 1-2 Casa",
-    "netwin_odd": 1.63
+    "netwin_odd": 1.62
   },
   "alavés vs espanyol::multigol 1-3 casa": {
     "match": "Alavés vs Espanyol",
@@ -447062,12 +447062,12 @@
   "alavés vs espanyol::dnb 1": {
     "match": "Alavés vs Espanyol",
     "market": "DNB 1",
-    "netwin_odd": 1.49
+    "netwin_odd": 1.5
   },
   "alavés vs espanyol::dnb 2": {
     "match": "Alavés vs Espanyol",
     "market": "DNB 2",
-    "netwin_odd": 2.44
+    "netwin_odd": 2.43
   },
   "rayo vallecano vs levante::1": {
     "match": "Rayo Vallecano vs Levante",
@@ -448187,12 +448187,12 @@
   "villarreal vs sabah masazir::over 3.5 + gol": {
     "match": "Villarreal vs Sabah Masazir",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.18
+    "netwin_odd": 2.14
   },
   "villarreal vs sabah masazir::under 3.5 + nogol": {
     "match": "Villarreal vs Sabah Masazir",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 2.84
+    "netwin_odd": 2.9
   },
   "villarreal vs sabah masazir::over 3.5 + nogol": {
     "match": "Villarreal vs Sabah Masazir",
@@ -449012,12 +449012,12 @@
   "viking fk vs feyenoord::over 3.5 + gol": {
     "match": "Viking Fk vs Feyenoord",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.04
+    "netwin_odd": 2.06
   },
   "viking fk vs feyenoord::under 3.5 + nogol": {
     "match": "Viking Fk vs Feyenoord",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 3.11
+    "netwin_odd": 3.05
   },
   "viking fk vs feyenoord::over 3.5 + nogol": {
     "match": "Viking Fk vs Feyenoord",
@@ -449447,12 +449447,12 @@
   "manchester united vs lipsia::over 3.5 + gol": {
     "match": "Manchester United vs Lipsia",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 1.98
+    "netwin_odd": 1.95
   },
   "manchester united vs lipsia::under 3.5 + nogol": {
     "match": "Manchester United vs Lipsia",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 3.14
+    "netwin_odd": 3.2
   },
   "manchester united vs lipsia::over 3.5 + nogol": {
     "match": "Manchester United vs Lipsia",
@@ -451182,12 +451182,12 @@
   "roma vs sporting lisbona::over 3.5 + gol": {
     "match": "Roma vs Sporting Lisbona",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.43
+    "netwin_odd": 2.46
   },
   "roma vs sporting lisbona::under 3.5 + nogol": {
     "match": "Roma vs Sporting Lisbona",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 2.58
+    "netwin_odd": 2.55
   },
   "roma vs sporting lisbona::over 3.5 + nogol": {
     "match": "Roma vs Sporting Lisbona",
@@ -451617,12 +451617,12 @@
   "aston villa - paris saint-germain::over 3.5 + gol": {
     "match": "Aston Villa - Paris Saint-germain",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.3
+    "netwin_odd": 2.32
   },
   "aston villa - paris saint-germain::under 3.5 + nogol": {
     "match": "Aston Villa - Paris Saint-germain",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 2.74
+    "netwin_odd": 2.71
   },
   "aston villa - paris saint-germain::over 3.5 + nogol": {
     "match": "Aston Villa - Paris Saint-germain",
@@ -451812,17 +451812,17 @@
   "bayern monaco vs slavia praga::under 1.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 1.5",
-    "netwin_odd": 7.6
+    "netwin_odd": 7.45
   },
   "bayern monaco vs slavia praga::over 1.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Over 1.5",
-    "netwin_odd": 1.04
+    "netwin_odd": 1.05
   },
   "bayern monaco vs slavia praga::under 2.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 2.5",
-    "netwin_odd": 3.65
+    "netwin_odd": 3.55
   },
   "bayern monaco vs slavia praga::over 2.5": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -451832,52 +451832,52 @@
   "bayern monaco vs slavia praga::under 3.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 3.5",
-    "netwin_odd": 2.12
+    "netwin_odd": 2.09
   },
   "bayern monaco vs slavia praga::over 3.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Over 3.5",
-    "netwin_odd": 1.62
+    "netwin_odd": 1.63
   },
   "bayern monaco vs slavia praga::under 4.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 4.5",
-    "netwin_odd": 1.51
+    "netwin_odd": 1.49
   },
   "bayern monaco vs slavia praga::over 4.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Over 4.5",
-    "netwin_odd": 2.35
+    "netwin_odd": 2.39
   },
   "bayern monaco vs slavia praga::under 5.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 5.5",
-    "netwin_odd": 1.22
+    "netwin_odd": 1.21
   },
   "bayern monaco vs slavia praga::over 5.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Over 5.5",
-    "netwin_odd": 3.7
+    "netwin_odd": 3.75
   },
   "bayern monaco vs slavia praga::under 6.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 6.5",
-    "netwin_odd": 1.09
+    "netwin_odd": 1.08
   },
   "bayern monaco vs slavia praga::over 6.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Over 6.5",
-    "netwin_odd": 5.8
+    "netwin_odd": 5.95
   },
   "bayern monaco vs slavia praga::1 + under 2.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "1 + Under 2.5",
-    "netwin_odd": 5.55
+    "netwin_odd": 5.4
   },
   "bayern monaco vs slavia praga::1 + over 2.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "1 + Over 2.5",
-    "netwin_odd": 1.41
+    "netwin_odd": 1.42
   },
   "bayern monaco vs slavia praga::x + under 2.5": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -451887,12 +451887,12 @@
   "bayern monaco vs slavia praga::x + over 2.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "X + Over 2.5",
-    "netwin_odd": 16.0
+    "netwin_odd": 17.0
   },
   "bayern monaco vs slavia praga::2 + under 2.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "2 + Under 2.5",
-    "netwin_odd": 32.0
+    "netwin_odd": 30.0
   },
   "bayern monaco vs slavia praga::2 + over 2.5": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -451902,12 +451902,12 @@
   "bayern monaco vs slavia praga::1 + under 3.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "1 + Under 3.5",
-    "netwin_odd": 2.75
+    "netwin_odd": 2.7
   },
   "bayern monaco vs slavia praga::1 + over 3.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "1 + Over 3.5",
-    "netwin_odd": 1.87
+    "netwin_odd": 1.89
   },
   "bayern monaco vs slavia praga::x + under 3.5": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -451932,17 +451932,17 @@
   "bayern monaco vs slavia praga::1 + under 4.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "1 + Under 4.5",
-    "netwin_odd": 1.92
+    "netwin_odd": 1.9
   },
   "bayern monaco vs slavia praga::1 + over 4.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "1 + Over 4.5",
-    "netwin_odd": 2.65
+    "netwin_odd": 2.7
   },
   "bayern monaco vs slavia praga::x + under 4.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "X + Under 4.5",
-    "netwin_odd": 7.75
+    "netwin_odd": 7.7
   },
   "bayern monaco vs slavia praga::x + over 4.5": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -451957,7 +451957,7 @@
   "bayern monaco vs slavia praga::2 + over 4.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "2 + Over 4.5",
-    "netwin_odd": 40.0
+    "netwin_odd": 43.0
   },
   "bayern monaco vs slavia praga::1 + under 1.5": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -451977,7 +451977,7 @@
   "bayern monaco vs slavia praga::x + over 1.5": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "X + Over 1.5",
-    "netwin_odd": 7.65
+    "netwin_odd": 7.7
   },
   "bayern monaco vs slavia praga::2 + under 1.5": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -451992,17 +451992,17 @@
   "bayern monaco vs slavia praga::1 + gol": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "1 + Gol",
-    "netwin_odd": 2.15
+    "netwin_odd": 2.17
   },
   "bayern monaco vs slavia praga::1 + nogol": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "1 + NoGol",
-    "netwin_odd": 2.31
+    "netwin_odd": 2.29
   },
   "bayern monaco vs slavia praga::x + gol": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "X + Gol",
-    "netwin_odd": 8.4
+    "netwin_odd": 8.45
   },
   "bayern monaco vs slavia praga::x + nogol": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -452027,12 +452027,12 @@
   "bayern monaco vs slavia praga::over 2.5 + gol": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Over 2.5 + Gol",
-    "netwin_odd": 1.73
+    "netwin_odd": 1.75
   },
   "bayern monaco vs slavia praga::under 2.5 + nogol": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 2.5 + NoGol",
-    "netwin_odd": 4.25
+    "netwin_odd": 4.15
   },
   "bayern monaco vs slavia praga::over 2.5 + nogol": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -452042,17 +452042,17 @@
   "bayern monaco vs slavia praga::under 3.5 + gol": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 3.5 + Gol",
-    "netwin_odd": 4.92
+    "netwin_odd": 4.91
   },
   "bayern monaco vs slavia praga::over 3.5 + gol": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.25
+    "netwin_odd": 2.29
   },
   "bayern monaco vs slavia praga::under 3.5 + nogol": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 2.76
+    "netwin_odd": 2.71
   },
   "bayern monaco vs slavia praga::over 3.5 + nogol": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -452067,17 +452067,17 @@
   "bayern monaco vs slavia praga::x 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "X 1° Tempo",
-    "netwin_odd": 3.35
+    "netwin_odd": 3.3
   },
   "bayern monaco vs slavia praga::2 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "2 1° Tempo",
-    "netwin_odd": 8.25
+    "netwin_odd": 8.3
   },
   "bayern monaco vs slavia praga::under 0.5 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 0.5 1° Tempo",
-    "netwin_odd": 4.7
+    "netwin_odd": 4.65
   },
   "bayern monaco vs slavia praga::over 0.5 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -452087,17 +452087,17 @@
   "bayern monaco vs slavia praga::under 1.5 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 1.5 1° Tempo",
-    "netwin_odd": 1.97
+    "netwin_odd": 1.95
   },
   "bayern monaco vs slavia praga::over 1.5 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Over 1.5 1° Tempo",
-    "netwin_odd": 1.72
+    "netwin_odd": 1.74
   },
   "bayern monaco vs slavia praga::under 2.5 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Under 2.5 1° Tempo",
-    "netwin_odd": 1.29
+    "netwin_odd": 1.28
   },
   "bayern monaco vs slavia praga::over 2.5 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -452107,22 +452107,22 @@
   "bayern monaco vs slavia praga::gol 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "Gol 1° Tempo",
-    "netwin_odd": 3.45
+    "netwin_odd": 3.5
   },
   "bayern monaco vs slavia praga::nogol 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "NoGol 1° Tempo",
-    "netwin_odd": 1.27
+    "netwin_odd": 1.26
   },
   "bayern monaco vs slavia praga::multigol 0-1 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "MultiGol 0-1 1° Tempo",
-    "netwin_odd": 1.97
+    "netwin_odd": 1.95
   },
   "bayern monaco vs slavia praga::multigol 0-2 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "MultiGol 0-2 1° Tempo",
-    "netwin_odd": 1.29
+    "netwin_odd": 1.28
   },
   "bayern monaco vs slavia praga::multigol 1-2 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -452137,7 +452137,7 @@
   "bayern monaco vs slavia praga::multigol 2-3 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "MultiGol 2-3 1° Tempo",
-    "netwin_odd": 2.02
+    "netwin_odd": 2.03
   },
   "bayern monaco vs slavia praga::multigol 1-4 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -452147,7 +452147,7 @@
   "bayern monaco vs slavia praga::multigol 2-4 1° tempo": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "MultiGol 2-4 1° Tempo",
-    "netwin_odd": 1.81
+    "netwin_odd": 1.83
   },
   "bayern monaco vs slavia praga::multigol 1-2 casa": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -452157,12 +452157,12 @@
   "bayern monaco vs slavia praga::multigol 1-3 casa": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "MultiGol 1-3 Casa",
-    "netwin_odd": 1.63
+    "netwin_odd": 1.62
   },
   "bayern monaco vs slavia praga::multigol 2-3 casa": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "MultiGol 2-3 Casa",
-    "netwin_odd": 2.11
+    "netwin_odd": 2.1
   },
   "bayern monaco vs slavia praga::multigol 1-4 casa": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -452182,7 +452182,7 @@
   "bayern monaco vs slavia praga::multigol 0-1 casa": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "MultiGol 0-1 Casa",
-    "netwin_odd": 4.05
+    "netwin_odd": 4.0
   },
   "bayern monaco vs slavia praga::multigol 2-4 casa": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -452202,7 +452202,7 @@
   "bayern monaco vs slavia praga::multigol 0-2 casa": {
     "match": "Bayern Monaco vs Slavia Praga",
     "market": "MultiGol 0-2 Casa",
-    "netwin_odd": 2.17
+    "netwin_odd": 2.14
   },
   "bayern monaco vs slavia praga::multigol 3-4 casa": {
     "match": "Bayern Monaco vs Slavia Praga",
@@ -453757,12 +453757,12 @@
   "aek atene vs galatasaray::over 3.5 + gol": {
     "match": "Aek Atene vs Galatasaray",
     "market": "Over 3.5 + Gol",
-    "netwin_odd": 2.45
+    "netwin_odd": 2.48
   },
   "aek atene vs galatasaray::under 3.5 + nogol": {
     "match": "Aek Atene vs Galatasaray",
     "market": "Under 3.5 + NoGol",
-    "netwin_odd": 2.61
+    "netwin_odd": 2.58
   },
   "aek atene vs galatasaray::over 3.5 + nogol": {
     "match": "Aek Atene vs Galatasaray",
