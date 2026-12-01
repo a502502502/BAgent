@@ -291,9 +291,11 @@ def step5_build_candidates(
             continue
 
         # BUG 1: Controllo integrità competizione in ingest (LEAGUE_MISMATCH)
+        from services.football.context_guards import _lookup_team_league
+
         declared_tournament = m.get("tournament") or home_tele.get("league") or ""
-        home_real_league = (team_league_map or {}).get(home_str) or home_tele.get("league")
-        away_real_league = (team_league_map or {}).get(away_str) or away_tele.get("league")
+        home_real_league = _lookup_team_league(home_str, team_league_map) or home_tele.get("league")
+        away_real_league = _lookup_team_league(away_str, team_league_map) or away_tele.get("league")
         league_ok, league_msg = verify_match_league_integrity(
             match_name=match_name,
             declared_league=declared_tournament,
