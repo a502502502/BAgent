@@ -26,9 +26,15 @@ class LiveOddsService:
     per eliminare qualsiasi stima teorica nei calcoli di BAgent.
     """
 
-    def __init__(self, footystats_key: Optional[str] = None, odds_api_key: Optional[str] = None):
+    def __init__(
+        self,
+        footystats_key: Optional[str] = None,
+        odds_api_key: Optional[str] = None,
+        team_league_map: Optional[Dict[str, str]] = None,
+    ):
         self.footystats_key = footystats_key or FOOTYSTATS_KEY
         self.odds_api_key = odds_api_key or ODDS_API_KEY
+        self.team_league_map = team_league_map or {}
         self.session = requests.Session()
         self._cache: Dict[str, List[Dict[str, Any]]] = {}
 
@@ -36,7 +42,10 @@ class LiveOddsService:
         """
         Recupera l'elenco di tutte le partite con quote reali per una determinata data (YYYY-MM-DD).
         Se date_str è None, recupera quelle di oggi.
+        Applica controllo di integrità competizione (BUG 1 — LEAGUE_MISMATCH) se `team_league_map` è disponibile.
         """
+        from services.football.context_guards import verify_match_league_integrity
+
         if not self.footystats_key:
             logger.warning("Nessuna chiave FootyStats configurata.")
             return []
@@ -60,12 +69,24 @@ class LiveOddsService:
             for m in data:
                 home = m.get("home_name", "")
                 away = m.get("away_name", "")
+                match_label = f"{home} vs {away}"
+                declared_league = m.get("competition_name") or m.get("league_name") or "Campionato"
+
+                if self.team_league_map:
+                    league_ok, league_msg = verify_match_league_integrity(
+                        match_name=match_label,
+                        declared_league=declared_league,
+                        team_league_map=self.team_league_map,
+                    )
+                    if not league_ok:
+                        logger.warning("Scartato in ingest (%s): %s", match_label, league_msg)
+                        continue
                 
                 odds_dict = {
-                    "match": f"{home} vs {away}",
+                    "match": match_label,
                     "home_team": home,
                     "away_team": away,
-                    "league": m.get("competition_name") or m.get("league_name") or "Campionato",
+                    "league": declared_league,
                     "country": m.get("country", ""),
                     "date_unix": m.get("date_unix"),
                     "status": m.get("status"),

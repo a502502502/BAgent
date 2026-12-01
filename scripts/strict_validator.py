@@ -39,7 +39,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 venv_py = ROOT / ".venv" / "bin" / "python"
-if venv_py.exists() and sys.executable != str(venv_py):
+if __name__ == "__main__" and venv_py.exists() and Path(sys.executable).resolve() != venv_py.resolve():
     os.execv(str(venv_py), [str(venv_py)] + sys.argv)
 
 from services.betting.strict_ticket_pipeline import (
@@ -55,8 +55,17 @@ def print_banner(title: str, char: str = "="):
     print(f"  {title}")
     print(f"{line}")
 
-def validate_selection_cli(candidate: MarketCandidate) -> ValidationReport:
-    pipeline = StrictTicketPipeline()
+def validate_selection_cli(
+    candidate: MarketCandidate,
+    min_certification_edge: Optional[float] = None,
+    team_league_map: Optional[Dict[str, str]] = None,
+    require_verified_date: bool = False,
+) -> ValidationReport:
+    pipeline = StrictTicketPipeline(
+        min_certification_edge=min_certification_edge,
+        team_league_map=team_league_map,
+        require_verified_date=require_verified_date,
+    )
     return pipeline.validate_candidate(candidate)
 
 def format_report(report: ValidationReport) -> str:
@@ -73,12 +82,23 @@ def format_report(report: ValidationReport) -> str:
     if c.has_upcoming_midweek_cup:
         out.append(f"  ⚠️  Impegno Europeo Infrasettimanale Segnalato (Champions/Europa League)")
 
-    if report.passed:
-        out.append(f"  ESITO: 🟢 CERTIFICATO ED APPROVATO")
+    label = report.certification_label or ("CERTIFICATO VALUE (TIER-1)" if report.passed else "BOCCIATO")
+    verdict = report.verdict or ("BOCCIATO" if not report.passed else "OCCHIO")
+
+    if report.passed and verdict != "CROCE":
+        icon = "🟢" if label == "CERTIFICATO VALUE (TIER-1)" else "🟡"
+        out.append(f"  ESITO: {icon} {label} [Verdetto: {verdict}]")
         out.append(f"  Probabilità Reale: {report.real_probability*100:.1f}% | Fair Odd: @{report.fair_odds:.2f}")
         out.append(f"  Edge Matematico:    {report.mathematical_edge*100:+.1f}%")
         if report.edge_warning:
             out.append(f"  ⚠️  AVVISO EDGE (WARNING INFORMATIVO): {report.edge_warning}")
+        out.append(f"  Sesto Senso:        {c.sixth_sense_analysis}")
+    elif report.passed and verdict == "CROCE":
+        out.append(f"  ESITO: 🔴 {label} [Verdetto: CROCE — ESCLUSA DAL TOTALE]")
+        out.append(f"  Probabilità Reale: {report.real_probability*100:.1f}% | Fair Odd: @{report.fair_odds:.2f}")
+        out.append(f"  Edge Matematico:    {report.mathematical_edge*100:+.1f}%")
+        if report.edge_warning:
+            out.append(f"  ⚠️  AVVISO EDGE: {report.edge_warning}")
         out.append(f"  Sesto Senso:        {c.sixth_sense_analysis}")
     else:
         out.append(f"  ESITO: 🔴 BOCCIATO TASSATIVAMENTE (Gate {report.stage_failed})")
@@ -87,8 +107,19 @@ def format_report(report: ValidationReport) -> str:
             out.append(f"  Edge Calcolato:    {report.mathematical_edge*100:+.1f}% (Fair: @{report.fair_odds:.2f})")
     return "\n".join(out)
 
-def validate_full_ticket(candidates: List[MarketCandidate], bankroll: float, proposed_stake: Optional[float] = None) -> TicketValidationReport:
-    pipeline = StrictTicketPipeline()
+def validate_full_ticket(
+    candidates: List[MarketCandidate],
+    bankroll: float,
+    proposed_stake: Optional[float] = None,
+    min_certification_edge: Optional[float] = None,
+    team_league_map: Optional[Dict[str, str]] = None,
+    require_verified_date: bool = False,
+) -> TicketValidationReport:
+    pipeline = StrictTicketPipeline(
+        min_certification_edge=min_certification_edge,
+        team_league_map=team_league_map,
+        require_verified_date=require_verified_date,
+    )
     return pipeline.validate_ticket(candidates, current_bankroll=bankroll, proposed_stake=proposed_stake)
 
 def format_ticket_report(ticket_report: TicketValidationReport) -> str:
@@ -97,14 +128,21 @@ def format_ticket_report(ticket_report: TicketValidationReport) -> str:
     lines.append("🛡️  BAGENT STRICT VALIDATOR — AUDIT CERTIFICAZIONE TICKET PRE-SCHEDINA")
     lines.append("=" * 85)
 
+    t_label = ticket_report.certification_label or ("CERTIFICATO VALUE (TIER-1)" if ticket_report.passed else "BOCCIATO")
     if ticket_report.passed:
-        lines.append(f"STATUS GLOBALE: 🟢 CERTIFICATO ED APPROVATO (PRONTO PER LA GIOCATA)")
+        icon = "🟢" if t_label == "CERTIFICATO VALUE (TIER-1)" else "🟡"
+        lines.append(f"STATUS GLOBALE: {icon} {t_label}")
     else:
         lines.append(f"STATUS GLOBALE: 🔴 BOCCIATO TASSATIVAMENTE (VIOLAZIONE PROTOCOLLI)")
 
-    lines.append(f"• Numero Selezioni: {ticket_report.num_selections} (Limite max: 4)")
-    lines.append(f"• Quota Complessiva Valida: @{ticket_report.total_odds:.2f}")
-    lines.append(f"• Stake Consigliato: €{ticket_report.recommended_stake:.2f} ({ticket_report.stake_percentage:.1f}% del bankroll)")
+    lines.append(
+        f"• Selezioni Valide: {ticket_report.valid_selections}/{ticket_report.num_selections} (Limite max: 4)"
+    )
+    lines.append(f"• Quota Complessiva Valida (solo selezioni approvate): @{ticket_report.total_odds:.2f}")
+    lines.append(
+        f"• Stake Consigliato: €{ticket_report.recommended_stake:.2f} ({ticket_report.stake_percentage:.1f}% del bankroll) "
+        f"| Vincita Potenziale: €{ticket_report.potential_win:.2f}"
+    )
 
     lines.append("\n" + "-" * 85)
     lines.append("DETTAGLIO SELEZIONI:")
@@ -122,7 +160,7 @@ def format_ticket_report(ticket_report: TicketValidationReport) -> str:
         lines.append("\nQUESTO TICKET È BLOCCATO. È VIETATO PROPORLO ALL'UTENTE SENZA CORREZIONI.")
     else:
         lines.append("\n" + "=" * 85)
-        lines.append("✅ TUTTI I CONTROLLI MATEMATICI SUPERATI CON SUCCESSO.")
+        lines.append(f"✅ AUDIT COMPLETATO — ETICHETTA: {t_label}")
         lines.append("=" * 85)
 
     return "\n".join(lines)
@@ -209,6 +247,9 @@ def main():
     parser.add_argument("--corners-away", type=float, default=None, help="Media corner ospite")
     parser.add_argument("--first-half", action="store_true", help="Mercato limitato al 1° tempo")
     parser.add_argument("--kickoff", type=str, default=None, help="Data e ora di inizio (es. '2026-10-09 00:30')")
+    parser.add_argument("--secondary-kickoff", type=str, default=None, help="Data e ora da fonte indipendente (hard gate BUG 5)")
+    parser.add_argument("--require-verified-date", action="store_true", help="Richiedi conferma data cross-source (DATE_UNVERIFIED)")
+    parser.add_argument("--min-edge", type=float, default=None, help="Soglia minima edge per label CERTIFICATO VALUE (default da config/settings.py)")
     parser.add_argument("--sixth-sense", type=str, default="", help="Analisi Sesto Senso obbligatoria")
     parser.add_argument("--flashscore-id", type=str, default=None, help="ID match Flashscore per verifica formazione ufficiale Regola #88 (df_li_1_)")
     parser.add_argument("--starter-verified", action="store_true", help="Titolare ufficiale verificato nella formazione ufficiale")
@@ -225,6 +266,12 @@ def main():
             data = json.loads(args.ticket_json)
             candidates = []
             for item in data:
+                raw_team_leagues = item.get("team_leagues")
+                team_leagues_tuple = (
+                    (raw_team_leagues[0], raw_team_leagues[1])
+                    if isinstance(raw_team_leagues, (list, tuple)) and len(raw_team_leagues) >= 2
+                    else None
+                )
                 c = MarketCandidate(
                     match_name=item["match_name"],
                     tournament=item.get("tournament", ""),
@@ -253,10 +300,21 @@ def main():
                     kickoff_time=item.get("kickoff_time") or item.get("kickoff") or item.get("date_time"),
                     verified_sources_checked=bool(item.get("verified_sources_checked", True)),
                     verified_source_notes=str(item.get("verified_source_notes", "Fonti verificate (FootyStats/Sofascore)")),
+                    team_leagues=team_leagues_tuple,
+                    standings=item.get("standings"),
+                    require_verified_standings_framing=bool(item.get("require_verified_standings_framing", False)),
+                    secondary_kickoff_time=item.get("secondary_kickoff_time"),
+                    date_verified=item.get("date_verified") if "date_verified" in item else None,
                 )
                 candidates.append(c)
 
-            res = validate_full_ticket(candidates, bankroll=args.bankroll, proposed_stake=args.stake)
+            res = validate_full_ticket(
+                candidates,
+                bankroll=args.bankroll,
+                proposed_stake=args.stake,
+                min_certification_edge=args.min_edge,
+                require_verified_date=args.require_verified_date,
+            )
             print(format_ticket_report(res))
             sys.exit(0 if res.passed else 1)
         except Exception as e:
@@ -280,10 +338,15 @@ def main():
             avg_corners_home=args.corners_home,
             avg_corners_away=args.corners_away,
             kickoff_time=args.kickoff,
+            secondary_kickoff_time=args.secondary_kickoff,
             flashscore_match_id=args.flashscore_id,
             official_starter_verified=args.starter_verified,
         )
-        rep = validate_selection_cli(c)
+        rep = validate_selection_cli(
+            c,
+            min_certification_edge=args.min_edge,
+            require_verified_date=args.require_verified_date,
+        )
         print(format_report(rep))
         sys.exit(0 if rep.passed else 1)
 

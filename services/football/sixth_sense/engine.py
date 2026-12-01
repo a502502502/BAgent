@@ -286,6 +286,7 @@ class SixthSenseEngine:
         include_news: bool = True,
         extra_context: str = "",
         first_leg: Optional[dict] = None,
+        standings: Optional[object] = None,
         verbose: bool = False,
     ) -> MatchAnalysisResult:
         """
@@ -296,6 +297,7 @@ class SixthSenseEngine:
         market_odds:   quote del bookmaker {home_win, draw, away_win} (opzionale)
         base_probs:    probabilità base custom — se non fornite usa ClubElo
         include_news:  se False salta la raccolta notizie (più veloce)
+        standings:     classifica verificata (MatchStandings o dict) per ancorare la narrativa
         verbose:       stampa progress
 
         Ritorna MatchAnalysisResult con report() e to_dict()
@@ -354,11 +356,13 @@ class SixthSenseEngine:
             news_prompt = f"=== CONTESTO AGGREGATO ===\n{agg_ctx}\n\n{news_prompt}"
         if extra_context:
             news_prompt = f"=== CONTESTO SPECIALE ===\n{extra_context}\n\n{news_prompt}"
+        resolved_standings = standings if standings is not None else bundle.get("standings")
         sixth_sense = self.analyzer.analyze(
             news_prompt=news_prompt,
             home=home,
             away=away,
             base_probs=base_probs,
+            standings=resolved_standings,
         )
 
         if verbose:

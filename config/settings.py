@@ -32,3 +32,11 @@ USER_AGENT = (
 # Sport ammesso (Regola Suprema 22/09/2026)
 ALLOWED_SPORT = "football"
 TENNIS_BANNED = True
+
+# Soglie edge per certificazione dinamica delle selezioni (BUG 4)
+# Sotto CERTIFICATION_MIN_EDGE nessuna selezione può ricevere label CERTIFICATO/TIER-1/VALUE:
+# al massimo "LOW-RISK / NO-EDGE". Sotto NEGATIVE_EDGE_CUTOFF -> verdetto CROCE (escluso).
+CERTIFICATION_MIN_EDGE = 0.04
+STAR_EDGE_THRESHOLD = 0.05
+NEGATIVE_EDGE_CUTOFF = 0.0
+

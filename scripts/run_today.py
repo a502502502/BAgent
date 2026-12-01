@@ -54,6 +54,11 @@ from services.betting.strict_ticket_pipeline import (
 from services.analysis.statistical_combo import statistical_score
 from services.football.reality_gate_guardian import RealityGateGuardian
 from services.betting.kelly_staking_engine import KellyStakingEngine
+from services.football.context_guards import (
+    build_anchored_sixth_sense,
+    verify_kickoff_cross_source,
+    verify_match_league_integrity,
+)
 
 DATA_DIR = ROOT / "data"
 CERTIFIED_SNAPSHOT = DATA_DIR / "certified_snapshot.json"
@@ -166,6 +171,7 @@ def step5_build_candidates(
     date_filter: Optional[str] = None,
     guardian: Optional[RealityGateGuardian] = None,
     pipeline: Optional[StrictTicketPipeline] = None,
+    team_league_map: Optional[Dict[str, str]] = None,
 ) -> List[MarketCandidate]:
     print_banner("STEP 5: Candidate Builder Deterministico (Regole Vincolanti nel Codice)")
 
@@ -203,7 +209,7 @@ def step5_build_candidates(
     print(f"• Squadre con telemetria 2026 certificata: {len(team_telemetry_list)}")
 
     guardian = guardian or RealityGateGuardian()
-    pipeline = pipeline or StrictTicketPipeline()
+    pipeline = pipeline or StrictTicketPipeline(team_league_map=team_league_map)
 
     now_utc = datetime.now(timezone.utc)
     candidates_pool: List[Tuple[float, MarketCandidate]] = []
@@ -228,6 +234,23 @@ def step5_build_candidates(
         if date_filter:
             allowed_dates = [d.strip() for d in date_filter.split(",") if d.strip()]
             if not any(norm_kickoff.startswith(d) for d in allowed_dates):
+                continue
+
+        # BUG 5: Verifica data cross-source in fase di ingest (DATE_UNVERIFIED)
+        secondary_ko = m.get("secondary_kickoff_time") or m.get("secondary_kickoff")
+        date_verified_flag = m.get("date_verified") if "date_verified" in m else None
+        if date_verified_flag is False:
+            print(f"⚠️  [DATE_UNVERIFIED] Scartata '{match_name}': date_verified=False")
+            continue
+        if secondary_ko:
+            date_ok, date_msg = verify_kickoff_cross_source(
+                match_name=match_name,
+                primary_kickoff=norm_kickoff,
+                secondary_kickoff=str(secondary_ko),
+                require_independent_confirmation=True,
+            )
+            if not date_ok:
+                print(f"⚠️  [{date_msg}] Match scartato in ingest.")
                 continue
 
         # Regola 5.2b: Divieto Regola #56 (Seconde divisioni, squadre B, U21, U23, giovanili, donne, primavera)
@@ -264,6 +287,21 @@ def step5_build_candidates(
         if any(tok in (text_to_check + " " + tele_league_check) for tok in extra_lower_div_tokens):
             continue
 
+        # BUG 1: Controllo integrità competizione in ingest (LEAGUE_MISMATCH)
+        declared_tournament = m.get("tournament") or home_tele.get("league") or ""
+        home_real_league = (team_league_map or {}).get(home_str) or home_tele.get("league")
+        away_real_league = (team_league_map or {}).get(away_str) or away_tele.get("league")
+        league_ok, league_msg = verify_match_league_integrity(
+            match_name=match_name,
+            declared_league=declared_tournament,
+            home_team_league=home_real_league,
+            away_team_league=away_real_league,
+            team_league_map=team_league_map,
+        )
+        if not league_ok:
+            print(f"⚠️  [{league_msg}] Match scartato in ingest.")
+            continue
+
         xg_home = float(home_tele.get("xg_home_shrunk") or home_tele.get("avg_goals_total") or 1.20)
         xg_away = float(away_tele.get("xg_away_shrunk") or away_tele.get("avg_goals_total") or 1.00)
         home_matches_count = int(home_tele.get("matches_played", 10))
@@ -271,7 +309,7 @@ def step5_build_candidates(
 
         # Regola 5.4: Quota solo se quel mercato è nel JSON di quella partita
         markets_dict = m.get("markets", {})
-        tourn_label = home_tele.get("league") or m.get("tournament") or "Lega Tier 1"
+        tourn_label = declared_tournament or "Lega Tier 1"
 
         # Estrai quote 1X2 e Under/Over 2.5 per filtri strutturali Argon (GEMINI.md)
         m_1x2 = markets_dict.get("1X2", {})
@@ -388,9 +426,15 @@ def step5_build_candidates(
             if prob < 0.68:
                 continue
 
-            sixth_sense_txt = (
-                f"{home_str} solido in casa (xG {xg_home:.2f}) vs {away_str} (xG {xg_away:.2f}). "
-                f"Mercato protetto '{m_label}' con probabilità stimata {prob*100:.1f}% e fair odd @{1.0/prob:.2f}."
+            factual_note = (
+                f"Telemetria stagionale {home_str} (xG {xg_home:.2f}) vs {away_str} (xG {xg_away:.2f}); "
+                f"mercato protetto '{m_label}' con probabilità stimata {prob*100:.1f}% e fair odd @{1.0/prob:.2f}."
+            )
+            sixth_sense_txt = build_anchored_sixth_sense(
+                home_str,
+                away_str,
+                standings=m.get("standings"),
+                factual_note=factual_note,
             )
 
             cand = MarketCandidate(
@@ -405,6 +449,11 @@ def step5_build_candidates(
                 home_matches_played=home_matches_count,
                 away_matches_played=away_matches_count,
                 sixth_sense_analysis=sixth_sense_txt,
+                team_leagues=(home_real_league, away_real_league),
+                standings=m.get("standings"),
+                require_verified_standings_framing=True,
+                secondary_kickoff_time=str(secondary_ko) if secondary_ko else None,
+                date_verified=date_verified_flag,
             )
 
             # Regola 5.5: Motivazione passata a RealityGateGuardian prima del validatore
@@ -412,9 +461,9 @@ def step5_build_candidates(
             if not audit_ok:
                 continue
 
-            # Pre-validazione singola selezione con StrictTicketPipeline
+            # Pre-validazione singola selezione con StrictTicketPipeline (esclude anche verdetto CROCE)
             val_rep = pipeline.validate_candidate(cand)
-            if not val_rep.passed:
+            if not val_rep.passed or val_rep.verdict == "CROCE":
                 continue
 
             # Priorità esclusivamente statistica su probabilità reale e quota (zero impatto dell'edge)
@@ -465,7 +514,7 @@ def step6_and_7_validate_and_save(
         candidates,
         current_bankroll=bankroll,
         proposed_stake=proposed_stake,
-        ticket_title="Ticket Giornaliero BAgent Certificato",
+        ticket_title="Ticket Giornaliero BAgent",
     )
 
     # Stampa report completo
@@ -473,38 +522,47 @@ def step6_and_7_validate_and_save(
     print(format_ticket_report(ticket_report))
 
     if ticket_report.passed:
-        # Salva data/ticket_oggi.json
-        joint_p = pipeline.ticket_joint_probability(candidates) or 0.0
+        # Salva data/ticket_oggi.json con label dinamica (BUG 4) e quota solo su selezioni valide (BUG 3)
+        approved_cands = [
+            rep.candidate
+            for rep in ticket_report.legs_reports
+            if rep.passed and rep.verdict in {"STELLA", "OCCHIO"}
+        ]
+        joint_p = pipeline.ticket_joint_probability(approved_cands) or 0.0
         ev = (joint_p * ticket_report.total_odds) - 1.0
 
         ticket_json_data = {
             "id": f"TICKET_OGGI_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "status": "CERTIFICATO ED APPROVATO",
-            "num_selections": len(candidates),
+            "status": ticket_report.certification_label,
+            "num_selections": ticket_report.valid_selections,
             "total_odds": round(ticket_report.total_odds, 2),
             "recommended_stake": round(ticket_report.recommended_stake, 2),
+            "potential_win": round(ticket_report.potential_win, 2),
             "stake_percentage": round(ticket_report.stake_percentage, 1),
             "bankroll": bankroll,
             "joint_probability": round(joint_p * 100, 1),
             "expected_value_pct": round(ev * 100, 1),
             "legs": [
                 {
-                    "match": c.match_name,
-                    "tournament": c.tournament,
-                    "kickoff": c.kickoff_time,
-                    "market": c.market_name,
-                    "odd": c.bookmaker_odd,
-                    "type": c.market_type,
-                    "xg_home": c.xg_home,
-                    "xg_away": c.xg_away,
+                    "match": rep.candidate.match_name,
+                    "tournament": rep.candidate.tournament,
+                    "kickoff": rep.candidate.kickoff_time,
+                    "market": rep.candidate.market_name,
+                    "odd": rep.candidate.bookmaker_odd,
+                    "type": rep.candidate.market_type,
+                    "xg_home": rep.candidate.xg_home,
+                    "xg_away": rep.candidate.xg_away,
                     "p_real_pct": round(rep.real_probability * 100, 1) if rep.real_probability else None,
-                    "edge_pct": round(rep.mathematical_edge * 100, 1) if rep.mathematical_edge else None,
+                    "edge_pct": round(rep.mathematical_edge * 100, 1) if rep.mathematical_edge is not None else None,
                     "fair_odd": round(rep.fair_odds, 2) if rep.fair_odds else None,
-                    "notes": c.sixth_sense_analysis,
+                    "verdict": rep.verdict,
+                    "certification_label": rep.certification_label,
+                    "notes": rep.candidate.sixth_sense_analysis,
                     "warnings": rep.edge_warning,
                 }
-                for c, rep in zip(candidates, ticket_report.legs_reports)
+                for rep in ticket_report.legs_reports
+                if rep.passed and rep.verdict in {"STELLA", "OCCHIO"}
             ],
         }
 
@@ -512,9 +570,9 @@ def step6_and_7_validate_and_save(
         output_path.write_text(json.dumps(ticket_json_data, indent=2, ensure_ascii=False), encoding="utf-8")
 
         print("\n" + "=" * 78)
-        print(f"🎉 TICKET CERTIFICATO EMESSO CON SUCCESSO!")
+        print(f"🎉 TICKET EMESSO CON ETICHETTA: {ticket_report.certification_label}")
         print(f"📁 Salvato in: {output_path}")
-        print(f"• Quota: @{ticket_report.total_odds:.2f} | Stake consigliato: €{ticket_report.recommended_stake:.2f}")
+        print(f"• Quota: @{ticket_report.total_odds:.2f} | Stake consigliato: €{ticket_report.recommended_stake:.2f} | Vincita potenziale: €{ticket_report.potential_win:.2f}")
         print(f"• Probabilità congiunta: {joint_p*100:.1f}% | EV: {ev*100:+.1f}%")
         print("=" * 78)
         return True

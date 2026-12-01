@@ -39,6 +39,16 @@ from services.football.sixth_sense.calibration import (
     played_before,
     season_key,
 )
+from config.settings import (
+    CERTIFICATION_MIN_EDGE,
+    STAR_EDGE_THRESHOLD,
+    NEGATIVE_EDGE_CUTOFF,
+)
+from services.football.context_guards import (
+    audit_sixth_sense_narrative,
+    verify_kickoff_cross_source,
+    verify_match_league_integrity,
+)
 
 @dataclass
 class MarketCandidate:
@@ -77,6 +87,12 @@ class MarketCandidate:
     away_matches_played: Optional[int] = None
     flashscore_match_id: Optional[str] = None  # Regola #88: ID match Flashscore per verifica formazione ufficiale (df_li_1_)
     official_starter_verified: bool = False    # Regola #88: True SOLO se la distinta ufficiale è uscita e il giocatore è nei 22 titolari
+    # Guardie integrità dati, contesto e date (BUG 1, BUG 2, BUG 5)
+    team_leagues: Optional[Tuple[Optional[str], Optional[str]]] = None  # Lega reale (casa, ospite) per check LEAGUE_MISMATCH
+    standings: Optional[Any] = None            # Classifica verificata (MatchStandings o dict) per audit Sesto Senso
+    require_verified_standings_framing: bool = False  # Se True blocca framing di classifica senza standings
+    secondary_kickoff_time: Optional[str] = None      # Data/ora da fonte indipendente per hard gate DATE_UNVERIFIED
+    date_verified: Optional[bool] = None              # Esito esplicito verifica data cross-source (False -> hard block)
 
 
 
@@ -92,6 +108,8 @@ class ValidationReport:
     details: str = ""
     sixth_sense_summary: str = ""
     edge_warning: Optional[str] = None
+    verdict: str = ""                 # 'STELLA' | 'OCCHIO' | 'CROCE' | 'BOCCIATO'
+    certification_label: str = ""     # 'CERTIFICATO VALUE (TIER-1)' | 'LOW-RISK / NO-EDGE' | 'ESCLUSO (EDGE NEGATIVO)' | 'BOCCIATO'
 
 
 @dataclass
@@ -104,6 +122,10 @@ class TicketValidationReport:
     legs_reports: List[ValidationReport]
     rejection_reasons: List[str]
     cloud_audit: Optional[Dict[str, Any]] = None
+    potential_win: float = 0.0
+    valid_selections: int = 0
+    excluded_legs: List[ValidationReport] = field(default_factory=list)
+    certification_label: str = ""
 
 
 def _match_sides(match_name: str) -> Optional[Tuple[str, str]]:
@@ -303,7 +325,9 @@ class StrictTicketPipeline:
     Pipeline di validazione a 8 stadi con Sesto Senso integrato obbligatorio.
     """
 
-    MIN_EDGE_THRESHOLD = 0.04       # Soglia informativa +4.0%: sotto = WARNING, non blocca la giocata
+    MIN_EDGE_THRESHOLD = CERTIFICATION_MIN_EDGE  # Soglia configurabile da config/settings.py (default +4.0%)
+    STAR_EDGE_THRESHOLD = STAR_EDGE_THRESHOLD
+    NEGATIVE_EDGE_CUTOFF = NEGATIVE_EDGE_CUTOFF
     MIN_LEG_PROBABILITY_THRESHOLD = 0.72 # Minimo 72.0% di probabilità per singola gamba di multipla
     MAX_SESSION_BANKROLL_PCT = 0.15 # Max 15% del capitale totale investito in una sessione
     MAX_TICKET_BANKROLL_PCT = 0.08  # Max 8% del capitale su singolo ticket
@@ -314,11 +338,36 @@ class StrictTicketPipeline:
         netwin_checker: Optional[NetwinOddsChecker] = None,
         engine: Optional[QuantitativeEngine] = None,
         season_matches: Optional[List[SeasonMatch]] = None,
+        min_certification_edge: Optional[float] = None,
+        team_league_map: Optional[Dict[str, str]] = None,
+        require_verified_date: bool = False,
     ):
         self.checker = checker or SquadAbsenceChecker()
         self.netwin_checker = netwin_checker or NetwinOddsChecker()
         self.engine = engine or QuantitativeEngine()
         self.season_matches = season_matches
+        self.min_certification_edge = (
+            float(min_certification_edge)
+            if min_certification_edge is not None
+            else float(self.MIN_EDGE_THRESHOLD)
+        )
+        self.team_league_map = dict(team_league_map) if team_league_map else {}
+        self.require_verified_date = bool(require_verified_date)
+
+    def classify_edge(self, edge: float) -> Tuple[str, str]:
+        """
+        Determina dinamicamente `(verdict, certification_label)` dall'edge reale calcolato (BUG 4):
+        - edge < 0.0                          -> ('CROCE', 'ESCLUSO (EDGE NEGATIVO)')
+        - 0.0 <= edge < min_certification_edge -> ('OCCHIO', 'LOW-RISK / NO-EDGE')
+        - min_certification_edge <= edge < 5% -> ('OCCHIO', 'CERTIFICATO VALUE (TIER-1)')
+        - edge >= 5%                          -> ('STELLA', 'CERTIFICATO VALUE (TIER-1)')
+        """
+        if edge < self.NEGATIVE_EDGE_CUTOFF:
+            return "CROCE", "ESCLUSO (EDGE NEGATIVO)"
+        verdict = "STELLA" if edge >= self.STAR_EDGE_THRESHOLD else "OCCHIO"
+        if edge < self.min_certification_edge:
+            return verdict, "LOW-RISK / NO-EDGE"
+        return verdict, "CERTIFICATO VALUE (TIER-1)"
 
     @staticmethod
     def calculate_poisson(lmbda: float, k: int) -> float:
@@ -573,7 +622,86 @@ class StrictTicketPipeline:
                         f"ha kickoff_time '{candidate.kickoff_time}', ma manca l'orario di inizio (richiesto es. 'HH:MM'). "
                         f"La Regola #76 impone che data e ora siano sempre presenti."
                     ),
-                    details=f"kickoff_time privo di orario: '{candidate.kickoff_time}'"
+                    details=f"kickoff_time privo di orario: '{candidate.kickoff_time}'",
+                    verdict="BOCCIATO",
+                    certification_label="BOCCIATO",
+                )
+
+        # BUG 5: Date verification hard gate (DATE_UNVERIFIED)
+        if candidate.secondary_kickoff_time:
+            candidate.secondary_kickoff_time = normalize_kickoff(candidate.secondary_kickoff_time)
+
+        if candidate.date_verified is False:
+            return ValidationReport(
+                passed=False,
+                candidate=candidate,
+                stage_failed=0,
+                rejection_reason=(
+                    f"[BLOCCATO - GATE 0.05: DATE_UNVERIFIED] {candidate.match_name}: "
+                    f"data/ora '{candidate.kickoff_time}' non confermata da fonte indipendente."
+                ),
+                details="DATE_UNVERIFIED: flag date_verified=False.",
+                verdict="BOCCIATO",
+                certification_label="BOCCIATO",
+            )
+
+        if candidate.secondary_kickoff_time:
+            date_ok, date_reason = verify_kickoff_cross_source(
+                match_name=candidate.match_name,
+                primary_kickoff=candidate.kickoff_time,
+                secondary_kickoff=candidate.secondary_kickoff_time,
+                require_independent_confirmation=True,
+            )
+            if not date_ok:
+                return ValidationReport(
+                    passed=False,
+                    candidate=candidate,
+                    stage_failed=0,
+                    rejection_reason=f"[BLOCCATO - GATE 0.05: DATE_UNVERIFIED] {date_reason}",
+                    details=date_reason,
+                    verdict="BOCCIATO",
+                    certification_label="BOCCIATO",
+                )
+        elif self.require_verified_date and candidate.date_verified is not True:
+            date_ok, date_reason = verify_kickoff_cross_source(
+                match_name=candidate.match_name,
+                primary_kickoff=candidate.kickoff_time,
+                secondary_kickoff=None,
+                require_independent_confirmation=True,
+            )
+            if not date_ok:
+                return ValidationReport(
+                    passed=False,
+                    candidate=candidate,
+                    stage_failed=0,
+                    rejection_reason=f"[BLOCCATO - GATE 0.05: DATE_UNVERIFIED] {date_reason}",
+                    details=date_reason,
+                    verdict="BOCCIATO",
+                    certification_label="BOCCIATO",
+                )
+
+        # =====================================================================
+        # GATE 0.05b: INTEGRITÀ COMPETIZIONE / LEGA SQUADRE (BUG 1 - LEAGUE_MISMATCH)
+        # =====================================================================
+        home_team_league = candidate.team_leagues[0] if candidate.team_leagues and len(candidate.team_leagues) >= 1 else None
+        away_team_league = candidate.team_leagues[1] if candidate.team_leagues and len(candidate.team_leagues) >= 2 else None
+        if home_team_league or away_team_league or self.team_league_map:
+            league_ok, league_reason = verify_match_league_integrity(
+                match_name=candidate.match_name,
+                declared_league=candidate.tournament,
+                home_team_league=home_team_league,
+                away_team_league=away_team_league,
+                team_league_map=self.team_league_map,
+            )
+            if not league_ok:
+                return ValidationReport(
+                    passed=False,
+                    candidate=candidate,
+                    stage_failed=0,
+                    rejection_reason=f"[BLOCCATO - GATE 0.25: LEAGUE_MISMATCH] {league_reason}",
+                    details=league_reason,
+                    verdict="BOCCIATO",
+                    certification_label="BOCCIATO",
                 )
 
         # =====================================================================
@@ -1127,8 +1255,30 @@ class StrictTicketPipeline:
                     f"È tassativamente vietato proporre mercati senza aver prima compilato l'analisi del Sesto Senso "
                     f"(rassegna stampa, clima spogliatoio, motivazione, trappole tattiche e rotazioni)!"
                 ),
-                details="Manca la colonna motivazione tattica e Sesto Senso."
+                details="Manca la colonna motivazione tattica e Sesto Senso.",
+                verdict="BOCCIATO",
+                certification_label="BOCCIATO",
             )
+
+        # BUG 2: Audit coerenza narrativa Sesto Senso rispetto a standings verificate
+        if candidate.standings is not None or candidate.require_verified_standings_framing:
+            nar_ok, nar_reason, _ = audit_sixth_sense_narrative(
+                candidate.sixth_sense_analysis,
+                standings=candidate.standings,
+                match_name=candidate.match_name,
+                require_standings_for_framing=candidate.require_verified_standings_framing,
+            )
+            if not nar_ok:
+                return ValidationReport(
+                    passed=False,
+                    candidate=candidate,
+                    stage_failed=4,
+                    rejection_reason=f"[BLOCCATO - FASE 4: STANDINGS_FRAMING_MISMATCH] {nar_reason}",
+                    details=nar_reason,
+                    sixth_sense_summary=candidate.sixth_sense_analysis,
+                    verdict="BOCCIATO",
+                    certification_label="BOCCIATO",
+                )
 
         # Audit Semantico Automatico via Hugging Face SportsBERT RAG
         try:
@@ -1155,7 +1305,9 @@ class StrictTicketPipeline:
                     f"[BLOCCATO - SESTO SENSO: TURNOVER PRE-COPPA & AVVIO DIESEL] {candidate.match_name} ha un impegno europeo nei giorni successivi. "
                     f"Tassativamente vietati mercati 1° tempo over o mercati rigidi sui due tempi a quota compressa (Lezione Sunderland-Arsenal 0-0 HT)!"
                 ),
-                sixth_sense_summary=candidate.sixth_sense_analysis
+                sixth_sense_summary=candidate.sixth_sense_analysis,
+                verdict="BOCCIATO",
+                certification_label="BOCCIATO",
             )
 
         # Controllo bandiere rosse Sesto Senso
@@ -1167,7 +1319,9 @@ class StrictTicketPipeline:
                     candidate=candidate,
                     stage_failed=4,
                     rejection_reason=f"[BLOCCATO - SESTO SENSO: RISCHIO TURNOVER] Rilevato turnover massiccio per {candidate.match_name}!",
-                    sixth_sense_summary=candidate.sixth_sense_analysis
+                    sixth_sense_summary=candidate.sixth_sense_analysis,
+                    verdict="BOCCIATO",
+                    certification_label="BOCCIATO",
                 )
             if flag_upper == "SLOW_START" and (candidate.is_intermediate_deadline or candidate.is_first_half_only) and not is_first_half_under:
                 return ValidationReport(
@@ -1175,7 +1329,9 @@ class StrictTicketPipeline:
                     candidate=candidate,
                     stage_failed=4,
                     rejection_reason=f"[BLOCCATO - SESTO SENSO: AVVIO DIESEL] Rilevato rischio primo tempo bloccato/a bassi ritmi per {candidate.match_name}!",
-                    sixth_sense_summary=candidate.sixth_sense_analysis
+                    sixth_sense_summary=candidate.sixth_sense_analysis,
+                    verdict="BOCCIATO",
+                    certification_label="BOCCIATO",
                 )
             if flag_upper == "LOW_MOTIVATION" and candidate.bookmaker_odd < 1.45:
                 return ValidationReport(
@@ -1183,7 +1339,9 @@ class StrictTicketPipeline:
                     candidate=candidate,
                     stage_failed=4,
                     rejection_reason=f"[BLOCCATO - SESTO SENSO: SQUADRA APPAGATA] Partita senza stimoli di classifica per la favorita ({candidate.match_name})!",
-                    sixth_sense_summary=candidate.sixth_sense_analysis
+                    sixth_sense_summary=candidate.sixth_sense_analysis,
+                    verdict="BOCCIATO",
+                    certification_label="BOCCIATO",
                 )
 
         # =====================================================================
@@ -1201,19 +1359,20 @@ class StrictTicketPipeline:
                 ),
                 details=math_report,
                 sixth_sense_summary=candidate.sixth_sense_analysis,
+                verdict="BOCCIATO",
+                certification_label="BOCCIATO",
             )
         fair_odd = 1.0 / max(0.001, p_real)
 
         # =====================================================================
-        # FASE 6: VALUTAZIONE EDGE ED AGGIO (SOLO WARNING — NON DECISIONALE)
+        # FASE 6: VALUTAZIONE EDGE, VERDETTO E LABEL DINAMICA (BUG 4)
         # =====================================================================
-        # L'edge non decide se considerare la scommessa: etichetta stella/occhio/croce
-        # e warning informativo. Mai passed=False per edge basso o negativo.
+        verdict, cert_label = self.classify_edge(edge)
         edge_warning = None
-        if edge < self.MIN_EDGE_THRESHOLD:
+        if edge < self.min_certification_edge:
             edge_warning = (
-                f"[AVVISO EDGE INFORMATIVO] Edge {edge*100:+.1f}% sotto +{self.MIN_EDGE_THRESHOLD*100:.1f}% "
-                f"(non bloccante). Quota @{candidate.bookmaker_odd:.2f} vs fair @{fair_odd:.2f}."
+                f"[AVVISO EDGE INFORMATIVO] Edge {edge*100:+.1f}% sotto +{self.min_certification_edge*100:.1f}% "
+                f"(etichetta: {cert_label}). Quota @{candidate.bookmaker_odd:.2f} vs fair @{fair_odd:.2f}."
             )
 
         if p_real < self.MIN_LEG_PROBABILITY_THRESHOLD:
@@ -1236,7 +1395,7 @@ class StrictTicketPipeline:
 
         if netwin_odd is not None:
             netwin_edge = (p_real * netwin_odd) - 1.0
-            if netwin_edge < self.MIN_EDGE_THRESHOLD:
+            if netwin_edge < self.min_certification_edge:
                 netwin_warn = (
                     f"[AVVISO NETWIN AGGIO INFORMATIVO] Quota proposta @{candidate.bookmaker_odd:.2f} tagliata a @{netwin_odd:.2f} su Netwin. "
                     f"Edge risultante: {netwin_edge*100:+.1f}%."
@@ -1252,7 +1411,7 @@ class StrictTicketPipeline:
         if sample_warning:
             edge_warning = f"{edge_warning} | {sample_warning}" if edge_warning else sample_warning
 
-        # Approvato!
+        # Esito singolo candidato con verdetto e label dinamica sull'edge reale
         return ValidationReport(
             passed=True,
             candidate=candidate,
@@ -1264,6 +1423,8 @@ class StrictTicketPipeline:
             details=math_report,
             sixth_sense_summary=candidate.sixth_sense_analysis,
             edge_warning=edge_warning,
+            verdict=verdict,
+            certification_label=cert_label,
         )
 
     def calculate_recommended_stake(
@@ -1307,12 +1468,19 @@ class StrictTicketPipeline:
     ) -> TicketValidationReport:
         """
         Audit di Livello Ticket: valida tutte le selezioni ed applica i vincoli di schedina.
-        - Protocollo Continuità: Max 3-4 selezioni per ticket (5+ gambe tassativamente vietate).
+        - Protocollo Continuità: Max 3-4 selezioni per ticket (5+ selezioni tassativamente vietate).
+        - BUG 3 (Invariante Quota/Verdetto): solo selezioni approvate (STELLA/OCCHIO) entrano
+          nel prodotto della quota totale e vincita potenziale; ogni selezione CROCE viene esclusa
+          dal prodotto e boccia hard il ticket.
+        - BUG 4 (Soglia Edge Dinamica): etichetta ticket CERTIFICATO VALUE (TIER-1) solo se tutte
+          le selezioni superano `min_certification_edge`, altrimenti LOW-RISK / NO-EDGE o BOCCIATO.
         - Staking Management: Max 8% del bankroll per singolo ticket.
         enable_cloud_audit e strict_ai_block restano nel contratto dei chiamanti e non fanno rete.
         """
         rejection_reasons: List[str] = []
         legs_reports: List[ValidationReport] = []
+        approved_reports: List[ValidationReport] = []
+        excluded_legs: List[ValidationReport] = []
         total_odds = 1.0
         passed_candidates: List[MarketCandidate] = []
 
@@ -1334,15 +1502,49 @@ class StrictTicketPipeline:
         elif len(candidates) < 1:
             rejection_reasons.append("[BLOCCATO] Nessuna selezione proposta nel ticket.")
 
-        # Validazione singole selezioni
+        # Validazione singole selezioni + Invariante BUG 3 (esclusione CROCE/scartate dal prodotto quota)
         for c in candidates:
             rep = self.validate_candidate(c)
-            legs_reports.append(rep)
-            if rep.passed:
-                total_odds *= c.bookmaker_odd
-                passed_candidates.append(c)
-            else:
+            if not rep.passed:
+                if not rep.verdict:
+                    rep.verdict = "BOCCIATO"
+                if not rep.certification_label:
+                    rep.certification_label = "BOCCIATO"
+                legs_reports.append(rep)
+                excluded_legs.append(rep)
                 rejection_reasons.append(f"{c.match_name} ({c.market_name}): {rep.rejection_reason}")
+                continue
+
+            # BUG 3: Selezione con verdetto negativo (CROCE / edge < 0) esclusa dalla quota totale + FAIL hard
+            if rep.verdict == "CROCE" or rep.mathematical_edge < self.NEGATIVE_EDGE_CUTOFF:
+                legs_reports.append(rep)
+                excluded_legs.append(rep)
+                rejection_reasons.append(
+                    f"[BLOCCATO - INVARIANTE CROCE / EDGE NEGATIVO] {c.match_name} ({c.market_name}) "
+                    f"@ {c.bookmaker_odd:.2f} ha verdetto CROCE (edge {rep.mathematical_edge*100:+.1f}%) "
+                    f"ed è esclusa dal prodotto della quota totale. Impossibile certificare il ticket."
+                )
+                continue
+
+            legs_reports.append(rep)
+            approved_reports.append(rep)
+            total_odds *= c.bookmaker_odd
+            passed_candidates.append(c)
+
+        if not approved_reports:
+            total_odds = 0.0
+
+        # Verifica invariante esplicita BUG 3: nessuna selezione negativa/scartata può contribuire a total_odds
+        expected_valid_odds = 1.0 if approved_reports else 0.0
+        for rep in approved_reports:
+            expected_valid_odds *= rep.candidate.bookmaker_odd
+        if abs(total_odds - expected_valid_odds) > 1e-9 or any(
+            (not r.passed or r.verdict == "CROCE") for r in approved_reports
+        ):
+            rejection_reasons.append(
+                "[BLOCCATO - INVARIANTE QUOTA TOTALE] Rilevata contaminazione della quota totale da selezione esclusa/CROCE."
+            )
+            total_odds = expected_valid_odds
 
         joint_probability = self.ticket_joint_probability(passed_candidates) if passed_candidates else None
         if passed_candidates and joint_probability is None:
@@ -1357,11 +1559,11 @@ class StrictTicketPipeline:
                 "la probabilità dell'intersezione è zero."
             )
 
-        # Money Management
+        # Money Management (calcolato esclusivamente sulle selezioni valide approvate)
         rec_stake = self.calculate_recommended_stake(
             current_bankroll,
             total_odds,
-            len(candidates),
+            len(passed_candidates),
             estimated_prob=joint_probability if joint_probability and joint_probability > 0 else None,
         )
         chosen_stake = proposed_stake if proposed_stake is not None else rec_stake
@@ -1392,15 +1594,30 @@ class StrictTicketPipeline:
             )
 
         ticket_passed = (len(rejection_reasons) == 0)
+        rounded_total_odds = round(total_odds, 2)
+        potential_win = round(chosen_stake * total_odds, 2) if approved_reports else 0.0
+
+        # BUG 4: Etichetta dinamica basata sull'edge reale delle selezioni approvate
+        if not ticket_passed or not approved_reports:
+            ticket_cert_label = "BOCCIATO"
+        elif all(r.mathematical_edge >= self.min_certification_edge for r in approved_reports):
+            ticket_cert_label = "CERTIFICATO VALUE (TIER-1)"
+        else:
+            ticket_cert_label = "LOW-RISK / NO-EDGE"
+
         del enable_cloud_audit, strict_ai_block
 
         return TicketValidationReport(
             passed=ticket_passed,
             num_selections=len(candidates),
-            total_odds=round(total_odds, 2),
+            total_odds=rounded_total_odds,
             recommended_stake=chosen_stake,
             stake_percentage=round(stake_pct, 1),
             legs_reports=legs_reports,
             rejection_reasons=rejection_reasons,
             cloud_audit=None,
+            potential_win=potential_win,
+            valid_selections=len(approved_reports),
+            excluded_legs=excluded_legs,
+            certification_label=ticket_cert_label,
         )
