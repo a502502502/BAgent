@@ -43,14 +43,18 @@ def main():
     if args.all:
         tournaments = [
             "Serie A",
+            "Coppa Italia",
             "Premier League",
             "EFL Cup",
             "LaLiga",
+            "Copa del Rey",
             "Bundesliga",
+            "Coppa di Germania",
             "Ligue 1",
             "Eredivisie",
             "Liga Portugal",
             "Super Lig",
+            "Coppa Svizzera",
             "Champions League",
             "Europa League",
             "Conference League",
