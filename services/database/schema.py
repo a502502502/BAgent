@@ -271,6 +271,18 @@ def _create_tables(conn: sqlite3.Connection) -> None:
         used INTEGER NOT NULL,
         PRIMARY KEY(season, factor_name)
     );
+    -- Registro autorevole Squadra -> Lega Corrente 2026/27 (BUG 1 / Perimetro Regola #56)
+    CREATE TABLE IF NOT EXISTS team_league_2026 (
+        canonical_name TEXT PRIMARY KEY,
+        display_name   TEXT NOT NULL,
+        league         TEXT NOT NULL,
+        tier           INTEGER NOT NULL DEFAULT 1,
+        season         TEXT NOT NULL DEFAULT '2026/27',
+        source         TEXT NOT NULL DEFAULT 'VERIFIED_REGISTRY',
+        last_verified  TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_team_league_2026_league
+        ON team_league_2026(league, tier);
     """)
     conn.commit()
 

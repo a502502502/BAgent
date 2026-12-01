@@ -38,11 +38,18 @@ def candidate_to_netwin_selection(
         "home": home,
         "away": away,
         "tournament": candidate.tournament,
+        "kickoff_time": candidate.kickoff_time,
+        "secondary_kickoff_time": candidate.secondary_kickoff_time,
+        "date_verified": candidate.date_verified,
+        "team_leagues": list(candidate.team_leagues) if candidate.team_leagues else None,
+        "require_verified_standings_framing": candidate.require_verified_standings_framing,
         "market": candidate.market_name,
         "pick": candidate.market_name,
         "netwin_odds": odd,
         "odd": odd,
         "edge_pct": edge_pct,
+        "verdict": report.verdict if report is not None else "",
+        "certification_label": report.certification_label if report is not None else "",
         "fixture_id": candidate.fixture_id,
         "sixth_sense": candidate.sixth_sense_analysis,
     }
@@ -65,26 +72,28 @@ def audit_and_publish(
     sentinel: Optional[TelegramSentinel] = None,
 ) -> Dict[str, Any]:
     """
-    Validate candidates via StrictTicketPipeline and optionally push to Telegram.
+    Validate candidates via fail-closed StrictTicketPipeline.for_certification() and optionally push to Telegram.
 
     Returns dict with approved selections, stake, odds, and telegram_sent flag.
     """
-    pipeline = StrictTicketPipeline()
-    approved: List[MarketCandidate] = []
-    reports: List[ValidationReport] = []
-    total_odds = 1.0
+    pipeline = StrictTicketPipeline.for_certification()
+    ticket_report = pipeline.validate_ticket(list(candidates), current_bankroll=bankroll)
+    approved: List[MarketCandidate] = [
+        rep.candidate
+        for rep in ticket_report.legs_reports
+        if rep.passed and rep.verdict in {"STELLA", "OCCHIO"}
+    ]
+    reports: List[ValidationReport] = [
+        rep
+        for rep in ticket_report.legs_reports
+        if rep.passed and rep.verdict in {"STELLA", "OCCHIO"}
+    ]
+    total_odds = float(ticket_report.total_odds)
 
-    for cand in candidates:
-        rep = pipeline.validate_candidate(cand)
-        if rep.passed:
-            approved.append(cand)
-            reports.append(rep)
-            total_odds *= float(cand.netwin_actual_odd or cand.bookmaker_odd)
-
-    if not approved:
+    if not ticket_report.passed or not approved:
         return {
             "success": False,
-            "error": "Nessuna selezione ha superato StrictTicketPipeline.",
+            "error": "; ".join(ticket_report.rejection_reasons) or "Nessuna selezione ha superato StrictTicketPipeline.",
             "approved": [],
             "selections": [],
             "telegram_sent": False,
@@ -103,12 +112,7 @@ def audit_and_publish(
             "telegram_sent": False,
         }
 
-    stake = pipeline.calculate_recommended_stake(
-        current_bankroll=bankroll,
-        total_odds=total_odds,
-        num_selections=len(approved),
-        estimated_prob=joint_probability,
-    )
+    stake = float(ticket_report.recommended_stake)
     selections = [
         candidate_to_netwin_selection(c, r) for c, r in zip(approved, reports)
     ]

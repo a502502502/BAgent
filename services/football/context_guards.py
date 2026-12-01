@@ -72,8 +72,43 @@ _LEAGUE_CANONICAL_ALIASES: Dict[str, str] = {
     "brasileirao serie a": "brasileirao",
     "liga profesional": "liga profesional",
     "argentina": "liga profesional",
+    "argentina liga profesional": "liga profesional",
     "mls": "mls",
+    "mls stati uniti": "mls",
+    "superliga serbia": "superliga serbia",
+    "ukrainian premier league": "ukrainian premier league",
+    "eliteserien": "eliteserien",
 }
+
+_BANNED_SECOND_DIVISION_KEYWORDS = (
+    "championship",
+    "serie b",
+    "ligue 2",
+    "laliga 2",
+    "la liga 2",
+    "2 bundesliga",
+    "league one",
+    "league two",
+    "eerste divisie",
+    "primera nacional",
+    "primera b",
+    "primera c",
+    "primera d",
+    "segunda",
+    "second division",
+    "mls next pro",
+    "isthmian",
+    "southern league",
+    "regionalliga",
+    "serie c",
+    "serie d",
+    "national league",
+    "super league 2",
+    "prva liga",
+    "liga portugal 2",
+    "3 liga",
+    "lega pro",
+)
 
 _CUP_KEYWORDS = (
     "coppa",
@@ -111,6 +146,15 @@ def is_cup_competition(league: Optional[str]) -> bool:
     return any(kw in folded for kw in _CUP_KEYWORDS)
 
 
+def is_banned_second_division_league(league: Optional[str]) -> bool:
+    """Restituisce True se la lega reale appartiene a una seconda divisione o categoria minore (Regola #56)."""
+    folded = _fold_text(league or "")
+    if not folded:
+        return False
+    cleaned = folded.replace("primera division", "primera_division_tier1")
+    return any(kw in cleaned for kw in _BANNED_SECOND_DIVISION_KEYWORDS)
+
+
 def _lookup_team_league(
     team_name: str,
     team_league_map: Optional[Mapping[str, str]],
@@ -121,8 +165,20 @@ def _lookup_team_league(
         return team_league_map[team_name]
 
     folded_target = _fold_text(team_name)
-    # Rimuovi suffissi comuni (FC, City, Town, United, AFC) solo come fallback secondario
-    stripped_target = re.sub(r"\b(?:fc|afc|sc|cf|ac|as|us|ss|city|town|rovers|wanderers|athletic)\b", "", folded_target)
+
+    # Prova anche la normalizzazione canonica via _KNOWN_TEAM_ALIASES
+    canonical_target = folded_target
+    try:
+        from services.football.team_league_resolver import normalize_team_canonical
+        canonical_target = normalize_team_canonical(team_name) or folded_target
+    except Exception:
+        pass
+
+    stripped_target = re.sub(
+        r"\b(?:fc|afc|sc|cf|ac|as|us|ss|sv|sg|cd|ofk|tsc|city|town|rovers|wanderers|athletic)\b",
+        "",
+        folded_target,
+    )
     stripped_target = " ".join(stripped_target.split())
 
     exact_map: Dict[str, str] = {}
@@ -130,18 +186,21 @@ def _lookup_team_league(
     for k, v in team_league_map.items():
         fk = _fold_text(k)
         exact_map[fk] = v
-        sk = re.sub(r"\b(?:fc|afc|sc|cf|ac|as|us|ss|city|town|rovers|wanderers|athletic)\b", "", fk)
+        sk = re.sub(
+            r"\b(?:fc|afc|sc|cf|ac|as|us|ss|sv|sg|cd|ofk|tsc|city|town|rovers|wanderers|athletic)\b",
+            "",
+            fk,
+        )
         sk = " ".join(sk.split())
         if sk:
             stripped_map[sk] = v
 
     if folded_target in exact_map:
         return exact_map[folded_target]
+    if canonical_target in exact_map:
+        return exact_map[canonical_target]
     if stripped_target and stripped_target in stripped_map:
         return stripped_map[stripped_target]
-    for fk, v in exact_map.items():
-        if fk and (fk in folded_target or folded_target in fk):
-            return v
     return None
 
 
@@ -153,7 +212,7 @@ def _split_match_teams(match_name: str) -> Tuple[str, str]:
 
 
 # ---------------------------------------------------------------------------
-# BUG 1: League Integrity Guard (LEAGUE_MISMATCH)
+# BUG 1: League Integrity Guard (LEAGUE_MISMATCH) & Perimeter Anti-Contradiction
 # ---------------------------------------------------------------------------
 
 def verify_match_league_integrity(
@@ -163,16 +222,19 @@ def verify_match_league_integrity(
     away_team_league: Optional[str] = None,
     team_league_map: Optional[Mapping[str, str]] = None,
     allow_cups: bool = True,
+    strict_unknown_teams: bool = False,
 ) -> Tuple[bool, str]:
     """
     Confronta la competizione dichiarata del match con la lega corrente reale di entrambe le squadre.
 
-    Restituisce `(True, "OK")` se coerente (o se competizione di coppa con `allow_cups=True`),
-    oppure `(False, "[LEAGUE_MISMATCH] ...")` loggando `LEAGUE_MISMATCH`.
+    - Guardia anti-contraddizione perimetro: se la lega REALE di una delle due squadre è una
+      seconda divisione/categoria bandita (es. Championship) mentre `declared_league` dichiara
+      un campionato ammesso (es. Premier League), boccia sempre con `LEAGUE_MISMATCH`.
+    - Modalità fail-closed (`strict_unknown_teams=True`): se una squadra non è presente nella
+      mappa autorevole e non ha `home_team_league`/`away_team_league`, boccia con `UNVERIFIED_LEAGUE`.
     """
     declared_norm = normalize_league_name(declared_league)
-    if allow_cups and declared_norm and is_cup_competition(declared_norm):
-        return True, "OK"
+    is_cup = bool(declared_norm and is_cup_competition(declared_norm))
 
     home, away = _split_match_teams(match_name)
     resolved_home = home_team_league or _lookup_team_league(home, team_league_map)
@@ -181,24 +243,77 @@ def verify_match_league_integrity(
     home_norm = normalize_league_name(resolved_home)
     away_norm = normalize_league_name(resolved_away)
 
-    # Nessuna fonte di lookup disponibile: impossibile dichiarare mismatch senza dati di confronto
+    # Fail-closed se strict_unknown_teams=True e mancano dati certificati squadra->lega
+    if strict_unknown_teams and not is_cup:
+        missing_sides: List[str] = []
+        if not home_norm:
+            missing_sides.append(home or "Casa")
+        if away and not away_norm:
+            missing_sides.append(away)
+        if missing_sides:
+            reason = (
+                f"UNVERIFIED_LEAGUE su '{match_name}': squadra/e non presenti nel registro "
+                f"certificato team_league_2026 ({', '.join(missing_sides)})."
+            )
+            logger.warning(reason)
+            return False, reason
+
+    # Coppa: consente squadre di campionati diversi, MA verifica che in strict mode non siano squadre ignote
+    # o entrambe di seconda divisione/categoria bandita (perimetro Regola #56)
+    if allow_cups and is_cup:
+        if strict_unknown_teams:
+            missing_cup: List[str] = []
+            if not home_norm:
+                missing_cup.append(home or "Casa")
+            if away and not away_norm:
+                missing_cup.append(away)
+            if missing_cup:
+                reason = (
+                    f"UNVERIFIED_LEAGUE su '{match_name}' ({declared_league}): squadra/e non censite "
+                    f"in team_league_2026 ({', '.join(missing_cup)})."
+                )
+                logger.warning(reason)
+                return False, reason
+        if home_norm and away_norm and is_banned_second_division_league(resolved_home) and is_banned_second_division_league(resolved_away):
+            reason = (
+                f"LEAGUE_MISMATCH (perimetro coppa) su '{match_name}': entrambe le squadre appartengono "
+                f"a categorie bandite ({home}: '{resolved_home}', {away}: '{resolved_away}')."
+            )
+            logger.warning(reason)
+            return False, reason
+        return True, "OK"
+
+    # Nessuna fonte di lookup disponibile (solo in modalità non-strict)
     if not home_norm and not away_norm:
         return True, "OK"
 
     mismatches: List[str] = []
+
+    # Guardia anti-contraddizione perimetro (Punto 4): squadra realmente in 2a divisione mascherata da Tier 1
+    if home_norm and is_banned_second_division_league(resolved_home) and not is_banned_second_division_league(declared_league):
+        mismatches.append(
+            f"perimetro violato: {home or 'Casa'} milita realmente in '{resolved_home}' (categoria bandita) "
+            f"ma il match è etichettato '{declared_league}'"
+        )
+    if away_norm and is_banned_second_division_league(resolved_away) and not is_banned_second_division_league(declared_league):
+        mismatches.append(
+            f"perimetro violato: {away or 'Ospite'} milita realmente in '{resolved_away}' (categoria bandita) "
+            f"ma il match è etichettato '{declared_league}'"
+        )
+
     if not declared_norm:
         mismatches.append(
             f"competizione dichiarata mancante (attese squadre: home='{resolved_home}', away='{resolved_away}')"
         )
     else:
         if home_norm and home_norm != declared_norm:
-            mismatches.append(
-                f"{home or 'Casa'} risulta in '{resolved_home}' ma il match è etichettato '{declared_league}'"
-            )
+            msg = f"{home or 'Casa'} risulta in '{resolved_home}' ma il match è etichettato '{declared_league}'"
+            if msg not in mismatches:
+                mismatches.append(msg)
         if away_norm and away_norm != declared_norm:
-            mismatches.append(
-                f"{away or 'Ospite'} risulta in '{resolved_away}' ma il match è etichettato '{declared_league}'"
-            )
+            msg = f"{away or 'Ospite'} risulta in '{resolved_away}' ma il match è etichettato '{declared_league}'"
+            if msg not in mismatches:
+                mismatches.append(msg)
 
     if home_norm and away_norm and home_norm != away_norm:
         mismatches.append(

@@ -45,10 +45,14 @@ from config.settings import (
     NEGATIVE_EDGE_CUTOFF,
 )
 from services.football.context_guards import (
+    _lookup_team_league,
+    _split_match_teams,
     audit_sixth_sense_narrative,
+    is_banned_second_division_league,
     verify_kickoff_cross_source,
     verify_match_league_integrity,
 )
+from services.football.team_league_resolver import load_production_team_league_map
 
 @dataclass
 class MarketCandidate:
@@ -340,7 +344,8 @@ class StrictTicketPipeline:
         season_matches: Optional[List[SeasonMatch]] = None,
         min_certification_edge: Optional[float] = None,
         team_league_map: Optional[Dict[str, str]] = None,
-        require_verified_date: bool = False,
+        require_verified_date: Optional[bool] = None,
+        strict_certification_mode: bool = False,
     ):
         self.checker = checker or SquadAbsenceChecker()
         self.netwin_checker = netwin_checker or NetwinOddsChecker()
@@ -351,8 +356,41 @@ class StrictTicketPipeline:
             if min_certification_edge is not None
             else float(self.MIN_EDGE_THRESHOLD)
         )
-        self.team_league_map = dict(team_league_map) if team_league_map else {}
-        self.require_verified_date = bool(require_verified_date)
+        self.strict_certification_mode = bool(strict_certification_mode)
+        if team_league_map is None:
+            try:
+                self.team_league_map = load_production_team_league_map()
+            except Exception:
+                self.team_league_map = {}
+        else:
+            self.team_league_map = dict(team_league_map)
+        if require_verified_date is None:
+            self.require_verified_date = self.strict_certification_mode
+        else:
+            self.require_verified_date = bool(require_verified_date)
+
+    @classmethod
+    def for_certification(
+        cls,
+        *,
+        min_certification_edge: Optional[float] = None,
+        team_league_map: Optional[Dict[str, str]] = None,
+        require_verified_date: bool = True,
+        **kwargs: Any,
+    ) -> "StrictTicketPipeline":
+        """
+        Costruttore fail-closed per la pipeline di certificazione pre-emissione (Regola #75/#76):
+        - `strict_certification_mode=True` (input mancanti = BOCCIATO UNVERIFIED_*)
+        - `require_verified_date=True` di default
+        - `team_league_map` caricata automaticamente da `team_league_2026` in `data/bagent.db`
+        """
+        return cls(
+            min_certification_edge=min_certification_edge,
+            team_league_map=team_league_map,
+            require_verified_date=require_verified_date,
+            strict_certification_mode=True,
+            **kwargs,
+        )
 
     def classify_edge(self, edge: float) -> Tuple[str, str]:
         """
@@ -627,25 +665,39 @@ class StrictTicketPipeline:
                     certification_label="BOCCIATO",
                 )
 
-        # BUG 5: Date verification hard gate (DATE_UNVERIFIED)
+        # =====================================================================
+        # GATE 0.25 + GATE 0.05: INTEGRITÀ COMPETIZIONE (LEAGUE_MISMATCH / UNVERIFIED_LEAGUE)
+        #                         E VERIFICA DATA CROSS-SOURCE (DATE_UNVERIFIED / UNVERIFIED_DATE)
+        # Valutati congiuntamente per non mascherare un LEAGUE_MISMATCH dietro un DATE_UNVERIFIED.
+        # =====================================================================
+        gate0_integrity_errors: List[str] = []
+
+        home_team_league = candidate.team_leagues[0] if candidate.team_leagues and len(candidate.team_leagues) >= 1 else None
+        away_team_league = candidate.team_leagues[1] if candidate.team_leagues and len(candidate.team_leagues) >= 2 else None
+        declared_already_banned = is_banned_second_division_league(candidate.tournament)
+        if not declared_already_banned and (home_team_league or away_team_league or self.team_league_map or self.strict_certification_mode):
+            league_ok, league_reason = verify_match_league_integrity(
+                match_name=candidate.match_name,
+                declared_league=candidate.tournament,
+                home_team_league=home_team_league,
+                away_team_league=away_team_league,
+                team_league_map=self.team_league_map,
+                strict_unknown_teams=self.strict_certification_mode,
+            )
+            if not league_ok:
+                tag = "UNVERIFIED_LEAGUE" if "UNVERIFIED_LEAGUE" in league_reason else "LEAGUE_MISMATCH"
+                gate0_integrity_errors.append(f"[BLOCCATO - GATE 0.25: {tag}] {league_reason}")
+
+        # BUG 5: Date verification hard gate (DATE_UNVERIFIED / UNVERIFIED_DATE)
         if candidate.secondary_kickoff_time:
             candidate.secondary_kickoff_time = normalize_kickoff(candidate.secondary_kickoff_time)
 
         if candidate.date_verified is False:
-            return ValidationReport(
-                passed=False,
-                candidate=candidate,
-                stage_failed=0,
-                rejection_reason=(
-                    f"[BLOCCATO - GATE 0.05: DATE_UNVERIFIED] {candidate.match_name}: "
-                    f"data/ora '{candidate.kickoff_time}' non confermata da fonte indipendente."
-                ),
-                details="DATE_UNVERIFIED: flag date_verified=False.",
-                verdict="BOCCIATO",
-                certification_label="BOCCIATO",
+            gate0_integrity_errors.append(
+                f"[BLOCCATO - GATE 0.05: DATE_UNVERIFIED / UNVERIFIED_DATE] {candidate.match_name}: "
+                f"data/ora '{candidate.kickoff_time}' non confermata da fonte indipendente."
             )
-
-        if candidate.secondary_kickoff_time:
+        elif candidate.secondary_kickoff_time:
             date_ok, date_reason = verify_kickoff_cross_source(
                 match_name=candidate.match_name,
                 primary_kickoff=candidate.kickoff_time,
@@ -653,14 +705,8 @@ class StrictTicketPipeline:
                 require_independent_confirmation=True,
             )
             if not date_ok:
-                return ValidationReport(
-                    passed=False,
-                    candidate=candidate,
-                    stage_failed=0,
-                    rejection_reason=f"[BLOCCATO - GATE 0.05: DATE_UNVERIFIED] {date_reason}",
-                    details=date_reason,
-                    verdict="BOCCIATO",
-                    certification_label="BOCCIATO",
+                gate0_integrity_errors.append(
+                    f"[BLOCCATO - GATE 0.05: DATE_UNVERIFIED / UNVERIFIED_DATE] {date_reason}"
                 )
         elif self.require_verified_date and candidate.date_verified is not True:
             date_ok, date_reason = verify_kickoff_cross_source(
@@ -670,39 +716,21 @@ class StrictTicketPipeline:
                 require_independent_confirmation=True,
             )
             if not date_ok:
-                return ValidationReport(
-                    passed=False,
-                    candidate=candidate,
-                    stage_failed=0,
-                    rejection_reason=f"[BLOCCATO - GATE 0.05: DATE_UNVERIFIED] {date_reason}",
-                    details=date_reason,
-                    verdict="BOCCIATO",
-                    certification_label="BOCCIATO",
+                gate0_integrity_errors.append(
+                    f"[BLOCCATO - GATE 0.05: DATE_UNVERIFIED / UNVERIFIED_DATE] {date_reason}"
                 )
 
-        # =====================================================================
-        # GATE 0.05b: INTEGRITÀ COMPETIZIONE / LEGA SQUADRE (BUG 1 - LEAGUE_MISMATCH)
-        # =====================================================================
-        home_team_league = candidate.team_leagues[0] if candidate.team_leagues and len(candidate.team_leagues) >= 1 else None
-        away_team_league = candidate.team_leagues[1] if candidate.team_leagues and len(candidate.team_leagues) >= 2 else None
-        if home_team_league or away_team_league or self.team_league_map:
-            league_ok, league_reason = verify_match_league_integrity(
-                match_name=candidate.match_name,
-                declared_league=candidate.tournament,
-                home_team_league=home_team_league,
-                away_team_league=away_team_league,
-                team_league_map=self.team_league_map,
+        if gate0_integrity_errors:
+            combined_reason = " | ".join(gate0_integrity_errors)
+            return ValidationReport(
+                passed=False,
+                candidate=candidate,
+                stage_failed=0,
+                rejection_reason=combined_reason,
+                details=combined_reason,
+                verdict="BOCCIATO",
+                certification_label="BOCCIATO",
             )
-            if not league_ok:
-                return ValidationReport(
-                    passed=False,
-                    candidate=candidate,
-                    stage_failed=0,
-                    rejection_reason=f"[BLOCCATO - GATE 0.25: LEAGUE_MISMATCH] {league_reason}",
-                    details=league_reason,
-                    verdict="BOCCIATO",
-                    certification_label="BOCCIATO",
-                )
 
         # =====================================================================
         # GATE 0.06: REGOLA #88 - DIVIETO ASSOLUTO SCOMMESSE SU SINGOLI GIOCATORI SENZA FORMAZIONE UFFICIALE TITOLARE DAL 1'
@@ -923,7 +951,34 @@ class StrictTicketPipeline:
                     f"È tassativamente vietato scommettere su seconde divisioni, campionati minori e squadre riserve/giovanili. "
                     f"Ammesse esclusivamente le Prime Divisioni Nazionali d'Élite (Tier 1) e Coppe Ufficiali UEFA/FIFA."
                 ),
-                details="Violazione Regola #56: selezione appartenente a categoria minore o squadra riserve."
+                details="Violazione Regola #56: selezione appartenente a categoria minore o squadra riserve.",
+                verdict="BOCCIATO",
+                certification_label="BOCCIATO",
+            )
+
+        # Guardia anti-contraddizione perimetro (Punto 4): cross-check lega REALE delle squadre
+        # anche quando la stringa `tournament` dichiara una lega Tier 1 ammessa.
+        _h_side, _a_side = _split_match_teams(candidate.match_name)
+        _real_h = home_team_league or _lookup_team_league(_h_side, self.team_league_map)
+        _real_a = away_team_league or _lookup_team_league(_a_side, self.team_league_map)
+        _real_banned = [
+            f"{side}='{lg}'"
+            for side, lg in ((_h_side or "Casa", _real_h), (_a_side or "Ospite", _real_a))
+            if lg and is_banned_second_division_league(lg)
+        ]
+        if _real_banned and not any(k in (candidate.tournament or "").lower() for k in ("coppa", "copa", "cup", "pokal")):
+            return ValidationReport(
+                passed=False,
+                candidate=candidate,
+                stage_failed=0,
+                rejection_reason=(
+                    f"[BLOCCATO - GATE 0.2: LEAGUE_MISMATCH / PERIMETRO REGOLA #56] "
+                    f"'{candidate.match_name}' è etichettato '{candidate.tournament}', ma la lega reale "
+                    f"in team_league_2026 è bandita ({', '.join(_real_banned)})."
+                ),
+                details=f"LEAGUE_MISMATCH perimetro: {', '.join(_real_banned)}",
+                verdict="BOCCIATO",
+                certification_label="BOCCIATO",
             )
 
         # =====================================================================
@@ -1260,20 +1315,46 @@ class StrictTicketPipeline:
                 certification_label="BOCCIATO",
             )
 
-        # BUG 2: Audit coerenza narrativa Sesto Senso rispetto a standings verificate
-        if candidate.standings is not None or candidate.require_verified_standings_framing:
+        # BUG 2 & Punto 3 (Fail-Closed): Audit coerenza narrativa Sesto Senso rispetto a standings verificate
+        if self.strict_certification_mode and candidate.standings is None and not candidate.require_verified_standings_framing:
+            nar_ok, nar_reason, _ = audit_sixth_sense_narrative(
+                candidate.sixth_sense_analysis,
+                standings=None,
+                match_name=candidate.match_name,
+                require_standings_for_framing=True,
+            )
+            extra_nar = f" | {nar_reason}" if not nar_ok else ""
+            return ValidationReport(
+                passed=False,
+                candidate=candidate,
+                stage_failed=4,
+                rejection_reason=(
+                    f"[BLOCCATO - FASE 4: UNVERIFIED_STANDINGS] {candidate.match_name}: "
+                    f"mancano standings verificate (e require_verified_standings_framing non è attivo) "
+                    f"per validare il razionale Sesto Senso.{extra_nar}"
+                ),
+                details=f"UNVERIFIED_STANDINGS{extra_nar}",
+                sixth_sense_summary=candidate.sixth_sense_analysis,
+                verdict="BOCCIATO",
+                certification_label="BOCCIATO",
+            )
+
+        if candidate.standings is not None or candidate.require_verified_standings_framing or self.strict_certification_mode:
             nar_ok, nar_reason, _ = audit_sixth_sense_narrative(
                 candidate.sixth_sense_analysis,
                 standings=candidate.standings,
                 match_name=candidate.match_name,
-                require_standings_for_framing=candidate.require_verified_standings_framing,
+                require_standings_for_framing=(
+                    candidate.require_verified_standings_framing or self.strict_certification_mode
+                ),
             )
             if not nar_ok:
+                tag = "UNVERIFIED_STANDINGS / STANDINGS_FRAMING_MISMATCH" if candidate.standings is None else "STANDINGS_FRAMING_MISMATCH"
                 return ValidationReport(
                     passed=False,
                     candidate=candidate,
                     stage_failed=4,
-                    rejection_reason=f"[BLOCCATO - FASE 4: STANDINGS_FRAMING_MISMATCH] {nar_reason}",
+                    rejection_reason=f"[BLOCCATO - FASE 4: {tag}] {nar_reason}",
                     details=nar_reason,
                     sixth_sense_summary=candidate.sixth_sense_analysis,
                     verdict="BOCCIATO",

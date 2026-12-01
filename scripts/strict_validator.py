@@ -48,6 +48,7 @@ from services.betting.strict_ticket_pipeline import (
     ValidationReport,
     TicketValidationReport
 )
+from services.football.team_league_resolver import load_production_team_league_map
 
 def print_banner(title: str, char: str = "="):
     line = char * 85
@@ -59,12 +60,15 @@ def validate_selection_cli(
     candidate: MarketCandidate,
     min_certification_edge: Optional[float] = None,
     team_league_map: Optional[Dict[str, str]] = None,
-    require_verified_date: bool = False,
+    require_verified_date: bool = True,
+    strict_certification_mode: bool = True,
 ) -> ValidationReport:
+    resolved_map = load_production_team_league_map() if team_league_map is None else team_league_map
     pipeline = StrictTicketPipeline(
         min_certification_edge=min_certification_edge,
-        team_league_map=team_league_map,
+        team_league_map=resolved_map,
         require_verified_date=require_verified_date,
+        strict_certification_mode=strict_certification_mode,
     )
     return pipeline.validate_candidate(candidate)
 
@@ -107,20 +111,109 @@ def format_report(report: ValidationReport) -> str:
             out.append(f"  Edge Calcolato:    {report.mathematical_edge*100:+.1f}% (Fair: @{report.fair_odds:.2f})")
     return "\n".join(out)
 
+def load_candidates_from_ticket_payload(payload: Any) -> tuple[List[MarketCandidate], Optional[float], Optional[float]]:
+    """
+    Converte un payload JSON ticket (array di leg oppure dict completo tipo `data/ticket_oggi.json`)
+    in `(candidates, bankroll, proposed_stake)` senza iniettare mappe esterne.
+    """
+    bankroll_val: Optional[float] = None
+    stake_val: Optional[float] = None
+    if isinstance(payload, dict):
+        items = payload.get("legs") or payload.get("selections") or []
+        if payload.get("bankroll") is not None:
+            bankroll_val = float(payload["bankroll"])
+        if payload.get("recommended_stake") is not None:
+            stake_val = float(payload["recommended_stake"])
+    elif isinstance(payload, list):
+        items = payload
+    else:
+        raise ValueError("Formato ticket JSON non supportato: atteso array o oggetto con chiave 'legs'.")
+
+    candidates: List[MarketCandidate] = []
+    for item in items:
+        raw_team_leagues = item.get("team_leagues")
+        team_leagues_tuple = (
+            (raw_team_leagues[0], raw_team_leagues[1])
+            if isinstance(raw_team_leagues, (list, tuple)) and len(raw_team_leagues) >= 2
+            else None
+        )
+        c = MarketCandidate(
+            match_name=item.get("match_name") or item["match"],
+            tournament=item.get("tournament", ""),
+            market_name=item.get("market_name") or item["market"],
+            bookmaker_odd=float(item["bookmaker_odd"] if "bookmaker_odd" in item else item["odd"]),
+            market_type=item.get("market_type") or item.get("type", ""),
+            team_avg_shots=float(item["team_avg_shots"]) if item.get("team_avg_shots") is not None else None,
+            has_upcoming_midweek_cup=bool(item.get("has_upcoming_midweek_cup", False)),
+            is_first_half_only=bool(item.get("is_first_half_only", False)),
+            is_intermediate_deadline=bool(item.get("is_intermediate_deadline", False)),
+            is_compound_time_market=bool(item.get("is_compound_time_market", False)),
+            sixth_sense_analysis=item.get("sixth_sense_analysis") or item.get("sixth_sense") or item.get("notes", ""),
+            sixth_sense_risk_flags=item.get("sixth_sense_risk_flags", []),
+            estimated_p_90=float(item["estimated_p_90"]) if item.get("estimated_p_90") is not None else None,
+            xg_home=float(item["xg_home"]) if item.get("xg_home") is not None else None,
+            xg_away=float(item["xg_away"]) if item.get("xg_away") is not None else None,
+            avg_corners_home=float(item["avg_corners_home"]) if item.get("avg_corners_home") is not None else None,
+            avg_corners_away=float(item["avg_corners_away"]) if item.get("avg_corners_away") is not None else None,
+            estimated_p_1h=float(item.get("estimated_p_1h", 0.50)),
+            estimated_p_2h=float(item.get("estimated_p_2h", 0.60)),
+            player_name=item.get("player_name"),
+            team_name=item.get("team_name"),
+            fixture_id=item.get("fixture_id"),
+            flashscore_match_id=item.get("flashscore_match_id"),
+            official_starter_verified=bool(item.get("official_starter_verified", False)),
+            kickoff_time=item.get("kickoff_time") or item.get("kickoff") or item.get("date_time"),
+            verified_sources_checked=bool(item.get("verified_sources_checked", True)),
+            verified_source_notes=str(item.get("verified_source_notes", "Fonti verificate (FootyStats/Sofascore)")),
+            team_leagues=team_leagues_tuple,
+            standings=item.get("standings"),
+            require_verified_standings_framing=bool(item.get("require_verified_standings_framing", False)),
+            secondary_kickoff_time=item.get("secondary_kickoff_time") or item.get("secondary_kickoff"),
+            date_verified=item.get("date_verified") if "date_verified" in item else None,
+        )
+        candidates.append(c)
+    return candidates, bankroll_val, stake_val
+
+
 def validate_full_ticket(
     candidates: List[MarketCandidate],
     bankroll: float,
     proposed_stake: Optional[float] = None,
     min_certification_edge: Optional[float] = None,
     team_league_map: Optional[Dict[str, str]] = None,
-    require_verified_date: bool = False,
+    require_verified_date: bool = True,
+    strict_certification_mode: bool = True,
 ) -> TicketValidationReport:
+    resolved_map = load_production_team_league_map() if team_league_map is None else team_league_map
     pipeline = StrictTicketPipeline(
         min_certification_edge=min_certification_edge,
-        team_league_map=team_league_map,
+        team_league_map=resolved_map,
         require_verified_date=require_verified_date,
+        strict_certification_mode=strict_certification_mode,
     )
     return pipeline.validate_ticket(candidates, current_bankroll=bankroll, proposed_stake=proposed_stake)
+
+
+def validate_ticket_file(
+    ticket_path: Path,
+    bankroll: Optional[float] = None,
+    proposed_stake: Optional[float] = None,
+    min_certification_edge: Optional[float] = None,
+    require_verified_date: bool = True,
+    strict_certification_mode: bool = True,
+) -> TicketValidationReport:
+    payload = json.loads(Path(ticket_path).read_text(encoding="utf-8"))
+    candidates, file_bankroll, file_stake = load_candidates_from_ticket_payload(payload)
+    resolved_bankroll = bankroll if bankroll is not None else (file_bankroll if file_bankroll is not None else 100.0)
+    resolved_stake = proposed_stake if proposed_stake is not None else file_stake
+    return validate_full_ticket(
+        candidates,
+        bankroll=resolved_bankroll,
+        proposed_stake=resolved_stake,
+        min_certification_edge=min_certification_edge,
+        require_verified_date=require_verified_date,
+        strict_certification_mode=strict_certification_mode,
+    )
 
 def format_ticket_report(ticket_report: TicketValidationReport) -> str:
     lines = []
@@ -248,72 +341,51 @@ def main():
     parser.add_argument("--first-half", action="store_true", help="Mercato limitato al 1° tempo")
     parser.add_argument("--kickoff", type=str, default=None, help="Data e ora di inizio (es. '2026-10-09 00:30')")
     parser.add_argument("--secondary-kickoff", type=str, default=None, help="Data e ora da fonte indipendente (hard gate BUG 5)")
-    parser.add_argument("--require-verified-date", action="store_true", help="Richiedi conferma data cross-source (DATE_UNVERIFIED)")
+    parser.add_argument("--require-verified-date", action="store_true", default=True, help="Richiedi conferma data cross-source (default ON)")
+    parser.add_argument("--allow-unverified-date", action="store_true", help="Disattiva solo su richiesta esplicita la verifica data cross-source")
     parser.add_argument("--min-edge", type=float, default=None, help="Soglia minima edge per label CERTIFICATO VALUE (default da config/settings.py)")
     parser.add_argument("--sixth-sense", type=str, default="", help="Analisi Sesto Senso obbligatoria")
     parser.add_argument("--flashscore-id", type=str, default=None, help="ID match Flashscore per verifica formazione ufficiale Regola #88 (df_li_1_)")
     parser.add_argument("--starter-verified", action="store_true", help="Titolare ufficiale verificato nella formazione ufficiale")
-    parser.add_argument("--ticket-json", type=str, help="JSON array con candidati del ticket completo")
+    parser.add_argument("--ticket-json", type=str, help="JSON array o oggetto ticket completo (es. contenuto di data/ticket_oggi.json)")
+    parser.add_argument("--ticket-file", type=str, help="Percorso file JSON del ticket da validare (es. data/ticket_oggi.json)")
 
     args = parser.parse_args()
+    enforce_verified_date = not bool(args.allow_unverified_date)
 
     if args.demo:
         run_demo()
         return
 
-    if args.ticket_json:
+    if args.ticket_file:
         try:
-            data = json.loads(args.ticket_json)
-            candidates = []
-            for item in data:
-                raw_team_leagues = item.get("team_leagues")
-                team_leagues_tuple = (
-                    (raw_team_leagues[0], raw_team_leagues[1])
-                    if isinstance(raw_team_leagues, (list, tuple)) and len(raw_team_leagues) >= 2
-                    else None
-                )
-                c = MarketCandidate(
-                    match_name=item["match_name"],
-                    tournament=item.get("tournament", ""),
-                    market_name=item["market_name"],
-                    bookmaker_odd=float(item["bookmaker_odd"]),
-                    market_type=item.get("market_type", ""),
-                    team_avg_shots=float(item["team_avg_shots"]) if "team_avg_shots" in item else None,
-                    has_upcoming_midweek_cup=bool(item.get("has_upcoming_midweek_cup", False)),
-                    is_first_half_only=bool(item.get("is_first_half_only", False)),
-                    is_intermediate_deadline=bool(item.get("is_intermediate_deadline", False)),
-                    is_compound_time_market=bool(item.get("is_compound_time_market", False)),
-                    sixth_sense_analysis=item.get("sixth_sense_analysis", ""),
-                    sixth_sense_risk_flags=item.get("sixth_sense_risk_flags", []),
-                    estimated_p_90=float(item["estimated_p_90"]) if "estimated_p_90" in item else None,
-                    xg_home=float(item["xg_home"]) if item.get("xg_home") is not None else None,
-                    xg_away=float(item["xg_away"]) if item.get("xg_away") is not None else None,
-                    avg_corners_home=float(item["avg_corners_home"]) if item.get("avg_corners_home") is not None else None,
-                    avg_corners_away=float(item["avg_corners_away"]) if item.get("avg_corners_away") is not None else None,
-                    estimated_p_1h=float(item.get("estimated_p_1h", 0.50)),
-                    estimated_p_2h=float(item.get("estimated_p_2h", 0.60)),
-                    player_name=item.get("player_name"),
-                    team_name=item.get("team_name"),
-                    fixture_id=item.get("fixture_id"),
-                    flashscore_match_id=item.get("flashscore_match_id"),
-                    official_starter_verified=bool(item.get("official_starter_verified", False)),
-                    kickoff_time=item.get("kickoff_time") or item.get("kickoff") or item.get("date_time"),
-                    verified_sources_checked=bool(item.get("verified_sources_checked", True)),
-                    verified_source_notes=str(item.get("verified_source_notes", "Fonti verificate (FootyStats/Sofascore)")),
-                    team_leagues=team_leagues_tuple,
-                    standings=item.get("standings"),
-                    require_verified_standings_framing=bool(item.get("require_verified_standings_framing", False)),
-                    secondary_kickoff_time=item.get("secondary_kickoff_time"),
-                    date_verified=item.get("date_verified") if "date_verified" in item else None,
-                )
-                candidates.append(c)
-
-            res = validate_full_ticket(
-                candidates,
-                bankroll=args.bankroll,
+            res = validate_ticket_file(
+                Path(args.ticket_file),
+                bankroll=args.bankroll if "--bankroll" in sys.argv else None,
                 proposed_stake=args.stake,
                 min_certification_edge=args.min_edge,
-                require_verified_date=args.require_verified_date,
+                require_verified_date=enforce_verified_date,
+                strict_certification_mode=True,
+            )
+            print(format_ticket_report(res))
+            sys.exit(0 if res.passed else 1)
+        except Exception as e:
+            print(f"Errore validazione ticket file '{args.ticket_file}': {e}", file=sys.stderr)
+            sys.exit(2)
+
+    if args.ticket_json:
+        try:
+            payload = json.loads(args.ticket_json)
+            candidates, file_bankroll, file_stake = load_candidates_from_ticket_payload(payload)
+            bankroll_val = args.bankroll if "--bankroll" in sys.argv else (file_bankroll if file_bankroll is not None else args.bankroll)
+            stake_val = args.stake if args.stake is not None else file_stake
+            res = validate_full_ticket(
+                candidates,
+                bankroll=bankroll_val,
+                proposed_stake=stake_val,
+                min_certification_edge=args.min_edge,
+                require_verified_date=enforce_verified_date,
+                strict_certification_mode=True,
             )
             print(format_ticket_report(res))
             sys.exit(0 if res.passed else 1)
@@ -345,7 +417,8 @@ def main():
         rep = validate_selection_cli(
             c,
             min_certification_edge=args.min_edge,
-            require_verified_date=args.require_verified_date,
+            require_verified_date=enforce_verified_date,
+            strict_certification_mode=True,
         )
         print(format_report(rep))
         sys.exit(0 if rep.passed else 1)

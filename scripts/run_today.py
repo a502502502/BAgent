@@ -59,6 +59,7 @@ from services.football.context_guards import (
     verify_kickoff_cross_source,
     verify_match_league_integrity,
 )
+from services.football.team_league_resolver import load_production_team_league_map
 
 DATA_DIR = ROOT / "data"
 CERTIFIED_SNAPSHOT = DATA_DIR / "certified_snapshot.json"
@@ -208,8 +209,10 @@ def step5_build_candidates(
     print(f"• Partite Netwin caricate: {len(matches)}")
     print(f"• Squadre con telemetria 2026 certificata: {len(team_telemetry_list)}")
 
+    resolved_league_map = load_production_team_league_map() if team_league_map is None else team_league_map
     guardian = guardian or RealityGateGuardian()
-    pipeline = pipeline or StrictTicketPipeline(team_league_map=team_league_map)
+    pipeline = pipeline or StrictTicketPipeline.for_certification(team_league_map=resolved_league_map)
+    team_league_map = resolved_league_map
 
     now_utc = datetime.now(timezone.utc)
     candidates_pool: List[Tuple[float, MarketCandidate]] = []
@@ -498,10 +501,14 @@ def step6_and_7_validate_and_save(
     bankroll: float,
     proposed_stake: Optional[float] = None,
     output_path: Path = TICKET_OUTPUT,
+    require_verified_date: bool = True,
 ) -> bool:
-    print_banner("STEP 6 & 7: Validazione Rigorosa Gate 0-8 & Emissione Certificato")
+    print_banner("STEP 6 & 7: Validazione Rigorosa Gate 0-8 & Emissione Certificato (Fail-Closed)")
 
-    pipeline = StrictTicketPipeline()
+    pipeline = StrictTicketPipeline.for_certification(
+        team_league_map=load_production_team_league_map(),
+        require_verified_date=require_verified_date,
+    )
 
     if not candidates:
         print("❌ Nessuna selezione idonea trovata per la giornata odierna.")
@@ -522,7 +529,7 @@ def step6_and_7_validate_and_save(
     print(format_ticket_report(ticket_report))
 
     if ticket_report.passed:
-        # Salva data/ticket_oggi.json con label dinamica (BUG 4) e quota solo su selezioni valide (BUG 3)
+        # Salva data/ticket_oggi.json con label dinamica (BUG 4), quota solo su selezioni valide (BUG 3) e campi guard
         approved_cands = [
             rep.candidate
             for rep in ticket_report.legs_reports
@@ -548,6 +555,11 @@ def step6_and_7_validate_and_save(
                     "match": rep.candidate.match_name,
                     "tournament": rep.candidate.tournament,
                     "kickoff": rep.candidate.kickoff_time,
+                    "secondary_kickoff_time": rep.candidate.secondary_kickoff_time,
+                    "date_verified": rep.candidate.date_verified,
+                    "team_leagues": list(rep.candidate.team_leagues) if rep.candidate.team_leagues else None,
+                    "standings": rep.candidate.standings if isinstance(rep.candidate.standings, dict) else None,
+                    "require_verified_standings_framing": rep.candidate.require_verified_standings_framing,
                     "market": rep.candidate.market_name,
                     "odd": rep.candidate.bookmaker_odd,
                     "type": rep.candidate.market_type,

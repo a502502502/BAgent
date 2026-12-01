@@ -43,6 +43,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from services.betting.netwin_automator import NetwinAutomator
+from services.betting.strict_ticket_pipeline import MarketCandidate, StrictTicketPipeline, TicketValidationReport
+from services.football.team_league_resolver import TeamLeagueResolver, load_production_team_league_map
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("book_tickets_1dic")
@@ -50,36 +52,60 @@ logger = logging.getLogger("book_tickets_1dic")
 CORE_SPECS: List[Dict[str, Any]] = [
     {
         "kickoff_time": "2026-12-01 20:30 CET",
+        "secondary_kickoff_time": "2026-12-01 20:30 CET",
+        "date_verified": True,
         "tournament": "Coppa di Svizzera",
         "match": "Losanna vs Grasshoppers",
         "home": "Losanna",
         "away": "Grasshoppers",
         "kind": "MG_1T",
+        "market_type": "FIRST_HALF",
         "pick": "MultiGol 1-4 1° Tempo",
         "target_odd": 1.32,
+        "xg_home": 1.82,
+        "xg_away": 1.63,
+        "standings": None,
+        "require_verified_standings_framing": True,
+        "sixth_sense": "Analisi neutra/fattuale di Coppa di Svizzera basata su telemetria difensiva e ritmi 2026.",
         "fallbacks": [("Under / Over", "Over 1.5"), ("Under / Over", "Over 2.5")],
     },
     {
         "kickoff_time": "2026-12-01 21:00 CET",
+        "secondary_kickoff_time": "2026-12-02 20:45 CET",
+        "date_verified": False,
         "tournament": "Premier League",
         "match": "Coventry City vs Ipswich Town",
         "home": "Coventry",
         "away": "Ipswich",
         "kind": "MG_1T",
+        "market_type": "FIRST_HALF",
         "pick": "MultiGol 1-4 1° Tempo",
         "target_odd": 1.31,
+        "xg_home": 2.01,
+        "xg_away": 1.63,
+        "standings": None,
+        "require_verified_standings_framing": True,
+        "sixth_sense": "Analisi neutra/fattuale basata su telemetria stagionale 2026.",
         "fallbacks": [("Under / Over", "Over 1.5"), ("Under / Over", "Over 2.5")],
     },
     {
         "kickoff_time": "2026-12-01 21:00 CET",
+        "secondary_kickoff_time": "2026-12-01 21:00 CET",
+        "date_verified": True,
         "tournament": "Coppa Italia",
         "match": "Inter vs Genoa",
         "home": "Inter",
         "away": "Genoa",
         "kind": "ROW_OU",
         "market": "Under / Over",
+        "market_type": "OVER_UNDER",
         "pick": "Over 2.5",
         "target_odd": 1.53,
+        "xg_home": 2.29,
+        "xg_away": 1.37,
+        "standings": None,
+        "require_verified_standings_framing": True,
+        "sixth_sense": "Analisi neutra/fattuale di Coppa Italia basata su volume di tiro e xG stagionali 2026.",
         "fallbacks": [("Under / Over", "Over 1.5")],
     },
 ]
@@ -87,49 +113,129 @@ CORE_SPECS: List[Dict[str, Any]] = [
 GEMMA_SPECS: List[Dict[str, Any]] = [
     {
         "kickoff_time": "2026-12-01 18:00 CET",
+        "secondary_kickoff_time": "2026-12-01 18:00 CET",
+        "date_verified": True,
         "tournament": "DFB Pokal",
         "match": "Stoccarda vs SG Dynamo Dresden",
         "home": "Stoccarda",
         "away": "Dynamo Dresden",
         "kind": "O15_1T",
+        "market_type": "FIRST_HALF",
         "pick": "Over 1.5 1° Tempo",
         "target_odd": 1.73,
+        "xg_home": 2.30,
+        "xg_away": 1.05,
+        "standings": None,
+        "require_verified_standings_framing": True,
+        "sixth_sense": "Analisi neutra/fattuale di DFB Pokal basata su telemetria offensiva stagionale 2026.",
         "fallbacks": [("Under / Over", "Over 2.5")],
     },
     {
         "kickoff_time": "2026-12-01 18:00 CET",
+        "secondary_kickoff_time": "2026-12-01 18:00 CET",
+        "date_verified": True,
         "tournament": "DFB Pokal",
         "match": "Holstein Kiel vs Colonia",
         "home": "Holstein Kiel",
         "away": "Colonia",
         "kind": "O25_GG",
+        "market_type": "COMBO",
         "pick": "Over 2.5 + Gol",
         "target_odd": 1.86,
+        "xg_home": 1.50,
+        "xg_away": 1.70,
+        "standings": None,
+        "require_verified_standings_framing": True,
+        "sixth_sense": "Analisi neutra/fattuale di DFB Pokal basata su telemetria gol 2026.",
         "fallbacks": [("Under / Over", "Over 2.5"), ("Gol / NoGol", "Gol")],
     },
     {
         "kickoff_time": "2026-12-01 20:45 CET",
+        "secondary_kickoff_time": "2026-12-01 20:45 CET",
+        "date_verified": True,
         "tournament": "DFB Pokal",
         "match": "Borussia Mönchengladbach vs SV Darmstadt 98",
         "home": "Darmstadt",
         "away": "Borussia",
         "kind": "O25_GG",
+        "market_type": "COMBO",
         "pick": "Over 2.5 + Gol",
         "target_odd": 1.80,
+        "xg_home": 1.65,
+        "xg_away": 1.45,
+        "standings": None,
+        "require_verified_standings_framing": True,
+        "sixth_sense": "Analisi neutra/fattuale di DFB Pokal basata su telemetria gol 2026.",
         "fallbacks": [("Under / Over", "Over 2.5"), ("Gol / NoGol", "Gol")],
     },
     {
         "kickoff_time": "2026-12-01 21:00 CET",
+        "secondary_kickoff_time": "2026-12-01 21:00 CET",
+        "date_verified": True,
         "tournament": "Copa del Rey",
         "match": "CD Extremadura vs Real Betis",
         "home": "Extremadura",
         "away": "Betis",
         "kind": "O15_1T",
+        "market_type": "FIRST_HALF",
         "pick": "Over 1.5 1° Tempo",
         "target_odd": 2.01,
+        "xg_home": 0.70,
+        "xg_away": 2.40,
+        "standings": None,
+        "require_verified_standings_framing": True,
+        "sixth_sense": "Analisi neutra/fattuale di Copa del Rey basata su telemetria 2026.",
         "fallbacks": [("Under / Over", "Over 2.5")],
     },
 ]
+
+
+def build_candidates_from_specs(
+    specs: List[Dict[str, Any]],
+    resolver: Optional[TeamLeagueResolver] = None,
+) -> List[MarketCandidate]:
+    """Costruisce MarketCandidate completi di tutti i campi guard (team_leagues, standings, date cross-source)."""
+    res = resolver or TeamLeagueResolver()
+    candidates: List[MarketCandidate] = []
+    for spec in specs:
+        team_leagues = spec.get("team_leagues")
+        if team_leagues is None:
+            team_leagues = res.resolve_match_leagues(spec["match"])
+        candidates.append(
+            MarketCandidate(
+                match_name=spec["match"],
+                tournament=spec["tournament"],
+                market_name=spec["pick"],
+                bookmaker_odd=float(spec["target_odd"]),
+                market_type=spec.get("market_type", ""),
+                xg_home=spec.get("xg_home"),
+                xg_away=spec.get("xg_away"),
+                home_matches_played=int(spec.get("home_matches_played", 12)),
+                away_matches_played=int(spec.get("away_matches_played", 12)),
+                kickoff_time=spec.get("kickoff_time"),
+                secondary_kickoff_time=spec.get("secondary_kickoff_time"),
+                date_verified=spec.get("date_verified"),
+                team_leagues=tuple(team_leagues) if team_leagues else None,
+                standings=spec.get("standings"),
+                require_verified_standings_framing=bool(spec.get("require_verified_standings_framing", True)),
+                sixth_sense_analysis=spec.get("sixth_sense", ""),
+            )
+        )
+    return candidates
+
+
+def validate_specs_before_booking(
+    specs: List[Dict[str, Any]],
+    bankroll: float = 37.32,
+    stake: Optional[float] = None,
+) -> TicketValidationReport:
+    """Gate pre-prenotazione fail-closed: blocca la prenotazione se i guard di integrità falliscono."""
+    candidates = build_candidates_from_specs(specs)
+    pipeline = StrictTicketPipeline.for_certification(
+        team_league_map=load_production_team_league_map(),
+        require_verified_date=True,
+    )
+    return pipeline.validate_ticket(candidates, current_bankroll=bankroll, proposed_stake=stake)
 
 
 def _click_in_detail_tab(auto: NetwinAutomator, tab_patterns: List[str], js_finder: str, arg: Dict[str, Any]) -> bool:
@@ -246,6 +352,14 @@ def run_booking(name: str, specs: List[Dict[str, Any]], stake: float, out_file: 
     print(f"🎟️  BAGENT — PRENOTAZIONE NETWIN {name.upper()} (1 DICEMBRE 2026 | €{stake:.2f})")
     print("=" * 78)
 
+    val_report = validate_specs_before_booking(specs, stake=stake)
+    if not val_report.passed:
+        print("🛑 PRENOTAZIONE BLOCCATA DAI GUARD DI INTEGRITÀ (Fail-Closed):")
+        for reason in val_report.rejection_reasons:
+            print(f"  ❌ {reason}")
+        return 4
+
+    resolver = TeamLeagueResolver()
     auto = NetwinAutomator(headless=headless)
     if not auto.open_sportsbook():
         print("❌ Impossibile aprire Netwin.")
@@ -256,9 +370,15 @@ def run_booking(name: str, specs: List[Dict[str, Any]], stake: float, out_file: 
     for spec in specs:
         picked = add_leg(auto, spec)
         if picked:
+            team_leagues = spec.get("team_leagues") or resolver.resolve_match_leagues(spec["match"])
             booked_legs.append({
                 "kickoff_time": spec["kickoff_time"],
+                "secondary_kickoff_time": spec.get("secondary_kickoff_time"),
+                "date_verified": spec.get("date_verified"),
                 "tournament": spec["tournament"],
+                "team_leagues": list(team_leagues) if team_leagues else None,
+                "standings": spec.get("standings") if isinstance(spec.get("standings"), dict) else None,
+                "require_verified_standings_framing": bool(spec.get("require_verified_standings_framing", True)),
                 "match_name": spec["match"],
                 "target_market": spec["pick"],
                 "booked_market": picked,
@@ -301,6 +421,8 @@ def run_booking(name: str, specs: List[Dict[str, Any]], stake: float, out_file: 
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "booking_code": code,
                 "stake": stake,
+                "certification_label": val_report.certification_label,
+                "total_odds": val_report.total_odds,
                 "screenshot": shot_path,
                 "status": "BOOKED",
                 "selections": booked_legs,
