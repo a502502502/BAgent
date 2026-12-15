@@ -86,29 +86,18 @@ def format_report(report: ValidationReport) -> str:
     if c.has_upcoming_midweek_cup:
         out.append(f"  ⚠️  Impegno Europeo Infrasettimanale Segnalato (Champions/Europa League)")
 
-    label = report.certification_label or ("CERTIFICATO VALUE (TIER-1)" if report.passed else "BOCCIATO")
-    verdict = report.verdict or ("BOCCIATO" if not report.passed else "OCCHIO")
+    label = report.certification_label or ("CERTIFICATO" if report.passed else "BOCCIATO")
+    verdict = report.verdict or ("BOCCIATO" if not report.passed else "APPROVATO")
 
-    if report.passed and verdict != "CROCE":
-        icon = "🟢" if label == "CERTIFICATO VALUE (TIER-1)" else "🟡"
-        out.append(f"  ESITO: {icon} {label} [Verdetto: {verdict}]")
+    if report.passed:
+        out.append(f"  ESITO: 🟢 {label} [Verdetto: {verdict}]")
         out.append(f"  Probabilità Reale: {report.real_probability*100:.1f}% | Fair Odd: @{report.fair_odds:.2f}")
-        out.append(f"  Edge Matematico:    {report.mathematical_edge*100:+.1f}%")
         if report.edge_warning:
-            out.append(f"  ⚠️  AVVISO EDGE (WARNING INFORMATIVO): {report.edge_warning}")
-        out.append(f"  Sesto Senso:        {c.sixth_sense_analysis}")
-    elif report.passed and verdict == "CROCE":
-        out.append(f"  ESITO: 🔴 {label} [Verdetto: CROCE — ESCLUSA DAL TOTALE]")
-        out.append(f"  Probabilità Reale: {report.real_probability*100:.1f}% | Fair Odd: @{report.fair_odds:.2f}")
-        out.append(f"  Edge Matematico:    {report.mathematical_edge*100:+.1f}%")
-        if report.edge_warning:
-            out.append(f"  ⚠️  AVVISO EDGE: {report.edge_warning}")
+            out.append(f"  ⚠️  AVVISO INFORMATIVO: {report.edge_warning}")
         out.append(f"  Sesto Senso:        {c.sixth_sense_analysis}")
     else:
         out.append(f"  ESITO: 🔴 BOCCIATO TASSATIVAMENTE (Gate {report.stage_failed})")
         out.append(f"  Motivo Blocco:     {report.rejection_reason}")
-        if report.mathematical_edge != 0.0:
-            out.append(f"  Edge Calcolato:    {report.mathematical_edge*100:+.1f}% (Fair: @{report.fair_odds:.2f})")
     return "\n".join(out)
 
 def load_candidates_from_ticket_payload(payload: Any) -> tuple[List[MarketCandidate], Optional[float], Optional[float]]:

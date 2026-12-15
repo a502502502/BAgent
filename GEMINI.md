@@ -2,7 +2,7 @@
 
 Calcio quantitativo. Tennis abolito dal 22 settembre 2026: niente nuove proposte, scansioni o schedine sul tennis. Lo storico dei ticket già giocati resta archivio, non una raccomandazione.
 
-Poisson / Dixon-Coles sui gol, Negative Binomial sui corner. `Edge = (prob × quota) - 1` è **esclusivamente informativo e NON ha alcun impatto a livello di calcolo** (non entra in filtri di ammissione, non entra in score/ranking, non altera né azzera lo stake). Le selezioni si ordinano esclusivamente su probabilità reale e quota (`statistical_score(p, q)`). Le probabilità vengono dai dati, non dalle quote. L'utente parla in chat: gli script li lancia l'assistente. Dire "selezioni" o "partite", mai "gambe".
+Poisson / Dixon-Coles sui gol, Negative Binomial sui corner. Le selezioni si valutano e si ordinano esclusivamente su probabilità reale dai dati e quota (`statistical_score(p, q)`): il valore edge è completamente abolito dalle regole e dai report. Le probabilità vengono dai dati, non dalle quote. L'utente parla in chat: gli script li lancia l'assistente. Dire "selezioni" o "partite", mai "gambe".
 
 Il testo integrale, con le lezioni e lo stato dei task di agosto 2026, è in `docs/archive/claude_full_20260928.md`. Il diario delle sessioni è in `docs/archive/session_log_2026.md`. Qui restano solo i vincoli.
 
@@ -12,10 +12,10 @@ Il testo integrale, con le lezioni e lo stato dei task di agosto 2026, è in `do
 - Prima di ogni probabilità: lo storico gol e telemetria della stagione in `data/bagent.db` (xG con shrinkage sulla media di lega), alimentato da **Football-Data.co.uk** (`scripts/sync_live_telemetry.py`) e **Flashscore Ninja Telemetry** (`services/football/external/on_demand_ingestor.py`: `df_hh_1_`, `df_st_1_`, `df_sui_1_`). La Regola #55 è soddisfatta da quello storico: con xG di casa e trasferta letti dal database la fonte è verificata. Senza dati certificati nel database la partita si scarta.
 - Niente classifica, allenatore, rosa, H2H o forma inventati. Se non c'è lo storico certificato in database: "Dati non certificati nel feed ufficiale: partita scartata dal validatore".
 - Niente approvazione a parole prima di `scripts/strict_validator.py`. Il verdetto in chat porta lo stato dello script.
-- Quota minima 1.20. Verdetto: stella se edge ≥ 5%, occhio se positivo sotto il 5%, croce se negativo. L'edge negativo o sotto +4% è SOLO warning informativo: NON boccia e NON esclude la selezione dalla considerazione (niente filtri `edge < 4% → skip`).
+- Quota minima 1.20. Le selezioni si valutano su probabilità reale dai dati, quota e gate strutturali (nessun calcolo, filtro o verdetto basato su edge).
 - Max 3-4 selezioni per ticket. Max 8% del bankroll a schedina, 5-8% Kelly sul singolo ticket, 15% a sessione. Se un ticket pomeridiano perde, stop: niente recupero serale.
 - Partite già iniziate fuori. Kickoff nel futuro. Il minuto live viene da Flashscore (`FlashscoreLiveEngine`), mai da `now - kickoff`.
-- Quote di tabella da API-Football e The Odds API. Il numero da giocare si verifica su Netwin: se l'aggio porta l'edge sotto +4%, Gate 6.5 genera un avviso di warning informativo (NETWIN AGGIO TRAP non bloccante). Contare le soglie Over/Under prima di etichettarle (5 o 6 linee). Su Sofascore `"3 | 3 | 0"` non è 3-3.
+- Quote di tabella da API-Football e The Odds API. Il numero da giocare si verifica su Netwin. Contare le soglie Over/Under prima di etichettarle (5 o 6 linee). Su Sofascore `"3 | 3 | 0"` non è 3-3.
 - Path relativi: `ROOT = Path(__file__).resolve().parent.parent`, database `data/bagent.db`. Prima dell'uso, `PRAGMA wal_checkpoint`. `.env` mai in chat né su git. Codice su GitHub privato `a502502502/BAgent`. Dati su Google Drive. Pi: `pi@bagent.local` / `pi@192.168.1.70`, Tailscale `pi@100.120.216.25`.
 
 ## Perimetro
@@ -27,7 +27,7 @@ Meno di 3 partite chiuse è un avviso sul ticket, non una bocciatura. L'xG in qu
 ## Mercati
 
 - Scansionare tutti i mercati (`scripts/scan_omni_markets.py`). Si gioca il migliore per probabilità e quota. Nessun mercato è escluso per abitudine.
-- Sweet spot: banda preferita, non un filtro che fa sparire la partita. Probabilità 72-88%, quota 1.28-1.65 (fino a 1.85 sulle combo a doppia chance), edge ≥ +5% è la stella. Ogni partita con xG certificati, quote e calcio d'inizio nel futuro mostra il mercato migliore da quota 1.20: stella se edge ≥ 5%, occhio se l'edge è positivo sotto il 5%, croce se è negativo. Sotto il 72% di probabilità è un avviso e non boccia. Sotto 1.22 è una trappola da etichettare. I mercati del 1° Tempo (MultiGol 0-1 1°T, Under 1.5 1°T, 1X 1°T) sono ammessi da quota 1.20 e si prezzano con Poisson su xG × 0.45. Non esiste un blocco «quota sotto 1.55 perché chiude al 45'».
+- Sweet spot: banda preferita, non un filtro che fa sparire la partita. Probabilità 72-88%, quota 1.28-1.65 (fino a 1.85 sulle combo a doppia chance). Ogni partita con xG certificati, quote e calcio d'inizio nel futuro mostra il mercato migliore da quota 1.20 ordinato per probabilità reale e quota. Sotto il 72% di probabilità è un avviso e non boccia. Sotto 1.22 è una trappola da etichettare. I mercati del 1° Tempo (MultiGol 0-1 1°T, Under 1.5 1°T, 1X 1°T) sono ammessi da quota 1.20 e si prezzano con Poisson su xG × 0.45. Non esiste un blocco «quota sotto 1.55 perché chiude al 45'».
 - Abolizione 1X2 Rigido: Vietato scommettere su esito finale 1 o 2 secco o su combo rigide vincolate alla vittoria secca (1 + Over, 2 + Over). Il risultato 1X2 non si gioca: è una trappola che muore su pareggi ed episodi casuali.
 - Sblocco Totale Mercati sui Tempi e Chance Mix: Priorità assoluta a mercati di flusso che assorbono la varianza:
   1) MultiGol Tempi: `MultiGol 0-2 1°T + 1-3 2°T`, `MultiGol 1-3 1°T + 1-3 2°T`, `MultiGol 0-1 1°T + 1-3 2°T`.
@@ -47,7 +47,7 @@ Meno di 3 partite chiuse è un avviso sul ticket, non una bocciatura. L'xG in qu
 - Niente allenatore, modulo o giocatore citato a memoria. Il tecnico viene da `/coachs` o dalle formazioni. L'assenza di una punta non autorizza a giocare contro la big.
 - Calendario UEFA solo da API della stagione corrente. Non ricostruire i turni a memoria.
 - Paracadute: singola secca a 1.85-2.40 che copre lo stake del ticket principale, mai una multipla. Backup a quota ≥ 4.50 con `S2 = ceil(S_tot / Q2)` e `S1 = S_tot - S2`, via `scripts/build_backup_ticket.py`.
-- Combo nei campionati maggiori: se esiste una combo a 1.75-2.50 con edge ≥ 0, non proporre il 1X2 a 1.20-1.35. Motore: `scripts/boost_match_combos.py`.
+- Combo nei campionati maggiori: se esiste una combo a 1.75-2.50 con probabilità reale solida, non proporre il 1X2 a 1.20-1.35. Motore: `scripts/boost_match_combos.py`.
 
 ## DNA campionato
 
@@ -67,22 +67,22 @@ Minuto e punteggio solo dal feed Flashscore. Trigger: assedio se la sfavorita (f
 
 ## Pipeline
 
-`scripts/build_verified_ticket.py` / `scripts/run_today.py`, in ordine: rosa, infortuni, distinta, probabilità composta, calcolo edge (warning se < +4%), Kelly. Poi il validatore (`scripts/strict_validator.py`).
+`scripts/build_verified_ticket.py` / `scripts/run_today.py`, in ordine: rosa, infortuni, distinta, probabilità composta, Kelly. Poi il validatore (`scripts/strict_validator.py`).
 - **Regola #75 (Certificato Locale Pre-Emissione)**: Ogni schedina proposta come giocabile ha superato `scripts/strict_validator.py`. Nessun audit cloud. Una lettura di solo Sesto Senso, chiesta espressamente, si dichiara come tale e non è un certificato.
 - **Regola #76 (Data e Ora Obbligatorie per Ogni Partita / Selezione)**: In ogni schedina, ticket JSON, report terminale, alert Telegram o pagina web, la **data e l'ora di inizio** della partita (`kickoff_time`) devono essere SEMPRE presenti ed esplicitate (es. `2026-10-09 00:30 CEST` o `04/10/2026 ore 19:30`). È severamente vietato proporre partite o selezioni prive di data e orario o con indicazioni generiche. Il validatore (`StrictTicketPipeline` Gate 0.05 e `scripts/strict_validator.py`) deve bloccare le selezioni prive di data e ora complete.
 - **Regola #77 (Rettifica Locale)**: Prima di pubblicare, un mercato che viola un vincolo strutturale si sostituisce e si rilancia il validatore. Una probabilità sotto il 72% resta un avviso sul ticket, non un motivo per ritirare la selezione.
-- **Regola #78 (Unificazione)**: Il certificato è `strict_validator` con xG dallo storico 2026 e calcio d'inizio con data e ora. La probabilità sotto il 72% e l'edge sotto +4% sono avvisi informativi: non bocciano e non escludono la selezione dalla considerazione. Il verdetto è stella, occhio o croce. I primi tempi prezzati con xG × 0.45 passano da quota 1.20. Il vecchio blocco «sotto 1.55 perché chiude al 45'» non si applica.
+- **Regola #78 (Unificazione)**: Il certificato è `strict_validator` con xG dallo storico 2026 e calcio d'inizio con data e ora. La probabilità sotto il 72% è un avviso informativo: non boccia e non esclude la selezione dalla considerazione. I primi tempi prezzati con xG × 0.45 passano da quota 1.20. Il vecchio blocco «sotto 1.55 perché chiude al 45'» non si applica.
 - **Regola #79 (Stream Unico e Snapshot dei Dati)**: Sia Cursor che Antigravity leggono e calcolano esclusivamente su due sole sorgenti: `data/netwin_live_odds.json` (rigenerato dallo scraper prima di ogni palinsesto, fresco di giornata) e `data/bagent.db` (per i gol storici della stagione). La Hidden Gem si calcola rigorosamente su quello snapshot. Non si pubblica alcuna schedina se il file quote ha più di qualche ora o se una squadra del palinsesto non ha il proprio nome agganciato allo storico (tramite `_KNOWN_TEAM_ALIASES` e normalizzazione apostrofi).
 - **Regola #82 (Sblocco Totale Mercati sui Tempi & Abolizione 1X2 Rigido)**: Vietato categoricamente giocare il risultato 1X2 secco (1 o 2) o combo rigide vincolate all'esito finale della partita. Dare priorità assoluta e incondizionata ai mercati asimmetrici di flusso: MultiGol Tempi (`0-2 1°T + 1-3 2°T`, `1-3 1°T + 1-3 2°T`), Gol in entrambi i tempi (`Over 0.5 1°T + Over 0.5 2°T` / `OV 1°T + OV 2°T 0.5 0.5`), Chance Mix (`X o GG`, `1X o Over 1.5`, `X2 o Over 1.5`) e MultiGol aperti (`1-5`, `2-5`). Questi mercati assorbono la varianza dei crolli delle favorite e sono pienamente prezzati dal motore Dixon-Coles integrando 1°T (xG × 0.45) e 2°T (xG × 0.55).
 - **Regola #83 (Triangolazione Quantitativa Multi-Fonte: Oddspedia + Forebet + BAgent)**:
   1) **Incrocio a 3 Livelli**: Per ogni selezione candidata, prima di validare il ticket, si esegue la triangolazione tra:
      - **Oddspedia**: verifica del consensus di quota, probabilità stimata della community/bookmaker aggregati, streak H2H e individuazione di "Value Bets" aperte.
      - **Forebet**: stima algoritmica indipendente basata su modello matematico Poisson/Machine Learning con probabilità $1X2$, Under/Over e predicted score esatto (es. `1-1`, `2-1`).
-     - **BAgent Dixon-Coles**: calcolo della probabilità reale bivariata e dell'Edge rispetto alla quota Netwin/SNAI.
+     - **BAgent Dixon-Coles**: calcolo della probabilità reale bivariata sui dati storici e telemetrici rispetto alla quota Netwin/SNAI.
   2) **Conversione dei Trend in Mercati Asimmetrici**: Se Forebet o Oddspedia proiettano un esito tirato o un pareggio (es. `1-1` o `2-1`), NON si gioca mai il pareggio secco né la favorita 1X2 pura. Si converte obbligatoriamente l'indicazione nel mercato asimmetrico ad assorbimento di varianza:
-     - Pattern `1-1` / Pareggio probabile $\rightarrow$ `Under 3.5` (se quota $\ge 1.25$ con Edge), oppure Chance Mix `X o Gol` / `X o Under 2.5`.
+     - Pattern `1-1` / Pareggio probabile $\rightarrow$ `Under 3.5` (se quota $\ge 1.25$), oppure Chance Mix `X o Gol` / `X o Under 2.5`.
      - Pattern Vittoria con gol subito (`2-1`) $\rightarrow$ `1X + MultiGol 1-5`, `1X o Over 1.5` o `Over 0.5 1°T + Over 0.5 2°T`.
-  3) **Allineamento a Stella**: Quando Forebet (predicted score / Under-Over), Oddspedia (probabilità stimata e value alert) e BAgent (Dixon-Coles con Edge $> 4\%$) convergono tutti e 3 sullo stesso flusso (es. Under 3.5 Bragantino vs Mirassol), la selezione assume priorità assoluta (Top Value Gem).
+  3) **Allineamento a Stella**: Quando Forebet (predicted score / Under-Over), Oddspedia (probabilità stimata) e BAgent (Dixon-Coles ad alta probabilità reale) convergono tutti e 3 sullo stesso flusso (es. Under 3.5 Bragantino vs Mirassol), la selezione assume priorità assoluta (Top Gem).
 - **Regola #84 (Verifica Anagrafica Giocatori & Rispetto Assoluto Feed Bookmaker)**:
   È tassativamente vietato attribuire a un giocatore una squadra basandosi sulla memoria pregressa di stagioni passate. La squadra certificata del giocatore nella stagione 2026/27 è SEMPRE e RIGOROSAMENTE quella indicata tra parentesi dal bookmaker (`services/football/player_registry_resolver.py`, verificando sempre la corrispondenza con Transfermarkt.it e liste ufficiali UEFA (Regola #85 Reality Gate)). Prima di emettere qualsiasi commento, analisi o settlement su una player prop:
   1) Il resolver estrae programmaticamente la squadra dichiarata e la memorizza nella tabella `player_registry_2026` in `data/bagent.db`.
@@ -123,5 +123,5 @@ Minuto e punteggio solo dal feed Flashscore. Trigger: assedio se la sfavorita (f
   Il motore `SlateTicketSynthesizer` (`services/analysis/slate_ticket_synthesizer.py`) opera direttamente sui dati del palinsesto:
   1) Applica l'auto-ingestione on-demand (Regola #90) per scaricare la telemetria delle squadre mancanti.
   2) Esegue la cross-analisi bilaterale (Regola #89 e #91) incrociando i dati di entrambe le squadre su tutte le 7 famiglie di mercato.
-  3) Individua la singola 'Gemma' a valore atteso (+EV) per ciascun match, filtrando le quote nel corridoio ideale 1.25 - 1.48 con Hit Rate reale >= 75-80%.
+  3) Individua la singola 'Gemma' migliore per ciascun match, filtrando le quote nel corridoio ideale 1.25 - 1.48 con Hit Rate reale >= 75-80%.
   4) Assembla ticket eterogenei e bilanciati da 5 a 7 eventi (1 Doppia Chance, 1 Gol GG, 1 Chance Mix, 1-2 MultiGol Squadra, 1 Specialistico Cartellini/Corner, 1 Combo Protetta) raggiungendo un moltiplicatore obiettivo tra 8.00x e 15.00x, pronto per la prenotazione 1-click su Netwin.

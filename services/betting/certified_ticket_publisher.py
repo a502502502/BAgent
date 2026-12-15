@@ -30,9 +30,6 @@ def candidate_to_netwin_selection(
     """Map a certified candidate to NetwinAutomator selection dict."""
     home, away = _split_match(candidate.match_name)
     odd = float(candidate.netwin_actual_odd or candidate.bookmaker_odd)
-    edge_pct = 0.0
-    if report is not None:
-        edge_pct = float(report.mathematical_edge) * 100.0
     return {
         "match": candidate.match_name,
         "home": home,
@@ -47,7 +44,6 @@ def candidate_to_netwin_selection(
         "pick": candidate.market_name,
         "netwin_odds": odd,
         "odd": odd,
-        "edge_pct": edge_pct,
         "verdict": report.verdict if report is not None else "",
         "certification_label": report.certification_label if report is not None else "",
         "fixture_id": candidate.fixture_id,
@@ -81,12 +77,12 @@ def audit_and_publish(
     approved: List[MarketCandidate] = [
         rep.candidate
         for rep in ticket_report.legs_reports
-        if rep.passed and rep.verdict in {"STELLA", "OCCHIO"}
+        if rep.passed
     ]
     reports: List[ValidationReport] = [
         rep
         for rep in ticket_report.legs_reports
-        if rep.passed and rep.verdict in {"STELLA", "OCCHIO"}
+        if rep.passed
     ]
     total_odds = float(ticket_report.total_odds)
 

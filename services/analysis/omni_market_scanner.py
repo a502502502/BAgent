@@ -352,28 +352,24 @@ class OmniMarketScanner:
                 continue
 
             fair_odd = 1.0 / max(0.001, p_real)
-            edge = (p_real * odd) - 1.0
 
             bss = self.calculate_balanced_safety_score(
                 p_real=p_real,
                 odd=odd,
-                edge=edge,
+                edge=0.0,
                 resilience_type=res_type,
                 market_name=sel_name
             )
 
-            # Edge/P sotto soglia: warning in rejection_reason, mai is_approved=False
             is_appr = True
             warns = []
-            if edge < 0.04:
-                warns.append(f"[AVVISO EDGE] {edge*100:+.1f}% sotto +4% (non bloccante)")
             if p_real < 0.70:
                 warns.append(f"[AVVISO P] {p_real*100:.1f}% sotto 70% (etichetta)")
             rej = " | ".join(warns) if warns else None
 
             notes = (
                 f"P_real: {p_real*100:.1f}% | Fair Odd: @{fair_odd:.2f} | "
-                f"Quota Bookie: @{odd:.2f} | Edge: {edge*100:+.1f}% | BSS: {bss:.1f}"
+                f"Quota Bookie: @{odd:.2f} | BSS: {bss:.1f}"
             )
 
             scanned_picks.append(
@@ -384,7 +380,7 @@ class OmniMarketScanner:
                     bookmaker_odd=odd,
                     real_probability=p_real,
                     fair_odd=fair_odd,
-                    mathematical_edge=edge,
+                    mathematical_edge=0.0,
                     balanced_safety_score=bss,
                     resilience_type=res_type,
                     is_approved=is_appr,

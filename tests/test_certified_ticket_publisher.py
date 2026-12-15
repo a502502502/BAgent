@@ -18,10 +18,13 @@ def test_candidate_maps_home_away_and_odd():
         candidate=c,
         real_probability=0.8,
         fair_odds=1.25,
-        mathematical_edge=0.216,
+        verdict="APPROVATO",
+        certification_label="CERTIFICATO",
     )
     sel = candidate_to_netwin_selection(c, rep)
     assert sel["home"] == "Roma"
     assert sel["away"] == "Lazio"
     assert sel["netwin_odds"] == 1.52
-    assert abs(sel["edge_pct"] - 21.6) < 0.01
+    assert "edge_pct" not in sel
+    assert sel["verdict"] == "APPROVATO"
+    assert sel["certification_label"] == "CERTIFICATO"

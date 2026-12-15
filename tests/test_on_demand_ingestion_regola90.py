@@ -129,6 +129,23 @@ def test_parse_stats_and_ht_incidents():
     assert ht == {"ht_home_goals": 1, "ht_away_goals": 0}
 
 
+def test_parse_stats_without_leading_tilde_extracts_full_match():
+    """Regressione: il feed reale df_st_1_ inizia con 'SE÷Match¬' (senza '~' iniziale)."""
+    raw_stats = (
+        "SE÷Match¬"
+        "~SD÷1¬SG÷Expected goals (xG)¬SH÷2.35¬SI÷1.10¬"
+        "~SD÷2¬SG÷Total shots¬SH÷18¬SI÷9¬"
+        "~SE÷1st Half¬"
+        "~SD÷3¬SG÷Expected goals (xG)¬SH÷0.95¬SI÷0.40¬"
+        "~SD÷4¬SG÷Total shots¬SH÷7¬SI÷4¬"
+    )
+    parsed = OnDemandMatchIngestor.parse_stats_feed(raw_stats)
+    assert parsed["home_xg"] == 2.35
+    assert parsed["away_xg"] == 1.10
+    assert parsed["home_shots"] == 18
+    assert parsed["away_shots"] == 9
+
+
 def test_cross_analyze_match_bilateral_execution():
     engine = RollingTenEngine()
     # Verifica che Sporting CP e Casa Pia (Tier-1 Liga Portugal) abbiano dati completi e calcolo bilaterale attivo

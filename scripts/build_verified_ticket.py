@@ -70,7 +70,7 @@ def run_ticket_audit(
     approved_candidates = [
         rep.candidate
         for rep in ticket_rep.legs_reports
-        if rep.passed and rep.verdict in {"STELLA", "OCCHIO"}
+        if rep.passed
     ]
 
     for idx, rep in enumerate(ticket_rep.legs_reports, 1):
@@ -85,28 +85,19 @@ def run_ticket_audit(
                 f"(Squadra: {c.team_name or 'N/D'}) | Fixture ID: {c.fixture_id or 'N/D'}"
             )
 
-        if rep.passed and rep.verdict != "CROCE":
+        if rep.passed:
             print(f"   🟢 ESITO: {rep.certification_label} [Verdetto: {rep.verdict}]")
             print(f"   🧠 Sesto Senso:       {c.sixth_sense_analysis}")
             print(
                 f"   📊 Probabilità Reale: {rep.real_probability*100:.1f}% | "
                 f"Fair Odd: @{rep.fair_odds:.2f}"
             )
-            print(f"   ⭐ Edge Matematico:    {rep.mathematical_edge*100:+.1f}%")
             print(f"   🔬 Dettagli:          {rep.details}")
-        elif rep.passed and rep.verdict == "CROCE":
-            print(f"   🔴 ESITO: {rep.certification_label} [Verdetto: CROCE — ESCLUSA]")
-            print(f"   📉 Edge Calcolato:    {rep.mathematical_edge*100:+.1f}% (Fair Odd: @{rep.fair_odds:.2f})")
         else:
             print(f"   🔴 ESITO: BLOCCATO ALLA FONTE (Fase {rep.stage_failed})")
             print(f"   ⚠️  Motivo Blocco:    {rep.rejection_reason}")
             if c.sixth_sense_analysis:
                 print(f"   🧠 Sesto Senso:       {c.sixth_sense_analysis}")
-            if rep.mathematical_edge != 0.0:
-                print(
-                    f"   📉 Edge Calcolato:    {rep.mathematical_edge*100:+.1f}% "
-                    f"(Fair Odd: @{rep.fair_odds:.2f})"
-                )
 
     print("\n" + "=" * 85)
     print("📋 RIEPILOGO FINALE TICKET")
@@ -116,7 +107,7 @@ def run_ticket_audit(
 
     if not ticket_rep.passed:
         print(
-            f"🚨 TICKET BOCCIATO ({len(ticket_rep.excluded_legs)} selezioni scartate/CROCE o violazione protocolli):"
+            f"🚨 TICKET BOCCIATO ({len(ticket_rep.excluded_legs)} selezioni scartate o violazione protocolli):"
         )
         for reason in ticket_rep.rejection_reasons:
             print(f"   ❌ {reason}")

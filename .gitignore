@@ -36,6 +36,7 @@ CONVERSAZIONE_*.txt
 
 # Python cache / tooling
 .pytest_cache/
+.hypothesis/
 .mypy_cache/
 .ruff_cache/
 
@@ -67,6 +68,7 @@ reports/receipts/
 backup_*/
 reports/snai/_probe/
 
-# One-off HTML tickets / scratch
+# One-off HTML tickets / scratch / repo dumps
 ticket_*.html
 scratch/
+repomix-output.xml

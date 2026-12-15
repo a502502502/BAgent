@@ -185,3 +185,45 @@ def test_corner_lines_keep_over_and_record_the_side():
     assert total_corners.specialty_line == 8.5
     assert total_corners.specialty_scope == "TOTAL"
     assert any("Angoli" in tab for tab in market_tab_labels(total_corners))
+
+
+def test_netwin_downloader_decodes_winbet_short_labels():
+    """Regressione: NetwinOddsDownloader deve decodificare anche i label corti WINBET."""
+    from services.betting.netwin_odds_downloader import NetwinOddsDownloader
+
+    dl = NetwinOddsDownloader(headless=True)
+    base_payload = {
+        "avs": [
+            {
+                "p": 100,
+                "a": 200,
+                "ts": "20261215 20:45:00",
+                "dsl": {"IT": "Inter - Napoli"},
+                "scs": [
+                    {"d": "1X2", "h": 0, "eqs": [{"ce": 1, "q": 185}, {"ce": 2, "q": 340}, {"ce": 3, "q": 420}]},
+                    {"d": "1X", "h": 0, "eqs": [{"ce": 1, "q": 124}]},
+                    {"d": "X2", "h": 0, "eqs": [{"ce": 2, "q": 182}]},
+                    {"d": "12", "h": 0, "eqs": [{"ce": 2, "q": 128}]},
+                    {"d": "GG/NG", "h": 0, "eqs": [{"ce": 1, "q": 175}, {"ce": 2, "q": 195}]},
+                ],
+            }
+        ]
+    }
+    matches = dl.parse_torneo_centrale_payload(base_payload, tournament_label="Serie A")
+    assert len(matches) == 1
+    mk = matches[0]["markets"]
+    assert mk["DOPPIA_CHANCE"] == {"1X": 1.24, "X2": 1.82, "12": 1.28}
+    assert mk["GOL_NOGOL"] == {"Gol": 1.75, "NoGol": 1.95}
+
+    dl._merge_aggregate_markets(
+        matches,
+        {"avs": [{"p": 100, "a": 200, "scs": [{"d": "1X + U/O", "h": 150, "eqs": [{"ce": 2, "q": 158}]}]}]},
+        agg_id=452,
+    )
+    dl._merge_aggregate_markets(
+        matches,
+        {"avs": [{"p": 100, "a": 200, "scs": [{"d": "X O GG", "h": 0, "eqs": [{"ce": 1, "q": 146}]}]}]},
+        agg_id=460,
+    )
+    assert mk["COMBO"]["1X + Over 1.5"] == 1.58
+    assert mk["CHANCE_MIX"]["Chance Mix: X o Gol"] == 1.46

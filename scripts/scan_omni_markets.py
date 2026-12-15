@@ -63,15 +63,15 @@ def main():
     approved = [p for p in picks if p.is_approved]
     rejected = [p for p in picks if not p.is_approved]
 
-    print(f"\n🏆 I MERCATI PIÙ BILANCIATI & SICURI (Sweet Spot: Probabilità 75-88% | Quota 1.28-1.65 | Edge >= +5%):")
-    print(f"{'#':<3} {'Categoria':<18} {'Mercato / Selezione':<28} {'Quota':<7} {'Prob Reale':<12} {'Edge':<9} {'BSS Score':<10}")
-    print(f"{'-'*92}")
+    print(f"\n🏆 I MERCATI PIÙ BILANCIATI & SICURI (Sweet Spot: Probabilità 75-88% | Quota 1.28-1.65):")
+    print(f"{'#':<3} {'Categoria':<18} {'Mercato / Selezione':<28} {'Quota':<7} {'Prob Reale':<20} {'BSS Score':<10}")
+    print(f"{'-'*90}")
 
     for idx, p in enumerate(approved[:8], 1):
         print(
             f"{idx:<3} {p.market_category:<18} {p.market_name:<28} "
             f"@{p.bookmaker_odd:<6.2f} {p.real_probability*100:>5.1f}% (fair @{p.fair_odd:.2f})  "
-            f"{p.mathematical_edge*100:>+5.1f}%   {p.balanced_safety_score:>6.1f} ⭐"
+            f"{p.balanced_safety_score:>6.1f} ⭐"
         )
 
     print(f"\n❌ MERCATI BOCCIATI / TRAPPOLE SCARTATE ({len(rejected)} mercati eliminati dal filtro matematico):")

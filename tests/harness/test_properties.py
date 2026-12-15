@@ -40,8 +40,9 @@ def test_kelly_stake_stays_inside_the_eight_percent_cap(odds, probability, bankr
 
 @settings(max_examples=10, deadline=None)
 @given(st.floats(min_value=1.25, max_value=1.90, allow_nan=False, allow_infinity=False))
-def test_passed_edge_matches_probability_times_odds(odd):
+def test_passed_fair_odds_matches_probability_and_edge_abolished(odd):
     report = pipeline().validate_candidate(selection(bookmaker_odd=odd))
     if not report.passed:
         return
-    assert report.mathematical_edge == pytest.approx((report.real_probability * odd) - 1.0)
+    assert report.mathematical_edge == 0.0
+    assert report.fair_odds == pytest.approx(1.0 / max(0.001, report.real_probability))

@@ -12,7 +12,7 @@ Tennis abolito dal 22 settembre 2026. Solo calcio.
 | Principio | Sintesi |
 |-----------|---------|
 | Niente 1X2 rigido | Vietato 1 o 2 secco e combo tipo `1 + Over`. Preferire MultiGol tempi, Chance Mix, Over 0.5 entrambi i tempi, MultiGol aperti. |
-| Probabilità dai dati | Poisson / Dixon-Coles, xG da `data/bagent.db`. Edge = (prob × quota) − 1 è solo informativo. |
+| Probabilità dai dati | Poisson / Dixon-Coles, xG da `data/bagent.db`. Valutazione solo su probabilità reale e quota (nessun valore edge). |
 | Reality Gate | Rose, allenatori, giocatori solo da registry 2026/27 e feed ufficiali. Niente memoria. |
 | Certificato obbligatorio | Nessuna schedina “giocabile” senza `scripts/strict_validator.py`. |
 | Bankroll | Max 8% per ticket, 5–8% Kelly, max 15% sessione. Niente chasing. |
@@ -30,7 +30,7 @@ Dettaglio completo in `GEMINI.md`.
 | 75 | Certificato locale pre-emissione (`strict_validator`) |
 | 76 | Data e ora kickoff obbligatorie su ogni selezione |
 | 77 | Rettifica locale prima di pubblicare |
-| 78 | Unificazione certificato + avvisi (prob < 72%, edge < 4%) |
+| 78 | Unificazione certificato + avvisi (prob < 72%) |
 | 79 | Stream unico: `netwin_live_odds.json` + `bagent.db` |
 | 82 | Sblocco mercati tempi + abolizione 1X2 rigido |
 | 83 | Triangolazione Oddspedia + Forebet + BAgent |
@@ -54,7 +54,7 @@ Dettaglio completo in `GEMINI.md`.
 4. Scansione mercati (`scan_omni_markets` / engine correlati)
 5. Triangolazione OFP se disponibile (Regola 83)
 6. Reality Gate su rose / coach / props (85, 87, 88)
-7. `scripts/build_verified_ticket.py` / `scripts/run_today.py` → probabilità, edge, Kelly
+7. `scripts/build_verified_ticket.py` / `scripts/run_today.py` → probabilità, Kelly
 8. **`scripts/strict_validator.py`** → certificato (75, 76, 78)
 9. Pubblicazione solo se certificato; portfolio ortogonale (86)
 

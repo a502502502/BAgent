@@ -94,9 +94,8 @@ def test_strict_pipeline_labels_leg_below_72_percent_probability():
     assert rep.real_probability < 0.72
 
 
-def test_strict_pipeline_accepts_leg_meeting_both_edge_and_probability_floor():
+def test_strict_pipeline_accepts_leg_meeting_probability_floor_without_edge():
     pipeline = StrictTicketPipeline()
-    # xG 1.8 vs 1.6 su Over 1.5: P = 85.7% (>= 72%), quota 1.22 -> Edge = +4.6% (>= +4%)
     candidate = MarketCandidate(
         match_name="Home FC vs Away FC",
         tournament="UEFA Nations League",
@@ -113,12 +112,13 @@ def test_strict_pipeline_accepts_leg_meeting_both_edge_and_probability_floor():
     assert rep.passed
     assert rep.stage_failed is None
     assert rep.real_probability >= 0.72
-    assert rep.mathematical_edge >= 0.04
+    assert rep.mathematical_edge == 0.0
+    assert rep.verdict == "APPROVATO"
+    assert rep.certification_label == "CERTIFICATO"
 
 
-def test_strict_pipeline_negative_edge_is_warning_not_block():
+def test_strict_pipeline_no_edge_warning_on_compressed_odd():
     pipeline = StrictTicketPipeline()
-    # Quota compressa → edge negativo, ma il mercato resta approvabile
     candidate = MarketCandidate(
         match_name="Home FC vs Away FC",
         tournament="UEFA Nations League",
@@ -126,7 +126,7 @@ def test_strict_pipeline_negative_edge_is_warning_not_block():
         bookmaker_odd=1.05,
         xg_home=1.8,
         xg_away=1.6,
-        sixth_sense_analysis="Volume offensivo alto ma quota Netwin gia mangiata dall aggio.",
+        sixth_sense_analysis="Volume offensivo alto; nessun calcolo o warning basato su edge.",
         home_matches_played=3,
         away_matches_played=3,
         kickoff_time="2026-10-10 20:45 CEST",
@@ -134,9 +134,9 @@ def test_strict_pipeline_negative_edge_is_warning_not_block():
 
     rep = pipeline.validate_candidate(candidate)
     assert rep.passed
-    assert rep.mathematical_edge < 0.04
-    assert rep.edge_warning is not None
-    assert "AVVISO EDGE INFORMATIVO" in rep.edge_warning
+    assert rep.mathematical_edge == 0.0
+    assert rep.verdict == "APPROVATO"
+    assert rep.edge_warning is None or "EDGE" not in rep.edge_warning
 
 
 def test_strict_pipeline_gate_0_05_anti_time_travel():

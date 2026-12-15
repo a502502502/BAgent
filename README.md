@@ -18,10 +18,10 @@ It prioritises data (Poisson / Dixon-Coles, xG, certified rosters) over gut feel
   - 30% → props, gems and higher-odds satellites
 - **Strict bankroll rules** — max 8% per ticket, 5–8% fractional Kelly, max 15% session risk. No loss chasing.
 - **Reality Gate** — every player, coach and squad must be verified against the current 2026/27 season. Stale memory is forbidden.
-- **Edge is informative** — probabilities come from data, never from odds alone. Negative / low edge is a warning, not an automatic skip.
+- **No edge / EV gate** — probabilities come exclusively from data (Poisson / Dixon-Coles, xG). Selections are evaluated and ranked purely on real probability, odds (`statistical_score(p, q)`), and structural gates; edge has been completely removed from rules and reports.
 
 **Rules index:** [`docs/RULES.md`](docs/RULES.md)  
-**Full operational constraints:** `CLAUDE.md` and `.cursorrules`
+**Full operational constraints:** [`GEMINI.md`](GEMINI.md) and `.cursorrules`
 
 ---
 
@@ -73,11 +73,13 @@ python scripts/strict_validator.py --demo
 ## Key operational scripts
 
 - `scripts/strict_validator.py` — mandatory certificate before any ticket is considered playable
-- `scripts/build_verified_ticket.py` — full pipeline (roster → injuries → lineups → probability → edge → Kelly)
+- `scripts/build_verified_ticket.py` — full pipeline (roster → injuries → lineups → probability → Kelly)
+- `scripts/run_today.py` — daily end-to-end pipeline
+- `scripts/archive/` — archived historical/one-off scripts
 - Reality Gate & roster hygiene under `scripts/` and `services/football/`
 - Telegram daemon / alerts
 
-See [`docs/RULES.md`](docs/RULES.md) for the numbered rules index and `CLAUDE.md` for the full text.
+See [`docs/RULES.md`](docs/RULES.md) for the numbered rules index and [`GEMINI.md`](GEMINI.md) for the full text.
 
 ---
 

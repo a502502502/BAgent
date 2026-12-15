@@ -175,26 +175,26 @@ class NetwinOddsDownloader:
                     if q <= 1.01:
                         continue
 
-                    # 1. DC + Under/Over (agg 452)
+                    # 1. DC + Under/Over (agg 452) — supporta sia label estese sia corte WINBET
                     if agg_id == 452:
                         label = None
-                        if "DOPPIA CHANCE IN" in desc and "OUT" not in desc:
+                        if ("DOPPIA CHANCE IN" in desc and "OUT" not in desc) or desc.startswith("1X +"):
                             label = f"1X + Under {spread_str}" if ce == 1 else (f"1X + Over {spread_str}" if ce == 2 else None)
-                        elif "DOPPIA CHANCE OUT" in desc and "IN" not in desc:
+                        elif ("DOPPIA CHANCE OUT" in desc and "IN" not in desc) or desc.startswith("X2 +"):
                             label = f"X2 + Under {spread_str}" if ce == 1 else (f"X2 + Over {spread_str}" if ce == 2 else None)
-                        elif "DOPPIA CHANCE IN/OUT" in desc:
+                        elif "DOPPIA CHANCE IN/OUT" in desc or desc.startswith("12 +"):
                             label = f"12 + Under {spread_str}" if ce == 1 else (f"12 + Over {spread_str}" if ce == 2 else None)
                         if label:
                             m["markets"].setdefault("COMBO", {})[label] = q
 
-                    # 2. DC + MultiGol (agg 1477)
+                    # 2. DC + MultiGol (agg 1477) — supporta sia label estese sia corte WINBET
                     elif agg_id == 1477:
                         label = None
-                        if "DC IN" in desc and "OUT" not in desc and ce == 1:
+                        if (("DC IN" in desc and "OUT" not in desc) or desc.startswith("1X +")) and ce == 1:
                             label = f"1X + MultiGol {mg_range}"
-                        elif "DC OUT" in desc and "IN" not in desc and ce == 3:
+                        elif (("DC OUT" in desc and "IN" not in desc) or desc.startswith("X2 +")) and ce == 3:
                             label = f"X2 + MultiGol {mg_range}"
-                        elif "DC IN/OUT" in desc and ce == 1:
+                        elif ("DC IN/OUT" in desc or desc.startswith("12 +")) and ce == 1:
                             label = f"12 + MultiGol {mg_range}"
                         if label:
                             m["markets"].setdefault("COMBO", {})[label] = q
@@ -211,39 +211,39 @@ class NetwinOddsDownloader:
                         if prefix and spread_str:
                             m["markets"].setdefault("COMBO", {})[f"{prefix} {spread_str}"] = q
 
-                    # 5. DC + Gol/NoGol (agg 456)
+                    # 5. DC + Gol/NoGol (agg 456) — supporta sia label estese sia corte WINBET
                     elif agg_id == 456:
                         label = None
-                        if "DOPPIA CHANCE IN" in desc and "OUT" not in desc:
+                        if ("DOPPIA CHANCE IN" in desc and "OUT" not in desc) or desc.startswith("1X +"):
                             label = "1X + Gol" if ce == 1 else ("1X + NoGol" if ce == 2 else None)
-                        elif "DOPPIA CHANCE OUT" in desc and "IN" not in desc:
+                        elif ("DOPPIA CHANCE OUT" in desc and "IN" not in desc) or desc.startswith("X2 +"):
                             label = "X2 + Gol" if ce == 1 else ("X2 + NoGol" if ce == 2 else None)
-                        elif "DOPPIA CHANCE IN/OUT" in desc:
+                        elif "DOPPIA CHANCE IN/OUT" in desc or desc.startswith("12 +"):
                             label = "12 + Gol" if ce == 1 else ("12 + NoGol" if ce == 2 else None)
                         if label:
                             m["markets"].setdefault("COMBO", {})[label] = q
 
-                    # 6. Chance Mix 1X2 o Under/Over (agg 459)
+                    # 6. Chance Mix 1X2 o Under/Over (agg 459) — estese + corte WINBET
                     elif agg_id == 459 and ce == 1 and spread_str:
                         label = None
-                        if "1 O OVER" in desc: label = f"Chance Mix: 1 o Over {spread_str}"
-                        elif "X O OVER" in desc: label = f"Chance Mix: X o Over {spread_str}"
-                        elif "2 O OVER" in desc: label = f"Chance Mix: 2 o Over {spread_str}"
-                        elif "1 O UNDER" in desc: label = f"Chance Mix: 1 o Under {spread_str}"
-                        elif "X O UNDER" in desc: label = f"Chance Mix: X o Under {spread_str}"
-                        elif "2 O UNDER" in desc: label = f"Chance Mix: 2 o Under {spread_str}"
+                        if "1 O OVER" in desc or desc == "1 O OV": label = f"Chance Mix: 1 o Over {spread_str}"
+                        elif "X O OVER" in desc or desc == "X O OV": label = f"Chance Mix: X o Over {spread_str}"
+                        elif "2 O OVER" in desc or desc == "2 O OV": label = f"Chance Mix: 2 o Over {spread_str}"
+                        elif "1 O UNDER" in desc or desc == "1 O UN": label = f"Chance Mix: 1 o Under {spread_str}"
+                        elif "X O UNDER" in desc or desc == "X O UN": label = f"Chance Mix: X o Under {spread_str}"
+                        elif "2 O UNDER" in desc or desc == "2 O UN": label = f"Chance Mix: 2 o Under {spread_str}"
                         if label:
                             m["markets"].setdefault("CHANCE_MIX", {})[label] = q
 
-                    # 7. Chance Mix 1X2 o Gol/NoGol (agg 460)
+                    # 7. Chance Mix 1X2 o Gol/NoGol (agg 460) — estese + corte WINBET
                     elif agg_id == 460 and ce == 1:
                         label = None
-                        if "1 OR GOL" in desc: label = "Chance Mix: 1 o Gol"
-                        elif "X OR GOL" in desc: label = "Chance Mix: X o Gol"
-                        elif "2 OR GOL" in desc: label = "Chance Mix: 2 o Gol"
-                        elif "1 OR NOGOL" in desc: label = "Chance Mix: 1 o NoGol"
-                        elif "X OR NOGOL" in desc: label = "Chance Mix: X o NoGol"
-                        elif "2 OR NOGOL" in desc: label = "Chance Mix: 2 o NoGol"
+                        if "1 OR GOL" in desc or desc == "1 O GG": label = "Chance Mix: 1 o Gol"
+                        elif "X OR GOL" in desc or desc == "X O GG": label = "Chance Mix: X o Gol"
+                        elif "2 OR GOL" in desc or desc == "2 O GG": label = "Chance Mix: 2 o Gol"
+                        elif "1 OR NOGOL" in desc or desc == "1 O NG": label = "Chance Mix: 1 o NoGol"
+                        elif "X OR NOGOL" in desc or desc == "X O NG": label = "Chance Mix: X o NoGol"
+                        elif "2 OR NOGOL" in desc or desc == "2 O NG": label = "Chance Mix: 2 o NoGol"
                         if label:
                             m["markets"].setdefault("CHANCE_MIX", {})[label] = q
 
@@ -379,23 +379,32 @@ class NetwinOddsDownloader:
                         elif ce == 3: odds_1x2["2"] = q
                     match_data["markets"]["1X2"] = odds_1x2
 
-                # 2. DOPPIA CHANCE
-                elif "DOPPIA CHANCE IN" in desc and "OUT" not in desc:
+                # 2. DOPPIA CHANCE (label estese + label corte WINBET: 1X, X2, 12)
+                elif ("DOPPIA CHANCE IN" in desc and "OUT" not in desc) or desc == "1X":
                     for eq in eqs:
+                        q = round(eq.get("q", 0) / 100.0, 2)
+                        if q <= 1.01:
+                            continue
                         if eq.get("ce") == 1:
-                            match_data["markets"].setdefault("DOPPIA_CHANCE", {})["1X"] = round(eq.get("q", 0) / 100.0, 2)
-                        elif eq.get("ce") == 2:
-                            match_data["markets"].setdefault("DOPPIA_CHANCE", {})["X2"] = round(eq.get("q", 0) / 100.0, 2)
+                            match_data["markets"].setdefault("DOPPIA_CHANCE", {})["1X"] = q
+                        elif eq.get("ce") == 2 and desc != "1X":
+                            match_data["markets"].setdefault("DOPPIA_CHANCE", {})["X2"] = q
 
-                elif "DOPPIA CHANCE IN/OUT" in desc:
+                elif "DOPPIA CHANCE IN/OUT" in desc or desc == "12":
                     for eq in eqs:
-                        if eq.get("ce") == 2:
-                            match_data["markets"].setdefault("DOPPIA_CHANCE", {})["12"] = round(eq.get("q", 0) / 100.0, 2)
+                        q = round(eq.get("q", 0) / 100.0, 2)
+                        if eq.get("ce") == 2 and q > 1.01:
+                            match_data["markets"].setdefault("DOPPIA_CHANCE", {})["12"] = q
 
-                elif "DOPPIA CHANCE OUT" in desc:
+                elif "DOPPIA CHANCE OUT" in desc or desc == "X2":
                     for eq in eqs:
-                        if eq.get("ce") == 1 and "X2" not in match_data["markets"].get("DOPPIA_CHANCE", {}):
-                            match_data["markets"].setdefault("DOPPIA_CHANCE", {})["X2"] = round(eq.get("q", 0) / 100.0, 2)
+                        q = round(eq.get("q", 0) / 100.0, 2)
+                        if q <= 1.01:
+                            continue
+                        if (desc == "X2" and eq.get("ce") == 2) or (
+                            desc != "X2" and eq.get("ce") == 1 and "X2" not in match_data["markets"].get("DOPPIA_CHANCE", {})
+                        ):
+                            match_data["markets"].setdefault("DOPPIA_CHANCE", {})["X2"] = q
 
                 # 3. UNDER / OVER GOL
                 elif desc == "U/O" or "UNDER / OVER" in desc:
@@ -410,14 +419,14 @@ class NetwinOddsDownloader:
                     if uo_dict:
                         match_data["markets"].setdefault("UNDER_OVER", {})[spread_str] = uo_dict
 
-                # 4. GOL / NO GOL
-                elif "GOAL" in desc or "GOL" in desc:
+                # 4. GOL / NO GOL (estese + label corta WINBET: GG/NG)
+                elif "GOAL" in desc or "GOL" in desc or desc == "GG/NG":
                     gng_dict = {}
                     for eq in eqs:
                         ce = eq.get("ce")
                         q = round(eq.get("q", 0) / 100.0, 2)
-                        if ce == 1: gng_dict["Gol"] = q
-                        elif ce == 2: gng_dict["NoGol"] = q
+                        if ce == 1 and q > 1.01: gng_dict["Gol"] = q
+                        elif ce == 2 and q > 1.01: gng_dict["NoGol"] = q
                     if gng_dict:
                         match_data["markets"]["GOL_NOGOL"] = gng_dict
 

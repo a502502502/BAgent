@@ -127,9 +127,21 @@ class OnDemandMatchIngestor:
         if not raw_stats:
             return out
 
-        # Prendi solo la prima sezione (~SE÷Match / Incontro) per non sovrascrivere con 1°T/2°T
-        sections = raw_stats.split("~SE÷")
-        full_match_block = sections[1] if len(sections) > 1 else raw_stats
+        # Estrai esclusivamente la sezione Full-Time (SE÷Match / Incontro),
+        # gestendo sia il feed reale ("SE÷Match¬...") sia eventuali payload con "~SE÷Match¬...".
+        normalized = raw_stats.lstrip()
+        if normalized.startswith("SE÷"):
+            normalized = "~" + normalized
+        sections = [s for s in normalized.split("~SE÷") if s.strip()]
+        full_match_block = raw_stats
+        if sections:
+            matched_block = None
+            for sec in sections:
+                header = sec.split("¬", 1)[0].strip().lower()
+                if header in ("match", "incontro", "partita", "full time", "full-time", "finale"):
+                    matched_block = sec
+                    break
+            full_match_block = matched_block if matched_block is not None else sections[0]
 
         def _num(val: str, as_float: bool = False):
             cleaned = (val or "").replace("%", "").strip()

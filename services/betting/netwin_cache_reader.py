@@ -166,10 +166,10 @@ LEAGUE_BASELINES: dict[str, tuple[float, float]] = {
 }
 
 
-def tournament_baseline(tournament: str) -> tuple[float, float]:
+def tournament_baseline(tournament: str, db_path: Path | None = None) -> tuple[float, float]:
     """Spezza la media gol certificata del torneo in casa e trasferta."""
     key = (tournament or "").casefold().strip()
-    stored = _stored_league_baseline(key)
+    stored = _stored_league_baseline(key, db_path=db_path)
     if stored is not None:
         return stored
     hardcoded = _hardcoded_baseline(key)
@@ -228,14 +228,15 @@ def _hardcoded_baseline(key: str) -> tuple[float, float] | None:
     return max(hits)[1]
 
 
-def _stored_league_baseline(tournament: str) -> tuple[float, float] | None:
+def _stored_league_baseline(tournament: str, db_path: Path | None = None) -> tuple[float, float] | None:
     """Media gol casa/trasferta dello storico importato, quando la lega non ha una baseline fissa."""
-    if not tournament or not DB_PATH.exists():
+    target_db = db_path if db_path is not None else DB_PATH
+    if not tournament or not target_db.exists():
         return None
     token = next((fragment for needle, fragment in _STORED_LEAGUE_TOKENS if needle in tournament), "")
     if not token:
         return None
-    averages = _league_averages()
+    averages = _league_averages(target_db)
     best: tuple[int, float, float] | None = None
     for name, (home, away, count) in averages.items():
         if token not in name or count < 20:
@@ -247,15 +248,17 @@ def _stored_league_baseline(tournament: str) -> tuple[float, float] | None:
     return round(best[1], 3), round(best[2], 3)
 
 
-def _league_averages() -> dict[str, tuple[float, float, int]]:
+def _league_averages(db_path: Path = DB_PATH) -> dict[str, tuple[float, float, int]]:
     global _LEAGUE_AVERAGE_CACHE
-    if _LEAGUE_AVERAGE_CACHE is not None:
+    use_cache = (db_path == DB_PATH)
+    if use_cache and _LEAGUE_AVERAGE_CACHE is not None:
         return _LEAGUE_AVERAGE_CACHE
     found: dict[str, tuple[float, float, int]] = {}
     try:
-        conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     except sqlite3.Error:
-        _LEAGUE_AVERAGE_CACHE = found
+        if use_cache:
+            _LEAGUE_AVERAGE_CACHE = found
         return found
     try:
         rows = conn.execute(
@@ -273,7 +276,8 @@ def _league_averages() -> dict[str, tuple[float, float, int]]:
         found = {}
     finally:
         conn.close()
-    _LEAGUE_AVERAGE_CACHE = found
+    if use_cache:
+        _LEAGUE_AVERAGE_CACHE = found
     return found
 
 

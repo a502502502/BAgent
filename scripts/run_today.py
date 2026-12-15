@@ -425,9 +425,6 @@ def step5_build_candidates(
             if not prob or prob <= 0.0:
                 continue
 
-            edge = (prob * odd_val) - 1.0
-
-            # Edge è esclusivamente informativo: non filtra e non entra nei calcoli di ranking
             if prob < 0.68:
                 continue
 
@@ -466,12 +463,12 @@ def step5_build_candidates(
             if not audit_ok:
                 continue
 
-            # Pre-validazione singola selezione con StrictTicketPipeline (esclude anche verdetto CROCE)
+            # Pre-validazione singola selezione con StrictTicketPipeline
             val_rep = pipeline.validate_candidate(cand)
-            if not val_rep.passed or val_rep.verdict == "CROCE":
+            if not val_rep.passed:
                 continue
 
-            # Priorità esclusivamente statistica su probabilità reale e quota (zero impatto dell'edge)
+            # Priorità statistica su probabilità reale e quota
             score = statistical_score(prob, odd_val)
             candidates_pool.append((score, cand))
 
@@ -535,10 +532,9 @@ def step6_and_7_validate_and_save(
         approved_cands = [
             rep.candidate
             for rep in ticket_report.legs_reports
-            if rep.passed and rep.verdict in {"STELLA", "OCCHIO"}
+            if rep.passed
         ]
         joint_p = pipeline.ticket_joint_probability(approved_cands) or 0.0
-        ev = (joint_p * ticket_report.total_odds) - 1.0
 
         ticket_json_data = {
             "id": f"TICKET_OGGI_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
@@ -551,7 +547,6 @@ def step6_and_7_validate_and_save(
             "stake_percentage": round(ticket_report.stake_percentage, 1),
             "bankroll": bankroll,
             "joint_probability": round(joint_p * 100, 1),
-            "expected_value_pct": round(ev * 100, 1),
             "legs": [
                 {
                     "match": rep.candidate.match_name,
@@ -568,7 +563,6 @@ def step6_and_7_validate_and_save(
                     "xg_home": rep.candidate.xg_home,
                     "xg_away": rep.candidate.xg_away,
                     "p_real_pct": round(rep.real_probability * 100, 1) if rep.real_probability else None,
-                    "edge_pct": round(rep.mathematical_edge * 100, 1) if rep.mathematical_edge is not None else None,
                     "fair_odd": round(rep.fair_odds, 2) if rep.fair_odds else None,
                     "verdict": rep.verdict,
                     "certification_label": rep.certification_label,
@@ -576,7 +570,7 @@ def step6_and_7_validate_and_save(
                     "warnings": rep.edge_warning,
                 }
                 for rep in ticket_report.legs_reports
-                if rep.passed and rep.verdict in {"STELLA", "OCCHIO"}
+                if rep.passed
             ],
         }
 
@@ -587,7 +581,7 @@ def step6_and_7_validate_and_save(
         print(f"🎉 TICKET EMESSO CON ETICHETTA: {ticket_report.certification_label}")
         print(f"📁 Salvato in: {output_path}")
         print(f"• Quota: @{ticket_report.total_odds:.2f} | Stake consigliato: €{ticket_report.recommended_stake:.2f} | Vincita potenziale: €{ticket_report.potential_win:.2f}")
-        print(f"• Probabilità congiunta: {joint_p*100:.1f}% | EV: {ev*100:+.1f}%")
+        print(f"• Probabilità congiunta: {joint_p*100:.1f}%")
         print("=" * 78)
         return True
     else:

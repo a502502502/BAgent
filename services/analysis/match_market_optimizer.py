@@ -250,7 +250,7 @@ class MatchMarketOptimizer:
             if historic is not None:
                 chosen = (historic[0], historic[1], -0.05, "poisson-shrinkage", home_n, away_n)
             else:
-                base_home, base_away = tournament_baseline(match.tournament)
+                base_home, base_away = tournament_baseline(match.tournament, db_path=self.db_path)
                 chosen = (base_home, base_away, -0.05, "baseline", home_n, away_n)
         return self._guard_market_divergence(match, chosen)
 
@@ -415,7 +415,7 @@ class MatchMarketOptimizer:
         if implied is None:
             if not small:
                 return chosen
-            base_home, base_away = tournament_baseline(match.tournament)
+            base_home, base_away = tournament_baseline(match.tournament, db_path=self.db_path)
             tilted_home, tilted_away = _temper_total(base_home, base_away, match.odds_dict)
             logger.warning(
                 "Campione %s/%s sotto %s su %s e 1X2 assente: uso la media di lega",
@@ -439,7 +439,7 @@ class MatchMarketOptimizer:
         if trusted and gap <= MAX_1X2_GAP:
             return chosen
         if trusted:
-            base_home, base_away = tournament_baseline(match.tournament)
+            base_home, base_away = tournament_baseline(match.tournament, db_path=self.db_path)
             return (
                 0.5 * lam_home + 0.5 * base_home,
                 0.5 * lam_away + 0.5 * base_away,

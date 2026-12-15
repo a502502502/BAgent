@@ -268,14 +268,10 @@ def test_bug2_sixth_sense_analyzer_sanitizes_hallucinated_llm_summary():
 # BUG 3 — Quota totale esclude selezioni CROCE / scartate + FAIL hard
 # ---------------------------------------------------------------------------
 
-def test_bug3_croce_leg_excluded_from_total_odds_and_blocks_certification():
+def test_bug3_rejected_leg_excluded_from_total_odds_and_blocks_certification():
     """
-    Regressione esatta del caso 2026-12-01 (isolata su BUG 3):
-    - Leg 1 approvata @1.32 (edge +0.4%, OCCHIO)
-    - Leg 2 approvata @1.31 (edge +1.3%, OCCHIO)
-    - Leg 3 CROCE @1.53 (edge -0.3%, Inter vs Genoa Over 2.5)
-    La quota totale deve essere 1.32 * 1.31 = 1.73 (MAI 2.65),
-    la terza leg CROCE non tocca totale/vincita potenziale e il ticket fallisce hard.
+    Invariante quota totale: una selezione bocciata sui gate strutturali (es. 1X2 secco vietato)
+    non deve mai entrare nel prodotto della quota totale né nella vincita potenziale.
     """
     pipeline = StrictTicketPipeline()
 
@@ -305,12 +301,12 @@ def test_bug3_croce_leg_excluded_from_total_odds_and_blocks_certification():
         kickoff_time="2026-12-01 21:00 CET",
         sixth_sense_analysis="Analisi neutra basata su telemetria stagionale: ritmo alto nei primi 45 minuti.",
     )
-    leg3_croce = MarketCandidate(
+    leg3_blocked = MarketCandidate(
         match_name="Inter vs Genoa",
         tournament="Coppa Italia",
-        market_name="Over 2.5",
+        market_name="1",
         bookmaker_odd=1.53,
-        market_type="OVER_UNDER",
+        market_type="1X2",
         xg_home=2.29,
         xg_away=1.37,
         home_matches_played=12,
@@ -320,7 +316,7 @@ def test_bug3_croce_leg_excluded_from_total_odds_and_blocks_certification():
     )
 
     ticket_rep = pipeline.validate_ticket(
-        [leg1, leg2, leg3_croce],
+        [leg1, leg2, leg3_blocked],
         current_bankroll=37.32,
         proposed_stake=2.0,
     )
@@ -330,29 +326,17 @@ def test_bug3_croce_leg_excluded_from_total_odds_and_blocks_certification():
     assert ticket_rep.valid_selections == 2
     assert len(ticket_rep.excluded_legs) == 1
     assert ticket_rep.excluded_legs[0].candidate.match_name == "Inter vs Genoa"
-    assert ticket_rep.excluded_legs[0].verdict == "CROCE"
-    assert ticket_rep.excluded_legs[0].mathematical_edge < 0.0
+    assert ticket_rep.excluded_legs[0].verdict == "BOCCIATO"
 
     # Invariante quota totale: 1.32 * 1.31 = 1.7292 -> 1.73 (MAI 2.65!)
     assert ticket_rep.total_odds == pytest.approx(1.73, abs=0.01)
     assert ticket_rep.total_odds != pytest.approx(2.65, abs=0.01)
-    # Vincita potenziale basata solo sulle 2 selezioni valide (2.0 * 1.7292 = 3.46, MAI 5.30)
     assert ticket_rep.potential_win == pytest.approx(3.46, abs=0.01)
-    assert any("INVARIANTE CROCE" in r for r in ticket_rep.rejection_reasons)
 
 
-# ---------------------------------------------------------------------------
-# BUG 4 — Soglia edge configurabile per label dinamiche
-# ---------------------------------------------------------------------------
-
-def test_bug4_edge_threshold_prevents_certificato_label_on_noise_edges():
-    assert CERTIFICATION_MIN_EDGE == pytest.approx(0.04)
-    assert STAR_EDGE_THRESHOLD == pytest.approx(0.05)
-    assert NEGATIVE_EDGE_CUTOFF == pytest.approx(0.0)
-
+def test_bug4_edge_abolished_valid_legs_certified_on_probability_and_gates():
     pipeline = StrictTicketPipeline()
 
-    # Edge ~ +0.4% e +1.3%: dentro il rumore del modello -> MAI CERTIFICATO/TIER-1/VALUE
     leg1 = MarketCandidate(
         match_name="Losanna vs Grasshoppers",
         tournament="Coppa di Svizzera",
@@ -384,32 +368,22 @@ def test_bug4_edge_threshold_prevents_certificato_label_on_noise_edges():
     rep2 = pipeline.validate_candidate(leg2)
 
     assert rep1.passed and rep2.passed
-    assert 0.0 <= rep1.mathematical_edge < CERTIFICATION_MIN_EDGE
-    assert 0.0 <= rep2.mathematical_edge < CERTIFICATION_MIN_EDGE
-    assert rep1.certification_label == "LOW-RISK / NO-EDGE"
-    assert rep2.certification_label == "LOW-RISK / NO-EDGE"
-    for forbidden in ("CERTIFICATO", "TIER-1", "VALUE"):
-        assert forbidden not in rep1.certification_label
-        assert forbidden not in rep2.certification_label
+    assert rep1.mathematical_edge == 0.0
+    assert rep2.mathematical_edge == 0.0
+    assert rep1.verdict == "APPROVATO"
+    assert rep2.verdict == "APPROVATO"
+    assert rep1.certification_label == "CERTIFICATO"
+    assert rep2.certification_label == "CERTIFICATO"
 
     ticket_rep = pipeline.validate_ticket([leg1, leg2], current_bankroll=50.0, proposed_stake=2.0)
     assert ticket_rep.passed is True
     assert ticket_rep.total_odds == pytest.approx(1.73, abs=0.01)
-    assert ticket_rep.certification_label == "LOW-RISK / NO-EDGE"
+    assert ticket_rep.certification_label == "CERTIFICATO"
 
     formatted_ticket = format_ticket_report(ticket_rep)
-    assert "LOW-RISK / NO-EDGE" in formatted_ticket
-    assert "CERTIFICATO ED APPROVATO" not in formatted_ticket
-    assert "TIER-1" not in formatted_ticket
+    assert "CERTIFICATO" in formatted_ticket
+    assert "Edge Matematico" not in formatted_ticket
 
-    # Soglia configurabile: abbassando la soglia a 1.0%, leg2 (+1.3%) diventa CERTIFICATO VALUE mentre leg1 (+0.4%) resta NO-EDGE
-    custom_pipeline = StrictTicketPipeline(min_certification_edge=0.01)
-    rep1_custom = custom_pipeline.validate_candidate(leg1)
-    rep2_custom = custom_pipeline.validate_candidate(leg2)
-    assert rep1_custom.certification_label == "LOW-RISK / NO-EDGE"
-    assert rep2_custom.certification_label == "CERTIFICATO VALUE (TIER-1)"
-
-    # Edge reale sopra soglia (+4%): ottiene etichetta CERTIFICATO VALUE (TIER-1)
     value_leg = MarketCandidate(
         match_name="Home FC vs Away FC",
         tournament="Serie A",
@@ -423,9 +397,11 @@ def test_bug4_edge_threshold_prevents_certificato_label_on_noise_edges():
         sixth_sense_analysis="Analisi neutra basata su telemetria stagionale con alto volume di tiri.",
     )
     val_rep = pipeline.validate_candidate(value_leg)
-    assert val_rep.mathematical_edge >= CERTIFICATION_MIN_EDGE
-    assert val_rep.certification_label == "CERTIFICATO VALUE (TIER-1)"
-    assert "CERTIFICATO VALUE (TIER-1)" in format_report(val_rep)
+    assert val_rep.passed is True
+    assert val_rep.mathematical_edge == 0.0
+    assert val_rep.certification_label == "CERTIFICATO"
+    assert "CERTIFICATO" in format_report(val_rep)
+    assert "Edge Matematico" not in format_report(val_rep)
 
 
 # ---------------------------------------------------------------------------
@@ -556,21 +532,17 @@ def test_regression_ticket_oggi_20261201_is_no_longer_certified_at_2_65():
         proposed_stake=float(raw["recommended_stake"]),
     )
 
-    # La schedina di oggi NON può più essere certificata @2.65
+    # La schedina NON può essere certificata @2.65: Coventry-Ipswich resta bloccata sui gate di integrità
     assert report.passed is False
     assert report.certification_label == "BOCCIATO"
     assert report.total_odds != pytest.approx(2.65, abs=0.01)
-    # Solo Losanna vs Grasshoppers (@1.32) è strutturalmente valida con edge >= 0 (e resta LOW-RISK / NO-EDGE)
-    assert report.valid_selections == 1
-    assert report.total_odds == pytest.approx(1.32, abs=0.01)
-    assert len(report.excluded_legs) == 2
+    assert report.valid_selections == 2
+    assert report.total_odds == pytest.approx(2.02, abs=0.01)
+    assert len(report.excluded_legs) == 1
 
-    # Verifica che Inter-Genoa sia bloccata come CROCE e Coventry-Ipswich bloccata sui gate di integrità
     reasons_joined = "\n".join(report.rejection_reasons)
-    assert "INVARIANTE CROCE" in reasons_joined
     assert ("DATE_UNVERIFIED" in reasons_joined) or ("LEAGUE_MISMATCH" in reasons_joined)
 
-    # Losanna-Grasshoppers (edge +0.4%) riceve label LOW-RISK / NO-EDGE, mai CERTIFICATO/TIER-1
     losanna_rep = report.legs_reports[0]
     assert losanna_rep.passed is True
-    assert losanna_rep.certification_label == "LOW-RISK / NO-EDGE"
+    assert losanna_rep.certification_label == "CERTIFICATO"

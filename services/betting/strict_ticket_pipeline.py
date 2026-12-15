@@ -392,20 +392,13 @@ class StrictTicketPipeline:
             **kwargs,
         )
 
-    def classify_edge(self, edge: float) -> Tuple[str, str]:
+    def classify_edge(self, edge: float = 0.0) -> Tuple[str, str]:
         """
-        Determina dinamicamente `(verdict, certification_label)` dall'edge reale calcolato (BUG 4):
-        - edge < 0.0                          -> ('CROCE', 'ESCLUSO (EDGE NEGATIVO)')
-        - 0.0 <= edge < min_certification_edge -> ('OCCHIO', 'LOW-RISK / NO-EDGE')
-        - min_certification_edge <= edge < 5% -> ('OCCHIO', 'CERTIFICATO VALUE (TIER-1)')
-        - edge >= 5%                          -> ('STELLA', 'CERTIFICATO VALUE (TIER-1)')
+        Il valore edge è abolito dalle regole BAgent: ogni selezione che supera
+        i gate strutturali viene etichettata come ('APPROVATO', 'CERTIFICATO').
         """
-        if edge < self.NEGATIVE_EDGE_CUTOFF:
-            return "CROCE", "ESCLUSO (EDGE NEGATIVO)"
-        verdict = "STELLA" if edge >= self.STAR_EDGE_THRESHOLD else "OCCHIO"
-        if edge < self.min_certification_edge:
-            return verdict, "LOW-RISK / NO-EDGE"
-        return verdict, "CERTIFICATO VALUE (TIER-1)"
+        del edge
+        return "APPROVATO", "CERTIFICATO"
 
     @staticmethod
     def calculate_poisson(lmbda: float, k: int) -> float:
@@ -499,7 +492,7 @@ class StrictTicketPipeline:
 
     def calculate_joint_probability(self, candidate: MarketCandidate) -> Tuple[Optional[float], float, str]:
         """
-        Probabilità, fair odd ed edge dal motore quantitativo.
+        Probabilità e fair odd dal motore quantitativo (nessun calcolo edge).
         Ritorna p=None se mancano xG/corner o se il mercato non è mappato.
         """
         p_full = self._probability_from_model(candidate)
@@ -511,7 +504,6 @@ class StrictTicketPipeline:
 
         fair_odd = 1.0 / max(0.001, p_full)
         implied_prob = 1.0 / candidate.bookmaker_odd
-        edge = (p_full * candidate.bookmaker_odd) - 1.0
         attack = self._goal_lambdas(candidate)
         sense = ""
         if attack is not None and attack.notes:
@@ -522,10 +514,9 @@ class StrictTicketPipeline:
             )
         report = (
             f"Motore Dixon-Coles: P(Reale)={p_full*100:.1f}% (Fair Odd: @{fair_odd:.2f}). "
-            f"Quota bookmaker @{candidate.bookmaker_odd:.2f} richiede {implied_prob*100:.1f}%. "
-            f"Edge Matematico: {edge*100:+.1f}%.{sense}"
+            f"Quota bookmaker @{candidate.bookmaker_odd:.2f} (implicita {implied_prob*100:.1f}%).{sense}"
         )
-        return p_full, edge, report
+        return p_full, 0.0, report
 
     def ticket_joint_probability(self, candidates: List[MarketCandidate]) -> Optional[float]:
         """
@@ -1426,9 +1417,9 @@ class StrictTicketPipeline:
                 )
 
         # =====================================================================
-        # FASE 5 & 6: CALCOLO MATEMATICO ED EDGE REALE
+        # FASE 5 & 6: CALCOLO PROBABILITÀ REALE (EDGE ABOLITO)
         # =====================================================================
-        p_real, edge, math_report = self.calculate_joint_probability(candidate)
+        p_real, _, math_report = self.calculate_joint_probability(candidate)
         if p_real is None:
             return ValidationReport(
                 passed=False,
@@ -1445,54 +1436,24 @@ class StrictTicketPipeline:
             )
         fair_odd = 1.0 / max(0.001, p_real)
 
-        # =====================================================================
-        # FASE 6: VALUTAZIONE EDGE, VERDETTO E LABEL DINAMICA (BUG 4)
-        # =====================================================================
-        verdict, cert_label = self.classify_edge(edge)
-        edge_warning = None
-        if edge < self.min_certification_edge:
-            edge_warning = (
-                f"[AVVISO EDGE INFORMATIVO] Edge {edge*100:+.1f}% sotto +{self.min_certification_edge*100:.1f}% "
-                f"(etichetta: {cert_label}). Quota @{candidate.bookmaker_odd:.2f} vs fair @{fair_odd:.2f}."
-            )
-
+        verdict, cert_label = "APPROVATO", "CERTIFICATO"
+        info_warning = None
         if p_real < self.MIN_LEG_PROBABILITY_THRESHOLD:
-            probability_warning = (
+            info_warning = (
                 f"[AVVISO PROBABILITÀ INFORMATIVO] Probabilità reale {p_real*100:.1f}% sotto il 72%. "
                 f"La selezione resta prezzabile: la soglia è un'etichetta, non una bocciatura."
             )
-            edge_warning = f"{edge_warning} | {probability_warning}" if edge_warning else probability_warning
 
-        # =====================================================================
-        # GATE 6.5: NETWIN AGGIO SENTINEL (Informativo / Warning Only)
-        # =====================================================================
+        # Popolamento automatico quota Netwin reale se presente in cache (senza calcoli edge)
         netwin_odd = candidate.netwin_actual_odd
         if netwin_odd is None:
-            # Query automatica della cache quote reali Netwin
             cached_odd = self.netwin_checker.get_netwin_odd(candidate.match_name, candidate.market_name, fallback_odd=None)
             if cached_odd is not None:
-                netwin_odd = float(cached_odd)
-                candidate.netwin_actual_odd = netwin_odd
-
-        if netwin_odd is not None:
-            netwin_edge = (p_real * netwin_odd) - 1.0
-            if netwin_edge < self.min_certification_edge:
-                netwin_warn = (
-                    f"[AVVISO NETWIN AGGIO INFORMATIVO] Quota proposta @{candidate.bookmaker_odd:.2f} tagliata a @{netwin_odd:.2f} su Netwin. "
-                    f"Edge risultante: {netwin_edge*100:+.1f}%."
-                )
-                edge_warning = f"{edge_warning} | {netwin_warn}" if edge_warning else netwin_warn
-
-        # =====================================================================
-        # FASE 7: VALUTAZIONE STRUTTURALE DI MERCATO (Regola 45' rimossa)
-        # =====================================================================
-        # Rimossa la trappola anti-scadenza 45' su direttiva utente: i mercati
-        # 1° Tempo sono pienamente ammessi e prezzati matematicamente via Poisson.
+                candidate.netwin_actual_odd = float(cached_odd)
 
         if sample_warning:
-            edge_warning = f"{edge_warning} | {sample_warning}" if edge_warning else sample_warning
+            info_warning = f"{info_warning} | {sample_warning}" if info_warning else sample_warning
 
-        # Esito singolo candidato con verdetto e label dinamica sull'edge reale
         return ValidationReport(
             passed=True,
             candidate=candidate,
@@ -1500,10 +1461,10 @@ class StrictTicketPipeline:
             rejection_reason=None,
             real_probability=p_real,
             fair_odds=fair_odd,
-            mathematical_edge=edge,
+            mathematical_edge=0.0,
             details=math_report,
             sixth_sense_summary=candidate.sixth_sense_analysis,
-            edge_warning=edge_warning,
+            edge_warning=info_warning,
             verdict=verdict,
             certification_label=cert_label,
         )
@@ -1583,7 +1544,7 @@ class StrictTicketPipeline:
         elif len(candidates) < 1:
             rejection_reasons.append("[BLOCCATO] Nessuna selezione proposta nel ticket.")
 
-        # Validazione singole selezioni + Invariante BUG 3 (esclusione CROCE/scartate dal prodotto quota)
+        # Validazione singole selezioni (nessun filtro o esclusione basata su edge)
         for c in candidates:
             rep = self.validate_candidate(c)
             if not rep.passed:
@@ -1596,17 +1557,6 @@ class StrictTicketPipeline:
                 rejection_reasons.append(f"{c.match_name} ({c.market_name}): {rep.rejection_reason}")
                 continue
 
-            # BUG 3: Selezione con verdetto negativo (CROCE / edge < 0) esclusa dalla quota totale + FAIL hard
-            if rep.verdict == "CROCE" or rep.mathematical_edge < self.NEGATIVE_EDGE_CUTOFF:
-                legs_reports.append(rep)
-                excluded_legs.append(rep)
-                rejection_reasons.append(
-                    f"[BLOCCATO - INVARIANTE CROCE / EDGE NEGATIVO] {c.match_name} ({c.market_name}) "
-                    f"@ {c.bookmaker_odd:.2f} ha verdetto CROCE (edge {rep.mathematical_edge*100:+.1f}%) "
-                    f"ed è esclusa dal prodotto della quota totale. Impossibile certificare il ticket."
-                )
-                continue
-
             legs_reports.append(rep)
             approved_reports.append(rep)
             total_odds *= c.bookmaker_odd
@@ -1615,15 +1565,15 @@ class StrictTicketPipeline:
         if not approved_reports:
             total_odds = 0.0
 
-        # Verifica invariante esplicita BUG 3: nessuna selezione negativa/scartata può contribuire a total_odds
+        # Verifica invariante esplicita: nessuna selezione scartata può contribuire a total_odds
         expected_valid_odds = 1.0 if approved_reports else 0.0
         for rep in approved_reports:
             expected_valid_odds *= rep.candidate.bookmaker_odd
         if abs(total_odds - expected_valid_odds) > 1e-9 or any(
-            (not r.passed or r.verdict == "CROCE") for r in approved_reports
+            (not r.passed) for r in approved_reports
         ):
             rejection_reasons.append(
-                "[BLOCCATO - INVARIANTE QUOTA TOTALE] Rilevata contaminazione della quota totale da selezione esclusa/CROCE."
+                "[BLOCCATO - INVARIANTE QUOTA TOTALE] Rilevata contaminazione della quota totale da selezione esclusa."
             )
             total_odds = expected_valid_odds
 
@@ -1678,13 +1628,10 @@ class StrictTicketPipeline:
         rounded_total_odds = round(total_odds, 2)
         potential_win = round(chosen_stake * total_odds, 2) if approved_reports else 0.0
 
-        # BUG 4: Etichetta dinamica basata sull'edge reale delle selezioni approvate
         if not ticket_passed or not approved_reports:
             ticket_cert_label = "BOCCIATO"
-        elif all(r.mathematical_edge >= self.min_certification_edge for r in approved_reports):
-            ticket_cert_label = "CERTIFICATO VALUE (TIER-1)"
         else:
-            ticket_cert_label = "LOW-RISK / NO-EDGE"
+            ticket_cert_label = "CERTIFICATO"
 
         del enable_cloud_audit, strict_ai_block
 

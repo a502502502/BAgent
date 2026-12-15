@@ -200,7 +200,7 @@ def test_fail_closed_strict_mode_blocks_unverified_league_standings_and_date():
     )
     rep_valid = pipeline.validate_candidate(valid_cand)
     assert rep_valid.passed is True
-    assert rep_valid.certification_label == "CERTIFICATO VALUE (TIER-1)"
+    assert rep_valid.certification_label == "CERTIFICATO"
 
 
 # ---------------------------------------------------------------------------

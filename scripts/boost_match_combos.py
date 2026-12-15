@@ -187,13 +187,13 @@ def analyze_fixture_combos(
 
     print(f"\n🚀 TOP COMBINAZIONI VALORE / RADDOPPIO ({min_quota:.2f} – {max_quota:.2f}):")
     print("-" * 78)
-    print(f"{'#':<3} {'MERCATO / SELEZIONE':<25} {'QUOTA':<8} {'PROB':<7} {'EDGE':<8} {'RISCHIO':<8} {'NOTE TATTICHE'}")
+    print(f"{'#':<3} {'MERCATO / SELEZIONE':<25} {'QUOTA':<8} {'PROB':<7} {'RISCHIO':<8} {'NOTE TATTICHE'}")
     print("-" * 78)
 
     for idx, c in enumerate(combos[:8], 1):
         risk_badge = "🟢" if c.risk_level == "BASSO" else ("🟡" if c.risk_level == "MEDIO" else "🔴")
         print(
-            f"{idx:<3} {c.netwin_label:<25} @ {c.odd:<6.2f} {c.prob_pct:<7} {c.edge_pct:<8} {risk_badge} {c.risk_level:<6} {c.tactical_rationale[:35]}..."
+            f"{idx:<3} {c.netwin_label:<25} @ {c.odd:<6.2f} {c.prob_pct:<7} {risk_badge} {c.risk_level:<6} {c.tactical_rationale[:35]}..."
         )
 
     print("-" * 78)
@@ -205,7 +205,7 @@ def analyze_fixture_combos(
     if base_target > 1.0:
         boost_pct = ((best.odd - base_target) / base_target) * 100
         print(f"   ➔ Trasforma quota base {base_target:.2f} in {best.odd:.2f} (+{boost_pct:.1f}% di rendimento a parità di cassa)")
-    print(f"   ➔ Probabilità calcolata: {best.prob_pct} | Edge matematico: {best.edge_pct}")
+    print(f"   ➔ Probabilità calcolata: {best.prob_pct}")
     print(f"   ➔ Rationale: {best.tactical_rationale}")
     print("=" * 78 + "\n")
 
