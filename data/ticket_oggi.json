@@ -2,6 +2,12 @@
   "id": "TICKET_OVER_COPPE_20261215",
   "generated_at": "2026-12-15T16:15:02+00:00",
   "booking_code": "883757",
+  "booking_codes": {
+    "netwin": "883757",
+    "daznbet": "682707"
+  },
+  "daznbet_total_odds": 4.28,
+  "daznbet_potential_win": 8.56,
   "status": "CERTIFICATO",
   "validator": "scripts/strict_validator.py",
   "num_selections": 4,

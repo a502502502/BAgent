@@ -2,6 +2,12 @@
   "id": "TICKET_OVER_NONLEAGUE_UK_20261215",
   "generated_at": "2026-12-15T16:16:04+00:00",
   "booking_code": "063707",
+  "booking_codes": {
+    "netwin": "063707",
+    "daznbet": "283827"
+  },
+  "daznbet_total_odds": 4.81,
+  "daznbet_potential_win": 7.22,
   "status": "FUORI_PERIMETRO_SU_RICHIESTA_UTENTE",
   "validator": "scripts/strict_validator.py (BOCCIATO Gate 0 Regola #56 categorie inferiori)",
   "num_selections": 4,
