@@ -4642,5 +4642,96 @@
         "status": "PENDING"
       }
     ]
+  },
+  {
+    "ticket_id": "TICKET_03DIC_UZBEKISTAN_QUARTINA_700141",
+    "date_created": "2026-12-03T11:11:00+01:00",
+    "stake_eur": 20.0,
+    "total_odds": 4.1,
+    "potential_payout_eur": 82.0,
+    "actual_payout_eur": 82.0,
+    "profit_loss_eur": 62.0,
+    "status": "WON",
+    "booking_code": "700141",
+    "strategy": "UZBEKISTAN_QUARTINA_PROTETTA",
+    "legs": [
+      {
+        "match": "Navbahor - Kokand 1912",
+        "tournament": "Uzbekistan Superliga",
+        "market": "1 + Over 1.5",
+        "odds": 1.41,
+        "status": "WON"
+      },
+      {
+        "match": "Lokomotiv Tashkent - Buxoro",
+        "tournament": "Uzbekistan Superliga",
+        "market": "1X + Over 1.5",
+        "odds": 1.33,
+        "status": "WON"
+      },
+      {
+        "match": "Xorazm Fk Urganch - Fc Nasaf",
+        "tournament": "Uzbekistan Superliga",
+        "market": "X2 + Under 3.5",
+        "odds": 1.62,
+        "status": "WON"
+      },
+      {
+        "match": "Dinamo Samarcanda - Fk Termez Surkhon",
+        "tournament": "Uzbekistan Superliga",
+        "market": "1X + Under 4.5",
+        "odds": 1.35,
+        "status": "WON"
+      }
+    ]
+  },
+  {
+    "ticket_id": "TICKET_03DIC_UZBEKISTAN_INTEGRALE_513825",
+    "date_created": "2026-12-03T11:11:00+01:00",
+    "stake_eur": 10.0,
+    "total_odds": 9.32,
+    "potential_payout_eur": 93.2,
+    "actual_payout_eur": 93.2,
+    "profit_loss_eur": 83.2,
+    "status": "WON",
+    "booking_code": "513825",
+    "strategy": "UZBEKISTAN_INTEGRALE_QUOTA_ALTA",
+    "legs": [
+      {
+        "match": "Navbahor - Kokand 1912",
+        "tournament": "Uzbekistan Superliga",
+        "market": "1 + Over 1.5",
+        "odds": 1.41,
+        "status": "WON"
+      },
+      {
+        "match": "Lokomotiv Tashkent - Buxoro",
+        "tournament": "Uzbekistan Superliga",
+        "market": "1",
+        "odds": 1.48,
+        "status": "WON"
+      },
+      {
+        "match": "Xorazm Fk Urganch - Fc Nasaf",
+        "tournament": "Uzbekistan Superliga",
+        "market": "X2 + Under 3.5",
+        "odds": 1.62,
+        "status": "WON"
+      },
+      {
+        "match": "Dinamo Samarcanda - Fk Termez Surkhon",
+        "tournament": "Uzbekistan Superliga",
+        "market": "1X + Under 3.5",
+        "odds": 1.67,
+        "status": "WON"
+      },
+      {
+        "match": "Fc Bunyodkor - Qizilqum",
+        "tournament": "Uzbekistan Superliga",
+        "market": "Gol",
+        "odds": 1.65,
+        "status": "WON"
+      }
+    ]
   }
 ]
