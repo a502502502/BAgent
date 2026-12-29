@@ -190,6 +190,14 @@ class FlashscoreLiveEngine:
                     snap.home_yellow_cards = int(st.get("home_yellow") or 0)
                 if st.get("away_yellow") is not None:
                     snap.away_yellow_cards = int(st.get("away_yellow") or 0)
+                if st.get("home_red") is not None:
+                    snap.home_red_cards = max(snap.home_red_cards, int(st.get("home_red") or 0))
+                if st.get("away_red") is not None:
+                    snap.away_red_cards = max(snap.away_red_cards, int(st.get("away_red") or 0))
+                if st.get("home_fouls") is not None:
+                    snap.home_fouls = int(st.get("home_fouls") or 0)
+                if st.get("away_fouls") is not None:
+                    snap.away_fouls = int(st.get("away_fouls") or 0)
             return snap
 
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
@@ -230,6 +238,7 @@ class FlashscoreLiveEngine:
                     away_red_cards=_feed_int(row.get("away_red")) or 0,
                     ht_home_goals=ht_home,
                     ht_away_goals=ht_away,
+                    league=str(row.get("league") or ""),
                 )
             )
         return snapshots

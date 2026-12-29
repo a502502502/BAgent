@@ -175,6 +175,12 @@ class OnDemandMatchIngestor:
             elif "yellow card" in name or "cartellini gialli" in name:
                 out["home_yellow"] = _num(val_h)
                 out["away_yellow"] = _num(val_a)
+            elif "red card" in name or "cartellini rossi" in name:
+                out["home_red"] = _num(val_h)
+                out["away_red"] = _num(val_a)
+            elif name in ("fouls", "falli", "falli commessi"):
+                out["home_fouls"] = _num(val_h)
+                out["away_fouls"] = _num(val_a)
 
         return out
 
