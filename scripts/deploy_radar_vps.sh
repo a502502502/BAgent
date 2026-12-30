@@ -117,22 +117,30 @@ EOF"
 $SUDO systemctl daemon-reload
 $SUDO systemctl enable bagent-radar.service >/dev/null
 $SUDO systemctl restart bagent-radar.service
-sleep 2
+sleep 3
 
-echo "🌐 [6/6] Test connettività feed (Flashscore + Netwin) dall'IP del VPS..."
+echo "🌐 [6/6] Verifica servizio locale e connettività feed (Flashscore + Netwin)..."
 PUBLIC_IP="$(curl -s --max-time 5 https://api.ipify.org || echo 'IP_DEL_VPS')"
 
+if ! $SUDO systemctl is-active --quiet bagent-radar.service; then
+  echo ""
+  echo "❌ ERRORE: bagent-radar.service non è attivo! Ultimi log:"
+  $SUDO journalctl -u bagent-radar -n 30 --no-pager || true
+  exit 1
+fi
+
+LOCAL_DASH_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:${PORT_VAL}/" || echo '000')"
 FS_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 -H 'x-fsign: SW9D1eZo' 'https://global.flashscore.ninja/2/x/feed/f_1_0_2_it_1' || echo '000')"
-NW_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' 'https://www.netwin.it/scommesse-sportive/live' || echo '000')"
+NW_SUMMARY="$("$CURRENT_DIR/venv/bin/python" -c "from services.live.netwin_live_odds import NetwinLiveOddsProvider; p = NetwinLiveOddsProvider(); m = p.fetch_live_odds(force=True); print(f'{p.last_status} ({len(m)} match)')" 2>/dev/null || echo 'non disponibile')"
 
 echo ""
 echo "=============================================================================="
 echo "✅ BAgent Live Radar v2 ATTIVO 24/7 sul VPS!"
 echo "------------------------------------------------------------------------------"
 echo "   • IP Pubblico VPS : $PUBLIC_IP"
-echo "   • Dashboard Web   : http://${PUBLIC_IP}:${PORT_VAL}"
+echo "   • Dashboard Web   : http://${PUBLIC_IP}:${PORT_VAL}  (check locale HTTP $LOCAL_DASH_CODE)"
 echo "   • Flashscore feed : HTTP $FS_CODE $([ "$FS_CODE" = "200" ] && echo '(OK ✅)' || echo '(verifica log)')"
-echo "   • Netwin.it check : HTTP $NW_CODE $([ "$NW_CODE" = "200" ] && echo '(OK ✅ IP italiano accettato)' || echo '(filtrato — Radar usa comunque Flashscore + Delta 15m)')"
+echo "   • Netwin live API : $NW_SUMMARY"
 echo "------------------------------------------------------------------------------"
 echo "   • Stato servizio  : systemctl status bagent-radar --no-pager"
 echo "   • Log in diretta  : journalctl -u bagent-radar -f"

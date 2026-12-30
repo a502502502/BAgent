@@ -18,7 +18,10 @@ import re
 from dataclasses import dataclass, field, asdict
 from typing import Optional
 
-import anthropic
+try:
+    import anthropic  # type: ignore
+except ImportError:
+    anthropic = None  # type: ignore
 
 
 # ------------------------------------------------------------------
