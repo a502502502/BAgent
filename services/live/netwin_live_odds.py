@@ -26,8 +26,8 @@ DEFAULT_INPLAY_CACHE = ROOT / "data" / "netwin_inplay_cache.json"
 XSPORT_BASE = "https://www.netwin.it/XSportDatastore"
 XSPORT_REFERER = "https://www.netwin.it/xsportapp/xsport_desktop/"
 
-DEFAULT_MIN_LIVE_ODD = 1.35
-DEFAULT_MAX_LIVE_ODD = 2.10
+DEFAULT_MIN_LIVE_ODD = 1.50
+DEFAULT_MAX_LIVE_ODD = 2.30
 
 _SSL_CTX = ssl.create_default_context()
 _SSL_CTX.check_hostname = False
@@ -40,6 +40,32 @@ def _norm(text: str) -> str:
 
 
 @dataclass
+class NetwinLiveSelectionMeta:
+    """Metadati tecnici XSportDatastore per prenotazione 1-click live (`reserveTicket`)."""
+
+    pal: int
+    avv: int
+    bid: int
+    cid: int
+    tid: int
+    tourn_name: str
+    desc_event: str
+    ts: str
+    alias: str
+    is_live: bool
+    cs: int
+    h: int
+    ce: int
+    odd_int: int
+    desc_bet: str
+    desc_draw: str
+
+    @property
+    def odd_float(self) -> float:
+        return round(self.odd_int / 100.0, 2)
+
+
+@dataclass
 class NetwinLiveMatchOdds:
     match_name: str
     home_team: str
@@ -47,16 +73,18 @@ class NetwinLiveMatchOdds:
     suspended: bool = False
     markets: Dict[str, float] = field(default_factory=dict)
     source: str = "NETWIN"
+    selections: Dict[str, NetwinLiveSelectionMeta] = field(default_factory=dict)
 
 
 def parse_xsport_live_payload(payload: Any) -> Dict[str, NetwinLiveMatchOdds]:
     """Estrae quote live CALCIO (U/O, DC, GG/NG, Corner, Cartellini) da XSportDatastore.
 
     Supporta sia il formato live ufficiale `getMenuLiveGeneraleBatch` (`sps[id=1]/cts/tns/el`)
-    sia il formato legacy `avs`.
+    sia il formato legacy `avs`, salvando anche i metadati tecnici per `reserveTicket`.
     """
     out: Dict[str, NetwinLiveMatchOdds] = {}
-    events: List[Dict[str, Any]] = []
+    # Lista di tuple: (event_dict, category_id, tournament_id, tournament_name)
+    events: List[Tuple[Dict[str, Any], int, int, str]] = []
 
     # 1. Formato live ufficiale getMenuLiveGeneraleBatch / getMenuLiveGenerale:
     #    sps -> sport(id==1 CALCIO) -> cts -> tns -> el
@@ -71,12 +99,15 @@ def parse_xsport_live_payload(payload: Any) -> Dict[str, NetwinLiveMatchOdds]:
             for ct in sp.get("cts") or []:
                 if not isinstance(ct, dict):
                     continue
+                cid = int(ct.get("id") or 0)
                 for tn in ct.get("tns") or []:
                     if not isinstance(tn, dict):
                         continue
+                    tid = int(tn.get("id") or 0)
+                    tname = str((tn.get("dsl") or {}).get("IT") or "Calcio Live").strip()
                     for ev in tn.get("el") or []:
                         if isinstance(ev, dict):
-                            events.append(ev)
+                            events.append((ev, cid, tid, tname))
 
     # 2. Fallback formato legacy `avs` (e liste annidate)
     if not events:
@@ -86,14 +117,16 @@ def parse_xsport_live_payload(payload: Any) -> Dict[str, NetwinLiveMatchOdds]:
                     _collect_avs(item)
             elif isinstance(node, dict):
                 if isinstance(node.get("avs"), list):
-                    events.extend(x for x in node["avs"] if isinstance(x, dict))
+                    for x in node["avs"]:
+                        if isinstance(x, dict):
+                            events.append((x, int(x.get("idc") or 0), int(x.get("idt") or 0), "Calcio Live"))
                 for v in node.values():
                     if isinstance(v, (dict, list)):
                         _collect_avs(v)
 
         _collect_avs(payload)
 
-    for ev in events:
+    for ev, cid, tid, tname in events:
         dsl = ev.get("dsl") or {}
         raw_name = str(dsl.get("IT") or dsl.get("ORIGINAL_FROM_DB") or ev.get("descEvent") or "").strip()
         if not raw_name:
@@ -103,10 +136,40 @@ def parse_xsport_live_payload(payload: Any) -> Dict[str, NetwinLiveMatchOdds]:
         away = parts[1] if len(parts) == 2 else ""
         match_name = f"{home} vs {away}" if away else raw_name
 
+        pal = int(ev.get("p") or 0)
+        avv = int(ev.get("a") or 0)
+        bid = int(ev.get("bid") or 0)
+        ts = str(ev.get("ts") or "")
+        alias = str(ev.get("al") or "")
+        is_live = bool(ev.get("lv", True))
+
         # Stato sospensione evento
         suspended = bool(ev.get("sospeso") or ev.get("suspended") or str(ev.get("st") or "").upper() == "S")
         markets: Dict[str, float] = {}
+        selections: Dict[str, NetwinLiveSelectionMeta] = {}
         has_any_active_quote = False
+
+        def _store_market(mkt_key: str, q_val: float, scs_d: Dict[str, Any], eq_d: Dict[str, Any], q_int: int) -> None:
+            markets[mkt_key] = q_val
+            if pal > 0 and avv > 0:
+                selections[mkt_key] = NetwinLiveSelectionMeta(
+                    pal=pal,
+                    avv=avv,
+                    bid=bid,
+                    cid=cid,
+                    tid=tid,
+                    tourn_name=tname,
+                    desc_event=raw_name,
+                    ts=ts,
+                    alias=alias,
+                    is_live=is_live,
+                    cs=int(scs_d.get("cs") or 0),
+                    h=int(scs_d.get("h") or 0),
+                    ce=int(eq_d.get("ce") or 0),
+                    odd_int=q_int,
+                    desc_bet=str(scs_d.get("d") or "").strip(),
+                    desc_draw=str((eq_d.get("dsl") or {}).get("IT") or "").strip(),
+                )
 
         for scs in ev.get("scs") or []:
             if not isinstance(scs, dict):
@@ -138,45 +201,45 @@ def parse_xsport_live_payload(payload: Any) -> Dict[str, NetwinLiveMatchOdds]:
                 ):
                     spread = f"{h / 100.0:.1f}"
                     if ce == 1 or eq_lbl.startswith("UNDER"):
-                        markets[f"Under {spread} Gol"] = q
+                        _store_market(f"Under {spread} Gol", q, scs, eq, q_raw)
                     elif ce == 2 or eq_lbl.startswith("OVER"):
-                        markets[f"Over {spread} Gol"] = q
+                        _store_market(f"Over {spread} Gol", q, scs, eq, q_raw)
 
                 # Doppia Chance
                 elif "DOPPIA CHANCE" in desc or desc == "DC" or cs in (4, 15):
                     if eq_lbl == "1X" or (not eq_lbl and ce == 1):
-                        markets["1X Live"] = q
+                        _store_market("1X Live", q, scs, eq, q_raw)
                     elif eq_lbl == "12" or (not eq_lbl and ce == 2):
-                        markets["12 Live"] = q
+                        _store_market("12 Live", q, scs, eq, q_raw)
                     elif eq_lbl == "X2" or (not eq_lbl and ce == 3):
-                        markets["X2 Live"] = q
+                        _store_market("X2 Live", q, scs, eq, q_raw)
 
                 # Gol / NoGol
                 elif (cs in (18, 16, 20, 7990) or desc == "GG/NG" or "GOAL" in desc or "GOL/NOGOL" in desc) and h == 0:
                     if eq_lbl in ("GG", "GOL", "GOAL", "SI") or (not eq_lbl and ce == 1):
-                        markets["Gol (GG)"] = q
+                        _store_market("Gol (GG)", q, scs, eq, q_raw)
                     elif eq_lbl in ("NG", "NOGOL", "NOGOAL", "NO") or (not eq_lbl and ce == 2):
-                        markets["NoGol (NG)"] = q
+                        _store_market("NoGol (NG)", q, scs, eq, q_raw)
 
                 # Corner U/O
                 elif ("CORNER" in desc or "ANGOLI" in desc) and h > 0:
                     spread = f"{h / 100.0:.1f}"
                     if ce == 1 or eq_lbl.startswith("UNDER"):
-                        markets[f"Under {spread} Corner"] = q
+                        _store_market(f"Under {spread} Corner", q, scs, eq, q_raw)
                     elif ce == 2 or eq_lbl.startswith("OVER"):
-                        markets[f"Over {spread} Corner"] = q
+                        _store_market(f"Over {spread} Corner", q, scs, eq, q_raw)
 
                 # Cartellini U/O
                 elif ("CARTELL" in desc or "CARD" in desc) and h > 0:
                     spread = f"{h / 100.0:.1f}"
                     if ce == 1 or eq_lbl.startswith("UNDER"):
-                        markets[f"Under {spread} Cartellini"] = q
+                        _store_market(f"Under {spread} Cartellini", q, scs, eq, q_raw)
                     elif ce == 2 or eq_lbl.startswith("OVER"):
-                        markets[f"Over {spread} Cartellini"] = q
+                        _store_market(f"Over {spread} Cartellini", q, scs, eq, q_raw)
 
                 # MultiGol
                 elif "MULTIGOL" in desc and eq_lbl:
-                    markets[f"MultiGol {eq_lbl}"] = q
+                    _store_market(f"MultiGol {eq_lbl}", q, scs, eq, q_raw)
 
         key = _norm(match_name)
         if key:
@@ -186,6 +249,7 @@ def parse_xsport_live_payload(payload: Any) -> Dict[str, NetwinLiveMatchOdds]:
                 away_team=away,
                 suspended=suspended or (not has_any_active_quote),
                 markets=markets,
+                selections=selections,
             )
 
     return out
@@ -372,25 +436,176 @@ def find_match_live_odds(
     return None
 
 
-def _match_quote_for_market(label: str, markets: Dict[str, float]) -> Optional[float]:
+def _match_quote_and_key(label: str, markets: Dict[str, float]) -> Tuple[Optional[float], Optional[str]]:
     low = (label or "").lower()
     for mk, q in markets.items():
         ml = mk.lower()
         if ml == low or ml in low:
-            return q
+            return q, mk
     # Matching per pattern standard (Over/Under gol, 1X, X2, Gol)
     m_ou = re.search(r"(over|under)\s+(\d+\.\d+)", low)
     if m_ou and "corner" not in low and "cartellin" not in low:
         key = f"{m_ou.group(1).capitalize()} {m_ou.group(2)} Gol"
         if key in markets:
-            return markets[key]
+            return markets[key], key
     if low.startswith("1x") and "1X Live" in markets:
-        return markets["1X Live"]
+        return markets["1X Live"], "1X Live"
     if low.startswith("x2") and "X2 Live" in markets:
-        return markets["X2 Live"]
+        return markets["X2 Live"], "X2 Live"
     if ("gol (gg)" in low or low == "gol") and "Gol (GG)" in markets:
-        return markets["Gol (GG)"]
-    return None
+        return markets["Gol (GG)"], "Gol (GG)"
+    return None, None
+
+
+def _match_quote_for_market(label: str, markets: Dict[str, float]) -> Optional[float]:
+    q, _ = _match_quote_and_key(label, markets)
+    return q
+
+
+def build_live_reserve_payload(
+    meta: NetwinLiveSelectionMeta,
+    stake_eur: float = 6.0,
+    container: str = "multibets",
+    odd_variation: str = "ALL",
+) -> Dict[str, Any]:
+    """Costruisce il payload JSON canonico per `XSportDatastore/reserveTicket` su selezione live."""
+    stake = max(2.0, round(float(stake_eur), 2))
+    amount_cents = int(round(stake * 100))
+    odd_float = meta.odd_float
+    pot_win_cents = int(round(amount_cents * odd_float))
+    tourn_slug = re.sub(r"[^a-z0-9]+", "-", meta.tourn_name.lower()).strip("-") or "live"
+    ev_slug = re.sub(r"[^a-z0-9]+", "-", meta.desc_event.lower()).strip("-") or "match"
+
+    sel = {
+        "pal": int(meta.pal),
+        "avv": int(meta.avv),
+        "banker": False,
+        "descEvent": meta.desc_event,
+        "isLive": bool(meta.is_live),
+        "bets": [
+            {
+                "scomSogei": int(meta.cs),
+                "handicap": str(meta.h),
+                "draw": int(meta.ce),
+                "odd": str(meta.odd_int),
+                "legabile": True,
+                "combinationType": 0,
+                "amount": amount_cents if container == "single" else 0,
+                "printableAmount": f"{stake:.2f}" if container == "single" else "0.00",
+                "descBet": meta.desc_bet,
+                "descDraw": meta.desc_draw,
+                "potentialWinning": pot_win_cents if container == "single" else 0,
+                "stakeTaxedAmount": 0,
+                "stakeTaxedPotWin": 0,
+                "selectionTaxes": 0,
+            }
+        ],
+        "alias": meta.alias,
+        "descSport": "Calcio",
+        "descTournament": meta.tourn_name,
+        "sportId": 1,
+        "tournamentId": int(meta.tid),
+        "timestamp": meta.ts,
+        "matchData": {
+            "urlPath": f"calcio/{tourn_slug}/{ev_slug}_1_{meta.cid}_{meta.tid}_{meta.pal}_{meta.avv}",
+            "urlPathSeo": f"calcio/{tourn_slug}/{ev_slug}",
+            "urlPathSeoSettings": {"nf": True},
+            "isLive": bool(meta.is_live),
+            "sportRef": 1,
+            "categoryRef": int(meta.cid),
+            "tournamentRef": int(meta.tid),
+            "id": int(meta.bid),
+        },
+    }
+
+    return {
+        "selections": [sel],
+        "totalDraws": 1,
+        "userSystemSelections": {},
+        "calculatedSystemData": {},
+        "selectedContainer": container,
+        "potentialWinning": pot_win_cents,
+        "amountSystem": 0,
+        "originalSystemAmountDigited": 0,
+        "amountMulti": amount_cents if container == "multibets" else 0,
+        "amountSingle": amount_cents if container == "single" else 0,
+        "totalCombs": 1,
+        "betOnAll": 0,
+        "betOnAllEnabled": False,
+        "multipleBonus": None,
+        "multipleTaxedBonus": None,
+        "oddVariation": odd_variation,
+        "splitAmount": 0,
+        "printableSplitAmount": 0,
+        "printableAmountMulti": f"{stake:.2f}" if container == "multibets" else "0.00",
+        "printableAmountSingle": f"{stake:.2f}" if container == "single" else "0.00",
+        "printableAmountSystem": "0.00",
+        "printableBetOnAll": "0.00",
+        "minPotentialWinning": 0,
+        "maxPotentialWinning": 0,
+        "totalOdd": f"{odd_float:.2f}",
+        "totalTaxAmount": 0,
+        "bankedSelNumber": 0,
+        "stakeTaxedAmountSingle": 0,
+        "stakeTaxedAmountMulti": 0,
+        "stakeTaxedAmountSystem": 0,
+        "stakeTaxedPotentialWinning": 0,
+        "stakeTaxedMaxPotentialWinning": 0,
+        "stakeTaxedMinPotentialWinning": 0,
+        "vipSystemData": None,
+        "playabilityIssue": False,
+    }
+
+
+def reserve_live_selection(
+    meta: NetwinLiveSelectionMeta,
+    stake_eur: float = 6.0,
+    system_code: str = "EPLAY24",
+    timeout_sec: int = 4,
+) -> Tuple[Optional[str], str]:
+    """Genera un codice prenotazione Netwin 1-click (~0.3s, HTTP POST diretto senza browser).
+
+    Prova prima `multibets` + `oddVariation=ALL`, poi fallback automatico su `NEVER` e `single`.
+    Non solleva mai eccezioni: in caso di mercato sospeso/blocco geo ritorna `(None, motivo)`.
+    """
+    url = f"{XSPORT_BASE}/reserveTicket?systemCode={system_code}&lingua=IT&phoneNumber=&hash=&token="
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Referer": XSPORT_REFERER,
+        "Origin": "https://www.netwin.it",
+        "Content-Type": "application/json; charset=utf-8",
+        "Accept": "application/json, text/plain, */*",
+    }
+
+    last_err = "nessuna risposta"
+    attempts = (
+        ("multibets", "ALL"),
+        ("multibets", "NEVER"),
+        ("single", "ALL"),
+    )
+    for container, odd_var in attempts:
+        payload = build_live_reserve_payload(
+            meta, stake_eur=stake_eur, container=container, odd_variation=odd_var
+        )
+        body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, context=_SSL_CTX, timeout=timeout_sec) as r:
+                raw = r.read().decode("utf-8", errors="ignore")
+                data = json.loads(raw) if raw else {}
+                obj = data.get("object")
+                if isinstance(obj, dict) and obj.get("reservationCode"):
+                    return str(obj["reservationCode"]), f"OK ({container}/{odd_var})"
+                if isinstance(obj, str) and obj.strip():
+                    return obj.strip(), f"OK ({container}/{odd_var})"
+                last_err = f"code={data.get('code')} msg={data.get('description') or data.get('message') or raw[:120]}"
+        except urllib.error.HTTPError as he:
+            last_err = f"HTTP {he.code}"
+            if he.code == 403:
+                break
+        except Exception as exc:
+            last_err = str(exc)
+    return None, last_err
 
 
 def filter_alerts_by_live_odds_band(
@@ -399,13 +614,17 @@ def filter_alerts_by_live_odds_band(
     min_odd: float = DEFAULT_MIN_LIVE_ODD,
     max_odd: float = DEFAULT_MAX_LIVE_ODD,
     strict: bool = False,
+    auto_book: bool = False,
+    stake_eur: float = 6.0,
 ) -> Tuple[List[LiveRadarAlert], Dict[str, Optional[float]]]:
     """
     Aggancia le quote live reali Netwin agli alert e filtra la banda giocabile [min_odd, max_odd].
     - I trigger difensivi (HEDGE_LAST_SELECTION, DEAD_MATCH_STOP) passano sempre.
     - Se la partita risulta sospesa su Netwin, sopprime i trigger offensivi.
-    - Se un mercato ha quota reale trovata su Netwin < min_odd (es. 1.12) o > max_odd,
+    - Se un mercato ha quota reale trovata su Netwin < min_odd (es. 1.30) o > max_odd,
       quel mercato viene scartato; se nessun mercato resta in banda, l'alert viene scartato.
+    - Se `auto_book=True`, genera il codice prenotazione Netwin 1-click (~0.3s) per il
+      miglior mercato in banda e lo allega a `alert.booking_code`.
     """
     kept: List[LiveRadarAlert] = []
     primary_odds: Dict[str, Optional[float]] = {}
@@ -430,10 +649,11 @@ def filter_alerts_by_live_odds_band(
         in_band_markets: List[str] = []
         unpriced_markets: List[str] = []
         first_odd: Optional[float] = None
+        first_mkt_key: Optional[str] = None
         saw_priced_market = False
 
         for mkt in alert.recommended_markets:
-            q = _match_quote_for_market(mkt, match_odds.markets)
+            q, mk_key = _match_quote_and_key(mkt, match_odds.markets)
             if q is None:
                 unpriced_markets.append(mkt)
                 continue
@@ -442,15 +662,22 @@ def filter_alerts_by_live_odds_band(
                 in_band_markets.append(f"{mkt} @ {q:.2f} [NETWIN]")
                 if first_odd is None:
                     first_odd = q
+                    first_mkt_key = mk_key
 
         if in_band_markets:
             # Mercati in banda reale davanti, eventuali specialistici non quotati nel feed a seguire
             alert.recommended_markets = in_band_markets + ([] if strict else unpriced_markets)
+            if auto_book and first_mkt_key and first_mkt_key in match_odds.selections:
+                meta = match_odds.selections[first_mkt_key]
+                code, _ = reserve_live_selection(meta, stake_eur=stake_eur)
+                if code:
+                    alert.booking_code = code
+                    alert.booking_odd = first_odd
             kept.append(alert)
             primary_odds[aid] = first_odd
         elif not saw_priced_market and not strict:
             kept.append(alert)
             primary_odds[aid] = None
-        # Altrimenti: quote reali presenti ma tutte fuori banda (es. 1.12 o > 2.10) -> SCARTA!
+        # Altrimenti: quote reali presenti ma tutte fuori banda (es. < 1.50 o > 2.30) -> SCARTA!
 
     return kept, primary_odds

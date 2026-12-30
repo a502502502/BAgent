@@ -263,6 +263,7 @@ class RadarJournal:
             "home_team": home_team,
             "away_team": away_team,
             "league": alert.league,
+            "booking_code": alert.booking_code or "",
             "minute_at_alert": alert.minute,
             "score_at_alert": alert.current_score,
             "trigger_code": alert.trigger_code,

@@ -37,8 +37,8 @@ class RadarRuntimeState:
     all_leagues: bool = False
     strict_odds: bool = False
     bankroll_eur: float = 200.0
-    min_odd: float = 1.35
-    max_odd: float = 2.10
+    min_odd: float = 1.50
+    max_odd: float = 2.30
     cycle_count: int = 0
     last_scan_at: str = ""
     netwin_status: str = "non inizializzato"

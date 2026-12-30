@@ -138,6 +138,8 @@ class LiveRadarAlert:
     state_key: str = ""
     ticket_context: str = ""
     netwin_url: str = "https://www.netwin.it/scommesse/live"
+    booking_code: str = ""
+    booking_odd: Optional[float] = None
 
     def format_telegram_html(self, bankroll_eur: Optional[float] = None) -> str:
         stake_pct = min(MAX_LIVE_STAKE_PCT, max(0.01, self.recommended_stake_pct))
@@ -148,8 +150,12 @@ class LiveRadarAlert:
 
         markets_block = "\n".join(f"• <b>{_html_escape(m)}</b>" for m in self.recommended_markets)
         league_txt = f" ({_html_escape(self.league)})" if self.league else ""
+        booking_line = ""
+        if self.booking_code:
+            odd_str = f" @ {self.booking_odd:.2f}" if self.booking_odd else ""
+            booking_line = f"\n🎟️ <b>CODICE NETWIN: <code>{_html_escape(self.booking_code)}</code></b>{odd_str}"
         ticket_line = (
-            f"\n🎟️ <b>Ticket attivo:</b> {_html_escape(self.ticket_context)}"
+            f"\n🛡️ <b>Ticket attivo:</b> {_html_escape(self.ticket_context)}"
             if self.ticket_context
             else ""
         )
@@ -158,7 +164,8 @@ class LiveRadarAlert:
             f"⚽ <b>{_html_escape(self.match_name)}</b>{league_txt}\n"
             f"⏱ <b>{self.minute}'</b> | Punteggio: <b>{_html_escape(self.current_score)}</b>\n"
             f"📊 {_html_escape(self.metrics_summary)}\n\n"
-            f"🎯 <b>Mercati asimmetrici consigliati:</b>\n{markets_block}\n"
+            f"🎯 <b>Mercati asimmetrici consigliati:</b>\n{markets_block}"
+            f"{booking_line}\n"
             f"📈 Probabilità residua stimata: <b>{self.estimated_probability_pct:.1f}%</b>\n"
             f"💰 Stake live suggerito: <b>{stake_line}</b>\n"
             f"🧠 <i>{_html_escape(self.rationale)}</i>"
@@ -243,17 +250,35 @@ class RollingDeltaTracker:
 
 
 class AlertCooldownRegistry:
-    """Deduplica gli alert live: al massimo un invio per (partita, trigger, state_key)."""
+    """Deduplica gli alert live per (partita, trigger, state_key) e famiglia mercato (anti-doppioni)."""
 
-    def __init__(self):
+    def __init__(self, family_cooldown_minutes: int = 20):
         self._emitted: Set[Tuple[str, str, str]] = set()
+        self._family_last_minute: Dict[Tuple[str, str], int] = {}
+        self.family_cooldown_minutes = max(0, int(family_cooldown_minutes))
+
+    @staticmethod
+    def _family_for(alert: LiveRadarAlert) -> str:
+        if alert.trigger_code in ("HEDGE_LAST_SELECTION", "DEAD_MATCH_STOP"):
+            return f"DEFENSE::{alert.trigger_code}"
+        if alert.trigger_code == "CARD_TENSION":
+            return "CARDS"
+        return "GOALS"
 
     def should_emit(self, alert: LiveRadarAlert) -> bool:
         key = (alert.fixture_id, alert.trigger_code, alert.state_key)
-        return key not in self._emitted
+        if key in self._emitted:
+            return False
+        if self.family_cooldown_minutes > 0:
+            fam_key = (alert.fixture_id, self._family_for(alert))
+            last_min = self._family_last_minute.get(fam_key)
+            if last_min is not None and abs(int(alert.minute) - last_min) < self.family_cooldown_minutes:
+                return False
+        return True
 
     def mark_emitted(self, alert: LiveRadarAlert) -> None:
         self._emitted.add((alert.fixture_id, alert.trigger_code, alert.state_key))
+        self._family_last_minute[(alert.fixture_id, self._family_for(alert))] = int(alert.minute)
 
     def filter_new(self, alerts: List[LiveRadarAlert]) -> List[LiveRadarAlert]:
         fresh: List[LiveRadarAlert] = []
@@ -265,6 +290,7 @@ class AlertCooldownRegistry:
 
     def prune(self, active_fixture_ids: Set[str]) -> None:
         self._emitted = {k for k in self._emitted if k[0] in active_fixture_ids}
+        self._family_last_minute = {k: v for k, v in self._family_last_minute.items() if k[0] in active_fixture_ids}
 
 
 class LiveMomentumSniper:

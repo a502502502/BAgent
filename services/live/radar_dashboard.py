@@ -458,6 +458,7 @@ DASHBOARD_HTML = """<!doctype html>
             const stCls = st === "won" ? "won" : (st === "lost" ? "lost" : "pending");
             const fin = a.final_score ? ` → FT ${esc(a.final_score)}` : "";
             const oddTxt = a.live_odd ? ` · @${Number(a.live_odd).toFixed(2)}` : "";
+            const codeBadge = a.booking_code ? `<span class="badge hot">🎟️ ${esc(a.booking_code)}</span>` : "";
             return `
               <div class="card">
                 <div class="card-top">
@@ -466,6 +467,7 @@ DASHBOARD_HTML = """<!doctype html>
                 </div>
                 <div class="card-meta">${a.minute_at_alert}' (${esc(a.score_at_alert)}) · ${esc(a.league)} · Prob. ${Number(a.estimated_probability_pct || 0).toFixed(1)}%${oddTxt}</div>
                 <div class="card-mkts">
+                  ${codeBadge}
                   ${(a.recommended_markets || []).map(mk => `<span class="badge">${esc(mk)}</span>`).join("")}
                 </div>
               </div>

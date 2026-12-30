@@ -471,6 +471,10 @@ def test_netwin_get_menu_live_generale_batch_parser():
                                 "dsl": {"IT": "Premier League"},
                                 "el": [
                                     {
+                                        "p": 36532,
+                                        "a": 422,
+                                        "bid": 77314086,
+                                        "ts": "20261230 20:30:00",
                                         "dsl": {"IT": "Fulham - Arsenal"},
                                         "lv": True,
                                         "scs": [
@@ -527,5 +531,52 @@ def test_netwin_get_menu_live_generale_batch_parser():
     assert entry.suspended is False
     assert entry.markets["Over 2.5 Gol"] == 1.72
     assert entry.markets["X2 Live"] == 1.35
+    assert "Over 2.5 Gol" in entry.selections
+    meta = entry.selections["Over 2.5 Gol"]
+    assert meta.pal == 36532 and meta.avv == 422 and meta.cs == 7989 and meta.h == 250 and meta.ce == 2
+
+
+def test_live_booking_payload_and_anti_duplicate_filters():
+    from services.live.live_momentum_sniper import AlertCooldownRegistry, LiveRadarAlert
+    from services.live.netwin_live_odds import NetwinLiveSelectionMeta, build_live_reserve_payload
+
+    meta = NetwinLiveSelectionMeta(
+        pal=36532, avv=422, bid=77314086, cid=2, tid=17, tourn_name="Premier League",
+        desc_event="Fulham - Arsenal", ts="20261230 20:30:00", alias="", is_live=True,
+        cs=7989, h=250, ce=2, odd_int=172, desc_bet="U/O 2.5", desc_draw="OVER",
+    )
+    pl = build_live_reserve_payload(meta, stake_eur=6.0)
+    assert pl["selections"][0]["isLive"] is True
+    assert pl["selections"][0]["pal"] == 36532
+    assert pl["selections"][0]["bets"][0]["odd"] == "172"
+    assert pl["amountMulti"] == 600
+    assert pl["oddVariation"] == "ALL"
+
+    # Anti-doppione per famiglia (2 trigger gol sulla stessa partita entro 20' -> 2° bloccato, cartellini ammesso)
+    reg = AlertCooldownRegistry(family_cooldown_minutes=20)
+    a_xg = LiveRadarAlert(
+        fixture_id="m1", match_name="Hibernian vs St. Mirren", league="Premiership",
+        minute=66, current_score="1-0", trigger_code="XG_UNDERPERFORMANCE", title="xG",
+        urgency="⚡", recommended_markets=["Over 1.5 Gol"], estimated_probability_pct=74.0,
+        recommended_stake_pct=0.03, metrics_summary="x", rationale="y", booking_code="NW998877", booking_odd=1.65,
+    )
+    a_late = LiveRadarAlert(
+        fixture_id="m1", match_name="Hibernian vs St. Mirren", league="Premiership",
+        minute=68, current_score="1-0", trigger_code="LATE_PRESSURE_15M", title="Late",
+        urgency="🔥", recommended_markets=["Over 1.5 Gol"], estimated_probability_pct=83.0,
+        recommended_stake_pct=0.03, metrics_summary="x", rationale="y",
+    )
+    a_cards = LiveRadarAlert(
+        fixture_id="m1", match_name="Hibernian vs St. Mirren", league="Premiership",
+        minute=70, current_score="1-0", trigger_code="CARD_TENSION", title="Cards",
+        urgency="🟨", recommended_markets=["Over 5.5 Cartellini"], estimated_probability_pct=78.0,
+        recommended_stake_pct=0.02, metrics_summary="x", rationale="y",
+    )
+    assert len(reg.filter_new([a_xg])) == 1
+    assert len(reg.filter_new([a_late])) == 0  # Bloccato: stesso match, stessa famiglia GOALS entro 20'
+    assert len(reg.filter_new([a_cards])) == 1  # Ammesso: famiglia CARDS distinta
+    html = a_xg.format_telegram_html(bankroll_eur=200.0)
+    assert "CODICE NETWIN" in html and "NW998877" in html
+
 
 
