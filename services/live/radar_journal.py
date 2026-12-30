@@ -252,7 +252,7 @@ class RadarJournal:
         # I trigger difensivi (Hedge / Partita Morta) sono informativi, non pronostici da gradare
         initial_status = (
             "INFO"
-            if alert.trigger_code in ("HEDGE_LAST_SELECTION", "DEAD_MATCH_STOP")
+            if alert.trigger_code in ("HEDGE_LAST_SELECTION", "DEAD_MATCH_STOP", "LIVE_DOUBLE_PAIR")
             else "PENDING"
         )
         rec = {

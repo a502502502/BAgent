@@ -579,4 +579,75 @@ def test_live_booking_payload_and_anti_duplicate_filters():
     assert "CODICE NETWIN" in html and "NW998877" in html
 
 
+def test_live_double_pairer_5min_window_and_multi_payload():
+    from services.live.live_momentum_sniper import LiveRadarAlert
+    from services.live.netwin_live_odds import (
+        LiveDoublePairer,
+        NetwinLiveMatchOdds,
+        NetwinLiveSelectionMeta,
+        build_live_multi_reserve_payload,
+        _norm,
+    )
+
+    m1 = NetwinLiveSelectionMeta(
+        pal=36531, avv=101, bid=1, cid=2, tid=17, tourn_name="Premier League",
+        desc_event="Coventry - Brentford", ts="20261230 20:30:00", alias="", is_live=True,
+        cs=18, h=0, ce=1, odd_int=157, desc_bet="GG/NG", desc_draw="GG",
+    )
+    m2 = NetwinLiveSelectionMeta(
+        pal=36531, avv=202, bid=2, cid=9, tid=55, tourn_name="Premiership",
+        desc_event="Dundee Utd - Celtic", ts="20261230 20:45:00", alias="", is_live=True,
+        cs=18, h=0, ce=1, odd_int=160, desc_bet="GG/NG", desc_draw="GG",
+    )
+
+    pl = build_live_multi_reserve_payload([m1, m2], stake_eur=4.0)
+    assert pl["totalDraws"] == 2
+    assert pl["selectedContainer"] == "multibets"
+    assert pl["totalOdd"] == "2.51"
+    assert pl["amountMulti"] == 400
+    assert len(pl["selections"]) == 2
+
+    live_book = {
+        _norm("Coventry vs Brentford"): NetwinLiveMatchOdds(
+            match_name="Coventry vs Brentford", home_team="Coventry", away_team="Brentford",
+            markets={"Gol (GG)": 1.57}, selections={"Gol (GG)": m1},
+        ),
+        _norm("Dundee Utd vs Celtic"): NetwinLiveMatchOdds(
+            match_name="Dundee Utd vs Celtic", home_team="Dundee Utd", away_team="Celtic",
+            markets={"Gol (GG)": 1.60}, selections={"Gol (GG)": m2},
+        ),
+    }
+
+    a1 = LiveRadarAlert(
+        fixture_id="f1", match_name="Coventry vs Brentford", league="Premier League",
+        minute=22, current_score="0-1", trigger_code="EARLY_BREAKOUT", title="Gol",
+        urgency="⚡", recommended_markets=["Gol (GG) @ 1.57 [NETWIN]"], estimated_probability_pct=85.0,
+        recommended_stake_pct=0.03, metrics_summary="x", rationale="y",
+    )
+    a2 = LiveRadarAlert(
+        fixture_id="f2", match_name="Dundee Utd vs Celtic", league="Premiership",
+        minute=25, current_score="0-1", trigger_code="EARLY_BREAKOUT", title="Gol",
+        urgency="⚡", recommended_markets=["Gol (GG) @ 1.60 [NETWIN]"], estimated_probability_pct=84.0,
+        recommended_stake_pct=0.03, metrics_summary="x", rationale="y",
+    )
+
+    pairer = LiveDoublePairer(window_sec=300)
+    assert pairer.register_and_pair(
+        a1, "Coventry", "Brentford", "Gol (GG)", "Gol (GG)", m1, live_book, auto_book=False, now_ts=1000.0
+    ) is None
+    dbl = pairer.register_and_pair(
+        a2, "Dundee Utd", "Celtic", "Gol (GG)", "Gol (GG)", m2, live_book, auto_book=False, now_ts=1120.0
+    )
+    assert dbl is not None
+    assert dbl.trigger_code == "LIVE_DOUBLE_PAIR"
+    assert dbl.booking_odd == 2.51
+    assert dbl.recommended_stake_pct == 0.02
+    assert "Coventry vs Brentford" in dbl.match_name and "Dundee Utd vs Celtic" in dbl.match_name
+    # Non ri-emette la stessa coppia due volte
+    assert pairer.register_and_pair(
+        a2, "Dundee Utd", "Celtic", "Gol (GG)", "Gol (GG)", m2, live_book, auto_book=False, now_ts=1150.0
+    ) is None
+
+
+
 

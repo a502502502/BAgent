@@ -462,26 +462,23 @@ def _match_quote_for_market(label: str, markets: Dict[str, float]) -> Optional[f
     return q
 
 
-def build_live_reserve_payload(
+def _build_single_selection_dict(
     meta: NetwinLiveSelectionMeta,
-    stake_eur: float = 6.0,
-    container: str = "multibets",
-    odd_variation: str = "ALL",
+    stake: float,
+    amount_cents: int,
+    pot_win_cents: int,
+    container: str,
+    is_live_flag: Optional[bool] = None,
 ) -> Dict[str, Any]:
-    """Costruisce il payload JSON canonico per `XSportDatastore/reserveTicket` su selezione live."""
-    stake = max(2.0, round(float(stake_eur), 2))
-    amount_cents = int(round(stake * 100))
-    odd_float = meta.odd_float
-    pot_win_cents = int(round(amount_cents * odd_float))
+    live_bool = bool(meta.is_live if is_live_flag is None else is_live_flag)
     tourn_slug = re.sub(r"[^a-z0-9]+", "-", meta.tourn_name.lower()).strip("-") or "live"
     ev_slug = re.sub(r"[^a-z0-9]+", "-", meta.desc_event.lower()).strip("-") or "match"
-
-    sel = {
+    return {
         "pal": int(meta.pal),
         "avv": int(meta.avv),
         "banker": False,
         "descEvent": meta.desc_event,
-        "isLive": bool(meta.is_live),
+        "isLive": live_bool,
         "bets": [
             {
                 "scomSogei": int(meta.cs),
@@ -510,7 +507,7 @@ def build_live_reserve_payload(
             "urlPath": f"calcio/{tourn_slug}/{ev_slug}_1_{meta.cid}_{meta.tid}_{meta.pal}_{meta.avv}",
             "urlPathSeo": f"calcio/{tourn_slug}/{ev_slug}",
             "urlPathSeoSettings": {"nf": True},
-            "isLive": bool(meta.is_live),
+            "isLive": live_bool,
             "sportRef": 1,
             "categoryRef": int(meta.cid),
             "tournamentRef": int(meta.tid),
@@ -518,17 +515,45 @@ def build_live_reserve_payload(
         },
     }
 
+
+def build_live_multi_reserve_payload(
+    metas: List[NetwinLiveSelectionMeta],
+    stake_eur: float = 4.0,
+    container: str = "multibets",
+    odd_variation: str = "NEVER",
+    is_live_flag: Optional[bool] = None,
+) -> Dict[str, Any]:
+    """Costruisce il payload JSON canonico per `XSportDatastore/reserveTicket` su 1 o più selezioni live."""
+    if not metas:
+        raise ValueError("Almeno una selezione richiesta per reserveTicket")
+    stake = max(2.0, round(float(stake_eur), 2))
+    amount_cents = int(round(stake * 100))
+    total_odd = 1.0
+    for m in metas:
+        total_odd *= m.odd_float
+    total_odd_rounded = round(total_odd, 2)
+    pot_win_cents = int(round(amount_cents * total_odd_rounded))
+
+    eff_container = "multibets" if len(metas) > 1 else container
+    sels = [
+        _build_single_selection_dict(
+            m, stake=stake, amount_cents=amount_cents, pot_win_cents=pot_win_cents,
+            container=eff_container, is_live_flag=is_live_flag,
+        )
+        for m in metas
+    ]
+
     return {
-        "selections": [sel],
-        "totalDraws": 1,
+        "selections": sels,
+        "totalDraws": len(sels),
         "userSystemSelections": {},
         "calculatedSystemData": {},
-        "selectedContainer": container,
+        "selectedContainer": eff_container,
         "potentialWinning": pot_win_cents,
         "amountSystem": 0,
         "originalSystemAmountDigited": 0,
-        "amountMulti": amount_cents if container == "multibets" else 0,
-        "amountSingle": amount_cents if container == "single" else 0,
+        "amountMulti": amount_cents if eff_container == "multibets" else 0,
+        "amountSingle": amount_cents if eff_container == "single" else 0,
         "totalCombs": 1,
         "betOnAll": 0,
         "betOnAllEnabled": False,
@@ -537,13 +562,13 @@ def build_live_reserve_payload(
         "oddVariation": odd_variation,
         "splitAmount": 0,
         "printableSplitAmount": 0,
-        "printableAmountMulti": f"{stake:.2f}" if container == "multibets" else "0.00",
-        "printableAmountSingle": f"{stake:.2f}" if container == "single" else "0.00",
+        "printableAmountMulti": f"{stake:.2f}" if eff_container == "multibets" else "0.00",
+        "printableAmountSingle": f"{stake:.2f}" if eff_container == "single" else "0.00",
         "printableAmountSystem": "0.00",
         "printableBetOnAll": "0.00",
         "minPotentialWinning": 0,
         "maxPotentialWinning": 0,
-        "totalOdd": f"{odd_float:.2f}",
+        "totalOdd": f"{total_odd_rounded:.2f}",
         "totalTaxAmount": 0,
         "bankedSelNumber": 0,
         "stakeTaxedAmountSingle": 0,
@@ -557,17 +582,32 @@ def build_live_reserve_payload(
     }
 
 
-def reserve_live_selection(
+def build_live_reserve_payload(
     meta: NetwinLiveSelectionMeta,
     stake_eur: float = 6.0,
+    container: str = "multibets",
+    odd_variation: str = "ALL",
+) -> Dict[str, Any]:
+    """Costruisce il payload JSON canonico per `XSportDatastore/reserveTicket` su singola selezione live."""
+    return build_live_multi_reserve_payload(
+        [meta], stake_eur=stake_eur, container=container, odd_variation=odd_variation
+    )
+
+
+def reserve_live_multi_selection(
+    metas: List[NetwinLiveSelectionMeta],
+    stake_eur: float = 4.0,
     system_code: str = "WINBET",
     timeout_sec: int = 4,
-) -> Tuple[Optional[str], str]:
-    """Genera un codice prenotazione Netwin 1-click (~0.2s, HTTP POST diretto senza browser).
+) -> Tuple[Optional[str], float, str]:
+    """Genera un codice prenotazione Netwin 1-click per 1 o più selezioni live (~100-200 ms)."""
+    if not metas:
+        return None, 0.0, "nessuna selezione"
+    total_odd = 1.0
+    for m in metas:
+        total_odd *= m.odd_float
+    total_odd = round(total_odd, 2)
 
-    Usa `systemCode=WINBET` (verificato su Netwin.it) con fallback controllati su container/isLive.
-    Non solleva mai eccezioni: in caso di mercato sospeso/blocco geo ritorna `(None, motivo)`.
-    """
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
         "Referer": XSPORT_REFERER,
@@ -577,21 +617,18 @@ def reserve_live_selection(
 
     last_err = "nessuna risposta"
     sc_order = list(dict.fromkeys([system_code, "WINBET", "EPLAY24"]))
-    attempts = [
-        (sc_order[0], "multibets", "NEVER", True),
-        (sc_order[0], "single", "NEVER", True),
-        (sc_order[0], "multibets", "NEVER", False),
-    ]
+    attempts = [(sc_order[0], "multibets", "NEVER", True)]
+    if len(metas) == 1:
+        attempts.append((sc_order[0], "single", "NEVER", True))
+    attempts.append((sc_order[0], "multibets", "NEVER", False))
     if len(sc_order) > 1:
         attempts.append((sc_order[1], "multibets", "NEVER", True))
 
     for sc, container, odd_var, is_live_flag in attempts:
         url = f"{XSPORT_BASE}/reserveTicket?systemCode={sc}&lingua=IT&phoneNumber=&hash=&token="
-        payload = build_live_reserve_payload(
-            meta, stake_eur=stake_eur, container=container, odd_variation=odd_var
+        payload = build_live_multi_reserve_payload(
+            metas, stake_eur=stake_eur, container=container, odd_variation=odd_var, is_live_flag=is_live_flag
         )
-        payload["selections"][0]["isLive"] = is_live_flag
-        payload["selections"][0]["matchData"]["isLive"] = is_live_flag
         body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         req = urllib.request.Request(url, data=body, headers=headers, method="POST")
         try:
@@ -600,9 +637,9 @@ def reserve_live_selection(
                 data = json.loads(raw) if raw else {}
                 obj = data.get("object")
                 if isinstance(obj, dict) and obj.get("reservationCode"):
-                    return str(obj["reservationCode"]), f"OK ({sc}/{container}/live={is_live_flag})"
+                    return str(obj["reservationCode"]), total_odd, f"OK ({sc}/{container}/live={is_live_flag})"
                 if isinstance(obj, str) and obj.strip():
-                    return obj.strip(), f"OK ({sc}/{container}/live={is_live_flag})"
+                    return obj.strip(), total_odd, f"OK ({sc}/{container}/live={is_live_flag})"
                 last_err = f"{sc} code={data.get('code')} msg={data.get('description') or data.get('message') or raw[:160]}"
         except urllib.error.HTTPError as he:
             err_body = ""
@@ -615,7 +652,162 @@ def reserve_live_selection(
                 break
         except Exception as exc:
             last_err = str(exc)
-    return None, last_err
+    return None, total_odd, last_err
+
+
+def reserve_live_selection(
+    meta: NetwinLiveSelectionMeta,
+    stake_eur: float = 6.0,
+    system_code: str = "WINBET",
+    timeout_sec: int = 4,
+) -> Tuple[Optional[str], str]:
+    """Genera un codice prenotazione Netwin 1-click su singola selezione live (~100 ms)."""
+    code, _odd, detail = reserve_live_multi_selection(
+        [meta], stake_eur=stake_eur, system_code=system_code, timeout_sec=timeout_sec
+    )
+    return code, detail
+
+
+@dataclass
+class _LiveDoubleSlot:
+    fixture_id: str
+    match_name: str
+    home_team: str
+    away_team: str
+    league: str
+    minute: int
+    score: str
+    market_key: str
+    market_label: str
+    prob_pct: float
+    meta: NetwinLiveSelectionMeta
+    created_ts: float
+
+
+class LiveDoublePairer:
+    """Accoppia automaticamente 2 selezioni live di partite DIVERSE che scattano entro `window_sec` (default 5 min)
+    e genera un codice prenotazione Netwin per la Doppia Live (2 selezioni ortogonali, quota >= 2.25).
+    """
+
+    def __init__(self, window_sec: int = 300):
+        self.window_sec = max(60, int(window_sec))
+        self._recent: List[_LiveDoubleSlot] = []
+        self._emitted_pairs: set = set()
+
+    def register_and_pair(
+        self,
+        alert: LiveRadarAlert,
+        home_team: str,
+        away_team: str,
+        market_key: str,
+        market_label: str,
+        meta: NetwinLiveSelectionMeta,
+        live_book: Dict[str, NetwinLiveMatchOdds],
+        min_odd: float = DEFAULT_MIN_LIVE_ODD,
+        max_odd: float = DEFAULT_MAX_LIVE_ODD,
+        auto_book: bool = True,
+        stake_eur: float = 4.0,
+        now_ts: Optional[float] = None,
+    ) -> Optional[LiveRadarAlert]:
+        """Registra una selezione live valida e, se ne esiste un'altra di una partita diversa entro 5', emette la Doppia Live."""
+        now = time.time() if now_ts is None else float(now_ts)
+        self._recent = [s for s in self._recent if (now - s.created_ts) <= self.window_sec]
+
+        # Evita di tenere duplicati della stessa partita nello slot buffer
+        self._recent = [s for s in self._recent if s.fixture_id != alert.fixture_id]
+
+        current = _LiveDoubleSlot(
+            fixture_id=alert.fixture_id,
+            match_name=alert.match_name,
+            home_team=home_team,
+            away_team=away_team,
+            league=alert.league,
+            minute=alert.minute,
+            score=alert.current_score,
+            market_key=market_key,
+            market_label=market_label,
+            prob_pct=alert.estimated_probability_pct,
+            meta=meta,
+            created_ts=now,
+        )
+
+        # Cerca il miglior partner ortogonale (partita diversa, ancora live e quotato in banda sul book corrente)
+        best_partner: Optional[Tuple[_LiveDoubleSlot, NetwinLiveSelectionMeta]] = None
+        for prev in reversed(self._recent):
+            if prev.fixture_id == current.fixture_id:
+                continue
+            if prev.meta.pal == current.meta.pal and prev.meta.avv == current.meta.avv:
+                continue
+            pair_key = frozenset((prev.fixture_id, current.fixture_id))
+            if pair_key in self._emitted_pairs:
+                continue
+
+            # Ri-verifica quota freschissima dal live_book corrente (se presente)
+            fresh_meta = prev.meta
+            if live_book:
+                prev_odds = find_match_live_odds(prev.home_team, prev.away_team, live_book)
+                if prev_odds is None or prev_odds.suspended:
+                    continue
+                if prev.market_key not in prev_odds.selections:
+                    continue
+                fresh_meta = prev_odds.selections[prev.market_key]
+                if not (min_odd <= fresh_meta.odd_float <= max_odd):
+                    continue
+
+            best_partner = (prev, fresh_meta)
+            break
+
+        self._recent.append(current)
+        if best_partner is None:
+            return None
+
+        prev, fresh_meta1 = best_partner
+        pair_key = frozenset((prev.fixture_id, current.fixture_id))
+        self._emitted_pairs.add(pair_key)
+
+        total_odd = round(fresh_meta1.odd_float * current.meta.odd_float, 2)
+        combined_prob = round((prev.prob_pct / 100.0) * (current.prob_pct / 100.0) * 100.0, 1)
+
+        booking_code = ""
+        if auto_book:
+            code, booked_odd, _detail = reserve_live_multi_selection(
+                [fresh_meta1, current.meta], stake_eur=stake_eur
+            )
+            if code:
+                booking_code = code
+                total_odd = booked_odd
+
+        elapsed_min = max(0, int(round((now - prev.created_ts) / 60.0)))
+        timing_txt = "stesso ciclo" if elapsed_min == 0 else f"entro {elapsed_min} min"
+
+        return LiveRadarAlert(
+            fixture_id=f"DOUBLE::{min(prev.fixture_id, current.fixture_id)}::{max(prev.fixture_id, current.fixture_id)}",
+            match_name=f"{prev.match_name}  +  {current.match_name}",
+            league="DOPPIA LIVE (2 partite Tier-1)",
+            minute=current.minute,
+            current_score=f"{prev.score} / {current.score}",
+            trigger_code="LIVE_DOUBLE_PAIR",
+            title="DOPPIA LIVE CONGIUNTA (2 SELEZIONI)",
+            urgency="🎟️🔥 DOPPIA LIVE PRONTA",
+            recommended_markets=[
+                f"1) {prev.match_name} ({prev.minute}' · {prev.score}) -> {prev.market_label} @ {fresh_meta1.odd_float:.2f} [NETWIN]",
+                f"2) {current.match_name} ({current.minute}' · {current.score}) -> {current.market_label} @ {current.meta.odd_float:.2f} [NETWIN]",
+                f"Quota Totale Doppia: @ {total_odd:.2f}",
+            ],
+            estimated_probability_pct=combined_prob,
+            recommended_stake_pct=0.02,  # Max 2% bankroll sulla doppia live
+            metrics_summary=f"2 segnali live ortogonali ({timing_txt}) | Quota totale @{total_odd:.2f}",
+            rationale=(
+                f"Due segnali live indipendenti rilevati in contemporanea ({timing_txt}), "
+                f"entrambi verificati su Netwin con quota singola >= {min_odd:.2f} e probabilità >= 70%."
+            ),
+            state_key=f"{prev.fixture_id}_{current.fixture_id}",
+            booking_code=booking_code,
+            booking_odd=total_odd,
+        )
+
+    def prune(self, active_fixture_ids: set) -> None:
+        self._recent = [s for s in self._recent if s.fixture_id in active_fixture_ids]
 
 
 def filter_alerts_by_live_odds_band(

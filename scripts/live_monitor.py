@@ -56,6 +56,7 @@ from services.live.live_momentum_sniper import (
 from services.live.netwin_live_odds import (
     DEFAULT_MAX_LIVE_ODD,
     DEFAULT_MIN_LIVE_ODD,
+    LiveDoublePairer,
     NetwinLiveMatchOdds,
     NetwinLiveOddsProvider,
     _match_quote_and_key,
@@ -396,8 +397,9 @@ def scan_snapshots(
     min_prob_pct: float = 0.0,
     auto_book: bool = False,
     bankroll_eur: float = 200.0,
+    double_pairer: Optional[LiveDoublePairer] = None,
 ) -> List[LiveRadarAlert]:
-    """Processa gli snapshot live con Delta 15', 7 trigger tattici, Hedge/Partita Morta, filtro quote >= 1.50, Prob >= 70% e prenotazione Netwin 1-click."""
+    """Processa gli snapshot live con Delta 15', 7 trigger tattici, Hedge/Partita Morta, filtro quote >= 1.50, Prob >= 70%, Doppia Live e prenotazione Netwin 1-click."""
     active_ids: Set[str] = set()
     fresh_alerts: List[LiveRadarAlert] = []
     team_kw = _norm(team_filter)
@@ -456,9 +458,10 @@ def scan_snapshots(
         for alert in new_for_match:
             aid = f"{alert.fixture_id}::{alert.trigger_code}::{alert.state_key or alert.minute}"
             live_odd = odd_map.get(aid)
+            paired_double: Optional[LiveRadarAlert] = None
+
             if (
-                auto_book
-                and match_live_odds is not None
+                match_live_odds is not None
                 and match_live_odds.selections
                 and alert.trigger_code not in ("HEDGE_LAST_SELECTION", "DEAD_MATCH_STOP")
                 and alert.recommended_markets
@@ -466,11 +469,29 @@ def scan_snapshots(
                 base_mkt = alert.recommended_markets[0].split(" @ ")[0].strip()
                 q_found, mk_key = _match_quote_and_key(base_mkt, match_live_odds.markets)
                 if mk_key and mk_key in match_live_odds.selections and q_found is not None and min_odd <= q_found <= max_odd:
-                    stake_eur = max(2.0, round(bankroll_eur * min(0.03, max(0.01, alert.recommended_stake_pct)), 2))
-                    code, _ = reserve_live_selection(match_live_odds.selections[mk_key], stake_eur=stake_eur)
-                    if code:
-                        alert.booking_code = code
-                        alert.booking_odd = q_found
+                    meta = match_live_odds.selections[mk_key]
+                    if auto_book:
+                        stake_eur = max(2.0, round(bankroll_eur * min(0.03, max(0.01, alert.recommended_stake_pct)), 2))
+                        code, _ = reserve_live_selection(meta, stake_eur=stake_eur)
+                        if code:
+                            alert.booking_code = code
+                            alert.booking_odd = q_found
+
+                    if double_pairer is not None:
+                        dbl_stake = max(2.0, round(bankroll_eur * 0.02, 2))
+                        paired_double = double_pairer.register_and_pair(
+                            alert=alert,
+                            home_team=snap.home_team,
+                            away_team=snap.away_team,
+                            market_key=mk_key,
+                            market_label=base_mkt,
+                            meta=meta,
+                            live_book=live_odds_book or {},
+                            min_odd=min_odd,
+                            max_odd=max_odd,
+                            auto_book=auto_book,
+                            stake_eur=dbl_stake,
+                        )
 
             if journal is not None:
                 journal.record_alert(
@@ -481,8 +502,20 @@ def scan_snapshots(
                 )
             fresh_alerts.append(alert)
 
+            if paired_double is not None:
+                if journal is not None:
+                    journal.record_alert(
+                        paired_double,
+                        home_team="",
+                        away_team="",
+                        live_odd=paired_double.booking_odd,
+                    )
+                fresh_alerts.append(paired_double)
+
     delta_tracker.prune(active_ids)
     cooldown.prune(active_ids)
+    if double_pairer is not None:
+        double_pairer.prune(active_ids)
     return fresh_alerts
 
 
@@ -683,6 +716,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--min-prob", type=float, default=70.0, help="Probabilità minima stimata per alert offensivi (default 70.0%%).")
     parser.add_argument("--strict-odds", action="store_true", help="Emette alert solo con quota live Netwin certificata in banda.")
     parser.add_argument("--no-auto-book", action="store_true", help="Disabilita la generazione automatica del codice prenotazione Netwin.")
+    parser.add_argument("--double-window", type=int, default=300, help="Finestra in secondi per accoppiare 2 partite live in Doppia (default: 300s = 5 min).")
+    parser.add_argument("--no-live-double", action="store_true", help="Disabilita l'accoppiamento automatico in Doppia Live (2 partite).")
     parser.add_argument("--dashboard", action="store_true", help="Avvia la dashboard web live in background.")
     parser.add_argument("--port", type=int, default=8765, help="Porta della dashboard web (default: 8765).")
     parser.add_argument("--no-telegram", action="store_true", help="Disabilita invio e polling comandi Telegram.")
@@ -690,6 +725,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     send_tg = not args.no_telegram
     auto_book = not args.no_auto_book
+    live_double_on = not args.no_live_double
     if args.simulate:
         return run_simulation(args.bankroll, send_tg=send_tg, open_dashboard=args.dashboard, port=args.port)
 
@@ -698,6 +734,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     sniper = LiveMomentumSniper()
     ticket_guard = TicketLiveGuard()
     cooldown = AlertCooldownRegistry(family_cooldown_minutes=20)
+    double_pairer = LiveDoublePairer(window_sec=args.double_window) if live_double_on else None
     journal = RadarJournal()
     odds_provider = NetwinLiveOddsProvider()
     commander = TelegramRadarCommander(TELEGRAM_TOKEN if send_tg else "", TELEGRAM_CHAT_ID if send_tg else "")
@@ -723,7 +760,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     print("=" * 78)
     print(f"📡 BAgent Live Radar v2 ATTIVO — {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}")
     print(f"🌍 Scope: {scope_txt} | ⏱ Polling: {args.interval}s | 💰 Bankroll: {state.bankroll_eur:.0f} € (max 3%)")
-    print(f"🎯 Banda quote Netwin: {state.min_odd:.2f} – {state.max_odd:.2f} ({'STRICT' if state.strict_odds else 'soft'}) | Prob >= {args.min_prob:.0f}% | Auto-Book: {'ON' if auto_book else 'OFF'}")
+    print(f"🎯 Banda quote Netwin: {state.min_odd:.2f} – {state.max_odd:.2f} ({'STRICT' if state.strict_odds else 'soft'}) | Prob >= {args.min_prob:.0f}% | Auto-Book: {'ON' if auto_book else 'OFF'} | Doppia Live ({args.double_window // 60}m): {'ON' if live_double_on else 'OFF'}")
     print(f"📊 Favorite pre-match: {len(prematch_favs)} | 🎟️ Ticket attivi: {len(active_tickets)}")
     print(f"📲 Telegram: {'ATTIVO (+ comandi /status /live /stats /mute)' if (send_tg and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID) else 'OFF (solo console)'}")
     if dashboard_srv is not None:
@@ -735,7 +772,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"📡 <b>BAgent Live Radar v2 ATTIVO</b>\n"
             f"🌍 Scope: {scope_txt}\n"
             f"⏱ Polling ogni {args.interval}s | Delta 15' | Banda Netwin {state.min_odd:.2f}-{state.max_odd:.2f} | Prob ≥ {args.min_prob:.0f}%\n"
-            f"🎟️ Auto-Prenotazione Netwin: <b>{'ATTIVA' if auto_book else 'OFF'}</b>\n"
+            f"🎟️ Auto-Prenotazione Netwin: <b>{'ATTIVA' if auto_book else 'OFF'}</b> | Doppia Live (finestra {args.double_window // 60} min): <b>{'ATTIVA' if live_double_on else 'OFF'}</b>\n"
             f"💰 Bankroll: {state.bankroll_eur:.0f} € (max 3% = {state.bankroll_eur * 0.03:.2f} €)\n"
             f"🤖 Comandi: <code>/status</code> <code>/live</code> <code>/stats</code> <code>/mute</code> <code>/all</code> <code>/perimeter</code>"
         )
@@ -783,7 +820,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             live_book = odds_provider.fetch_live_book()
             state.netwin_status = odds_provider.last_status
 
-            # 6. Scansione completa (Delta 15' + 7 trigger + Hedge/Partita Morta + Filtro >=1.50 & >=70% + Auto-Book + Diario)
+            # 6. Scansione completa (Delta 15' + 7 trigger + Hedge/Partita Morta + Filtro >=1.50 & >=70% + Auto-Book + Doppia Live + Diario)
             active_tickets = load_active_tickets()
             ticket_labels = load_active_ticket_labels()
             alerts = scan_snapshots(
@@ -805,6 +842,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 min_prob_pct=args.min_prob,
                 auto_book=auto_book,
                 bankroll_eur=state.bankroll_eur,
+                double_pairer=double_pairer,
             )
 
             # 7. Aggiorna stato per Telegram /live e Dashboard Web
