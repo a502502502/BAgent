@@ -119,13 +119,18 @@ class TelegramRadarCommander:
         self.chat_id = str(chat_id or "").strip()
         self.offset_path = Path(offset_path)
         self._sender = sender
+        self._bot_id: str = self.token.split(":", 1)[0] if ":" in self.token else ""
         self._last_update_id: int = self._load_offset()
 
     def _load_offset(self) -> int:
         if not self.offset_path.exists():
             return 0
         try:
-            return int(json.loads(self.offset_path.read_text(encoding="utf-8")).get("last_update_id", 0))
+            data = json.loads(self.offset_path.read_text(encoding="utf-8"))
+            saved_bot = str(data.get("bot_id") or "")
+            if self._bot_id and saved_bot and saved_bot != self._bot_id:
+                return 0
+            return int(data.get("last_update_id", 0))
         except Exception:
             return 0
 
@@ -133,7 +138,7 @@ class TelegramRadarCommander:
         try:
             self.offset_path.parent.mkdir(parents=True, exist_ok=True)
             self.offset_path.write_text(
-                json.dumps({"last_update_id": self._last_update_id}),
+                json.dumps({"bot_id": self._bot_id, "last_update_id": self._last_update_id}),
                 encoding="utf-8",
             )
         except Exception:
@@ -159,6 +164,11 @@ class TelegramRadarCommander:
         except Exception:
             return False
 
+    _KNOWN_BARE_COMMANDS = {
+        "status", "live", "stats", "mute", "unmute",
+        "all", "perimeter", "bankroll", "help", "start",
+    }
+
     def poll_and_handle(self, state: RadarRuntimeState, journal: RadarJournal) -> int:
         """Legge eventuali nuovi comandi Telegram (timeout=0) e risponde subito."""
         if not self.token or not self.chat_id:
@@ -183,11 +193,18 @@ class TelegramRadarCommander:
             msg = upd.get("message") or {}
             chat = str((msg.get("chat") or {}).get("id") or "")
             text = str(msg.get("text") or "").strip()
-            if not text.startswith("/") or (self.chat_id and chat != self.chat_id):
+            if not text or (self.chat_id and chat != self.chat_id):
                 continue
+            first_word = text.split()[0].lower().split("@")[0]
+            if not text.startswith("/"):
+                if first_word in self._KNOWN_BARE_COMMANDS:
+                    text = "/" + text
+                else:
+                    continue
             reply = self.handle_command(text, state, journal)
             if reply:
-                self.send(reply)
+                ok = self.send(reply)
+                print(f"[TG] Comando '{text}' -> risposta {'OK' if ok else 'FALLITA'}")
                 handled += 1
 
         if updates:
@@ -198,6 +215,8 @@ class TelegramRadarCommander:
         """Interpreta ed esegue un comando Telegram, restituendo la risposta HTML."""
         parts = text.strip().split()
         cmd = parts[0].lower().split("@")[0]
+        if not cmd.startswith("/"):
+            cmd = "/" + cmd
 
         if cmd == "/status":
             scope = "TUTTI I CAMPIONATI" if state.all_leagues else "PERIMETRO BAGENT (Tier-1)"

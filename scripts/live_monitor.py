@@ -782,7 +782,14 @@ def main(argv: Optional[List[str]] = None) -> int:
 
             if args.once:
                 break
-            time.sleep(max(15, args.interval))
+            wait_total = max(15, args.interval)
+            deadline = time.time() + wait_total
+            while time.time() < deadline:
+                if send_tg and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+                    commander.poll_and_handle(state, journal)
+                remaining = deadline - time.time()
+                if remaining > 0:
+                    time.sleep(min(2.0, remaining))
     finally:
         if dashboard_srv is not None:
             dashboard_srv.shutdown()
