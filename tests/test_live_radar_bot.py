@@ -186,7 +186,13 @@ def test_cooldown_and_perimeter_and_stats_parser():
     cooldown = AlertCooldownRegistry()
 
     assert is_perimeter_league("Inghilterra: Premier League")
+    assert is_perimeter_league("ENGLAND: Premier League")
     assert is_perimeter_league("Portogallo: Liga Portugal")
+    assert is_perimeter_league("SCOTLAND: Premiership")
+    assert not is_perimeter_league("UGANDA: Premier League")
+    assert not is_perimeter_league("JAMAICA: Premier League")
+    assert not is_perimeter_league("PORTUGAL: Liga Portugal 2")
+    assert not is_perimeter_league("NORTHERN IRELAND: NIFL Premiership")
     assert not is_perimeter_league("Inghilterra: Championship")
     assert not is_perimeter_league("UAE: Pro League")
     assert not is_perimeter_league("Italia: Serie A Femminile")

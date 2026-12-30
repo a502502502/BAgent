@@ -124,6 +124,45 @@ PERIMETER_LEAGUE_KEYWORDS: Tuple[str, ...] = (
     "coupe de france",
 )
 
+PERIMETER_ALLOWED_COUNTRIES: Tuple[str, ...] = (
+    "england", "inghilterra",
+    "italy", "italia",
+    "spain", "spagna",
+    "germany", "germania",
+    "france", "francia",
+    "portugal", "portogallo",
+    "netherlands", "olanda", "paesi bassi",
+    "scotland", "scozia",
+    "belgium", "belgio",
+    "denmark", "danimarca",
+    "norway", "norvegia",
+    "sweden", "svezia",
+    "greece", "grecia",
+    "turkey", "turchia", "turkiye",
+    "switzerland", "svizzera",
+    "austria",
+    "poland", "polonia",
+    "croatia", "croazia",
+    "serbia",
+    "czech republic", "czechia", "repubblica ceca", "cechia",
+    "romania",
+    "hungary", "ungheria",
+    "ukraine", "ucraina",
+    "usa", "stati uniti",
+    "mexico", "messico",
+    "japan", "giappone",
+    "brazil", "brasile",
+    "argentina",
+    "colombia",
+    "uruguay",
+    "chile", "cile",
+    "peru",
+    "ecuador",
+    "paraguay",
+    "europe", "europa",
+    "south america", "sudamerica",
+)
+
 PERIMETER_EXCLUDED_KEYWORDS: Tuple[str, ...] = (
     "women",
     "femmin",
@@ -141,13 +180,19 @@ PERIMETER_EXCLUDED_KEYWORDS: Tuple[str, ...] = (
     "serie b",
     "serie c",
     "serie d",
-    "2. bundesliga",
+    "2 bundesliga",
     "ligue 2",
+    "laliga 2",
+    "la liga 2",
+    "liga portugal 2",
     "segunda",
     "championship",
     "league one",
     "league two",
     "national league",
+    "nifl",
+    "lowland",
+    "tercera",
     "friendly",
     "amichev",
     "saudi",
@@ -162,6 +207,19 @@ PERIMETER_EXCLUDED_KEYWORDS: Tuple[str, ...] = (
     "giordania",
     "algeria",
     "tunisia",
+    "uganda",
+    "jamaica",
+    "mauritania",
+    "kenya",
+    "ghana",
+    "nigeria",
+    "tanzania",
+    "ethiopia",
+    "rwanda",
+    "cameroon",
+    "gambia",
+    "northern ireland",
+    "irlanda del nord",
 )
 
 
@@ -172,11 +230,20 @@ def _norm(text: str) -> str:
 
 def is_perimeter_league(league: str) -> bool:
     """Ritorna True se il campionato rientra nel Perimetro Tier-1 BAgent."""
-    low = _norm(league)
+    raw = (league or "").strip()
+    low = _norm(raw)
     if not low:
         return False
     if any(bad in low for bad in PERIMETER_EXCLUDED_KEYWORDS):
         return False
+    if ":" in raw:
+        country_raw, comp_raw = raw.split(":", 1)
+        country = _norm(country_raw)
+        comp = _norm(comp_raw)
+        if country and country not in PERIMETER_ALLOWED_COUNTRIES:
+            return False
+        if re.search(r"\b(?:2|ii|b)\b", comp) and "j1" not in comp and "nb i" not in comp:
+            return False
     return any(kw in low for kw in PERIMETER_LEAGUE_KEYWORDS)
 
 
