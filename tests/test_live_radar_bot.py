@@ -454,3 +454,78 @@ def test_dashboard_basic_auth_protection(tmp_path):
     finally:
         srv.shutdown()
 
+
+def test_netwin_get_menu_live_generale_batch_parser():
+    from services.live.netwin_live_odds import parse_xsport_live_payload
+
+    payload = {
+        "sps": [
+            {
+                "id": 1,
+                "dsl": {"IT": "CALCIO"},
+                "cts": [
+                    {
+                        "dsl": {"IT": "INGHILTERRA"},
+                        "tns": [
+                            {
+                                "dsl": {"IT": "Premier League"},
+                                "el": [
+                                    {
+                                        "dsl": {"IT": "Fulham - Arsenal"},
+                                        "lv": True,
+                                        "scs": [
+                                            {
+                                                "cs": 7989,
+                                                "h": 250,
+                                                "d": "U/O 2.5",
+                                                "eqs": [
+                                                    {"ce": 1, "q": 205, "dsl": {"IT": "UNDER"}},
+                                                    {"ce": 2, "q": 172, "dsl": {"IT": "OVER"}},
+                                                ],
+                                            },
+                                            {
+                                                "cs": 15,
+                                                "h": 0,
+                                                "d": "DOPPIA CHANCE",
+                                                "eqs": [
+                                                    {"ce": 1, "q": 245, "dsl": {"IT": "1X"}},
+                                                    {"ce": 3, "q": 135, "dsl": {"IT": "X2"}},
+                                                ],
+                                            },
+                                        ],
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            },
+            {
+                "id": 5,
+                "dsl": {"IT": "TENNIS"},
+                "cts": [
+                    {
+                        "tns": [
+                            {
+                                "el": [
+                                    {
+                                        "dsl": {"IT": "Sinner - Alcaraz"},
+                                        "scs": [{"cs": 3, "h": 0, "d": "1X2", "eqs": [{"ce": 1, "q": 180}]}],
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+            },
+        ]
+    }
+    book = parse_xsport_live_payload(payload)
+    assert len(book) == 1
+    entry = next(iter(book.values()))
+    assert entry.home_team == "Fulham" and entry.away_team == "Arsenal"
+    assert entry.suspended is False
+    assert entry.markets["Over 2.5 Gol"] == 1.72
+    assert entry.markets["X2 Live"] == 1.35
+
+

@@ -50,22 +50,48 @@ class NetwinLiveMatchOdds:
 
 
 def parse_xsport_live_payload(payload: Any) -> Dict[str, NetwinLiveMatchOdds]:
-    """Estrae quote live (U/O, DC, GG/NG, Corner, Cartellini) da un payload XSportDatastore."""
+    """Estrae quote live CALCIO (U/O, DC, GG/NG, Corner, Cartellini) da XSportDatastore.
+
+    Supporta sia il formato live ufficiale `getMenuLiveGeneraleBatch` (`sps[id=1]/cts/tns/el`)
+    sia il formato legacy `avs`.
+    """
     out: Dict[str, NetwinLiveMatchOdds] = {}
     events: List[Dict[str, Any]] = []
 
-    def _collect_avs(node: Any) -> None:
-        if isinstance(node, list):
-            for item in node:
-                _collect_avs(item)
-        elif isinstance(node, dict):
-            if isinstance(node.get("avs"), list):
-                events.extend(x for x in node["avs"] if isinstance(x, dict))
-            for v in node.values():
-                if isinstance(v, (dict, list)):
-                    _collect_avs(v)
+    # 1. Formato live ufficiale getMenuLiveGeneraleBatch / getMenuLiveGenerale:
+    #    sps -> sport(id==1 CALCIO) -> cts -> tns -> el
+    if isinstance(payload, dict) and isinstance(payload.get("sps"), list):
+        for sp in payload["sps"]:
+            if not isinstance(sp, dict):
+                continue
+            sp_id = sp.get("id")
+            sp_name = str((sp.get("dsl") or {}).get("IT") or "").upper()
+            if sp_id not in (1, "1") and "CALCIO" not in sp_name:
+                continue
+            for ct in sp.get("cts") or []:
+                if not isinstance(ct, dict):
+                    continue
+                for tn in ct.get("tns") or []:
+                    if not isinstance(tn, dict):
+                        continue
+                    for ev in tn.get("el") or []:
+                        if isinstance(ev, dict):
+                            events.append(ev)
 
-    _collect_avs(payload)
+    # 2. Fallback formato legacy `avs` (e liste annidate)
+    if not events:
+        def _collect_avs(node: Any) -> None:
+            if isinstance(node, list):
+                for item in node:
+                    _collect_avs(item)
+            elif isinstance(node, dict):
+                if isinstance(node.get("avs"), list):
+                    events.extend(x for x in node["avs"] if isinstance(x, dict))
+                for v in node.values():
+                    if isinstance(v, (dict, list)):
+                        _collect_avs(v)
+
+        _collect_avs(payload)
 
     for ev in events:
         dsl = ev.get("dsl") or {}
@@ -80,6 +106,7 @@ def parse_xsport_live_payload(payload: Any) -> Dict[str, NetwinLiveMatchOdds]:
         # Stato sospensione evento
         suspended = bool(ev.get("sospeso") or ev.get("suspended") or str(ev.get("st") or "").upper() == "S")
         markets: Dict[str, float] = {}
+        has_any_active_quote = False
 
         for scs in ev.get("scs") or []:
             if not isinstance(scs, dict):
@@ -96,47 +123,60 @@ def parse_xsport_live_payload(payload: Any) -> Dict[str, NetwinLiveMatchOdds]:
                 q_raw = int(eq.get("q") or 0)
                 if q_raw <= 101:
                     continue
+                has_any_active_quote = True
                 q = round(q_raw / 100.0, 2)
+                eq_lbl = str((eq.get("dsl") or {}).get("IT") or "").upper().strip()
 
                 # Under/Over gol
-                if (cs == 7989 or "U/O" in desc or "UNDER/OVER" in desc) and 50 <= h <= 850 and "CORNER" not in desc and "CARTELL" not in desc:
+                if (
+                    (cs == 7989 or "U/O" in desc or "UNDER/OVER" in desc or "UNDER OVER" in desc)
+                    and 50 <= h <= 850
+                    and "CORNER" not in desc
+                    and "ANGOL" not in desc
+                    and "CARTELL" not in desc
+                    and "CARD" not in desc
+                ):
                     spread = f"{h / 100.0:.1f}"
-                    if ce == 1:
+                    if ce == 1 or eq_lbl.startswith("UNDER"):
                         markets[f"Under {spread} Gol"] = q
-                    elif ce == 2:
+                    elif ce == 2 or eq_lbl.startswith("OVER"):
                         markets[f"Over {spread} Gol"] = q
 
                 # Doppia Chance
                 elif "DOPPIA CHANCE" in desc or desc == "DC" or cs in (4, 15):
-                    if ce == 1:
+                    if eq_lbl == "1X" or (not eq_lbl and ce == 1):
                         markets["1X Live"] = q
-                    elif ce == 2:
+                    elif eq_lbl == "12" or (not eq_lbl and ce == 2):
                         markets["12 Live"] = q
-                    elif ce == 3:
+                    elif eq_lbl == "X2" or (not eq_lbl and ce == 3):
                         markets["X2 Live"] = q
 
                 # Gol / NoGol
                 elif (cs in (18, 16, 20, 7990) or desc == "GG/NG" or "GOAL" in desc or "GOL/NOGOL" in desc) and h == 0:
-                    if ce == 1:
+                    if eq_lbl in ("GG", "GOL", "GOAL", "SI") or (not eq_lbl and ce == 1):
                         markets["Gol (GG)"] = q
-                    elif ce == 2:
+                    elif eq_lbl in ("NG", "NOGOL", "NOGOAL", "NO") or (not eq_lbl and ce == 2):
                         markets["NoGol (NG)"] = q
 
                 # Corner U/O
                 elif ("CORNER" in desc or "ANGOLI" in desc) and h > 0:
                     spread = f"{h / 100.0:.1f}"
-                    if ce == 1:
+                    if ce == 1 or eq_lbl.startswith("UNDER"):
                         markets[f"Under {spread} Corner"] = q
-                    elif ce == 2:
+                    elif ce == 2 or eq_lbl.startswith("OVER"):
                         markets[f"Over {spread} Corner"] = q
 
                 # Cartellini U/O
                 elif ("CARTELL" in desc or "CARD" in desc) and h > 0:
                     spread = f"{h / 100.0:.1f}"
-                    if ce == 1:
+                    if ce == 1 or eq_lbl.startswith("UNDER"):
                         markets[f"Under {spread} Cartellini"] = q
-                    elif ce == 2:
+                    elif ce == 2 or eq_lbl.startswith("OVER"):
                         markets[f"Over {spread} Cartellini"] = q
+
+                # MultiGol
+                elif "MULTIGOL" in desc and eq_lbl:
+                    markets[f"MultiGol {eq_lbl}"] = q
 
         key = _norm(match_name)
         if key:
@@ -144,7 +184,7 @@ def parse_xsport_live_payload(payload: Any) -> Dict[str, NetwinLiveMatchOdds]:
                 match_name=match_name,
                 home_team=home,
                 away_team=away,
-                suspended=suspended or (len(markets) == 0),
+                suspended=suspended or (not has_any_active_quote),
                 markets=markets,
             )
 
@@ -160,17 +200,12 @@ class NetwinLiveOddsProvider:
 
     LIVE_BASES = (
         "https://www.netwin.it/XSportDatastore",
-        "https://www.netwin.it/XLiveDatastore",
-        "https://www.netwin.it/LiveDatastore",
     )
 
     LIVE_ENDPOINTS = (
-        "getEventiLive?systemCode={sc}&lingua=IT&hash=&sportId=1",
-        "getEventiLiveBySport?systemCode={sc}&lingua=IT&hash=&sportId=1",
-        "getLiveOverview?systemCode={sc}&lingua=IT&hash=&sportId=1",
-        "getPalinsestoLive?systemCode={sc}&lingua=IT&hash=&sportId=1",
-        "getLiveEvents?systemCode={sc}&lingua=IT&hash=&sportId=1",
-        "getAlberoLive?systemCode={sc}&lingua=IT&hash=&sportId=1",
+        "getMenuLiveGeneraleBatch?systemCode={sc}&lingua=IT&hash=&sportId=1",
+        "getMenuLiveGenerale?systemCode={sc}&lingua=IT&hash=&sportId=1",
+        "getMenuLiveSingleMatchPage?systemCode={sc}&lingua=IT&hash=&sportId=1",
     )
 
     def __init__(
@@ -178,7 +213,7 @@ class NetwinLiveOddsProvider:
         cache_path: Path = DEFAULT_INPLAY_CACHE,
         endpoints_cache_path: Path = DEFAULT_ENDPOINTS_CACHE,
         cache_ttl_sec: int = 120,
-        timeout_sec: int = 6,
+        timeout_sec: int = 8,
     ):
         self.cache_path = Path(cache_path)
         self.endpoints_cache_path = Path(endpoints_cache_path)
@@ -223,7 +258,7 @@ class NetwinLiveOddsProvider:
         try:
             with urllib.request.urlopen(req, context=_SSL_CTX, timeout=self.timeout_sec) as r:
                 raw = r.read().decode("utf-8", errors="ignore")
-                if len(raw) > 50 and ('"avs"' in raw or '"descEvent"' in raw):
+                if len(raw) > 50 and ('"sps"' in raw or '"el"' in raw or '"avs"' in raw):
                     parsed = parse_xsport_live_payload(json.loads(raw))
                     if parsed:
                         return parsed, int(getattr(r, "status", 200))
