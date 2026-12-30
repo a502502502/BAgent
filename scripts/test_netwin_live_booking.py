@@ -26,7 +26,8 @@ from services.live.netwin_live_odds import (
 
 def main() -> int:
     print("=" * 74)
-    print("🎟️  TEST PRENOTAZIONE LIVE 1-CLICK NETWIN — SINGOLA + DOPPIA (VPS Milano)")
+    print("🧪 TEST TECNICO API NETWIN — ⚠️ NON GIOCARE QUESTE SELEZIONI! ⚠️")
+    print("   (Pesca quote a caso solo per verificare la connessione a Netwin.)")
     print("=" * 74)
     provider = NetwinLiveOddsProvider()
     t0 = time.perf_counter()

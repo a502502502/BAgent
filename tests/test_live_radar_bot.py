@@ -128,7 +128,20 @@ def test_ht_00_xg_anomaly_card_tension_and_early_breakout():
         home_goals=0, away_goals=0, home_shots=15, away_shots=4,
         home_shots_on_target=6, away_shots_on_target=1, xg_home=1.85, xg_away=0.35,
     )
-    assert any(a.trigger_code == "XG_UNDERPERFORMANCE" for a in sniper.detect_tactical_alerts(xg_snap))
+    # XG_UNDERPERFORMANCE disattivato dopo audit 30/12 (trappola portiere in giornata)
+    assert not any(a.trigger_code == "XG_UNDERPERFORMANCE" for a in sniper.detect_tactical_alerts(xg_snap))
+
+    # LATE_PRESSURE_15M dopo il 68' deve emettere SOLO Corner (niente Over Gol)
+    late_snap = LiveMatchSnapshot(
+        fixture_id="late_c", match_name="Newcastle vs Nottingham", league="Inghilterra: Premier League",
+        minute=72, home_team="Newcastle", away_team="Nottingham",
+        home_goals=2, away_goals=2, home_shots=12, away_shots=14,
+        home_shots_on_target=5, away_shots_on_target=6, home_corners=7, away_corners=6,
+        recent_shots_home=4, recent_shots_away=3, recent_corners_home=2, recent_corners_away=1,
+    )
+    late_alerts = [a for a in sniper.detect_tactical_alerts(late_snap) if a.trigger_code == "LATE_PRESSURE_15M"]
+    assert len(late_alerts) == 1
+    assert all("Corner" in m for m in late_alerts[0].recommended_markets)
 
     card_snap = LiveMatchSnapshot(
         fixture_id="card1", match_name="Fenerbahce vs Galatasaray", league="Turchia: Super Lig",
@@ -144,7 +157,9 @@ def test_ht_00_xg_anomaly_card_tension_and_early_breakout():
         home_goals=1, away_goals=0, home_shots=5, away_shots=4,
         home_shots_on_target=2, away_shots_on_target=2,
     )
-    assert any(a.trigger_code == "EARLY_BREAKOUT" for a in sniper.detect_tactical_alerts(early_snap))
+    early_alerts = [a for a in sniper.detect_tactical_alerts(early_snap) if a.trigger_code == "EARLY_BREAKOUT"]
+    assert len(early_alerts) == 1
+    assert early_alerts[0].recommended_markets[0] == "Gol (GG)"
 
 
 def test_anti_noise_filters_block_closed_games_suspended_and_nordic_cards():

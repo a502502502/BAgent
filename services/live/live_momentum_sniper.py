@@ -378,7 +378,7 @@ class LiveMomentumSniper:
         delta_corners = _combined_delta(snapshot.recent_corners_home, snapshot.recent_corners_away)
         base_metrics = _format_metrics(snapshot, delta_shots, delta_corners)
 
-        # ── TRIGGER 1: ASSEDIO FAVORITA SOTTO (12'–78') ──────────────────────
+        # ── TRIGGER 1: ASSEDIO FAVORITA SOTTO (12'–78', solo Corner dopo il 65') ──
         if 12 <= snapshot.minute <= 78 and snapshot.pre_match_odd_favorite <= 1.60:
             home_fav_trailing = (
                 snapshot.pre_match_favorite == "HOME"
@@ -410,11 +410,15 @@ class LiveMomentumSniper:
                     away_goals=snapshot.away_goals,
                 )
                 best_p = max(p_dc or 0.0, p_over or 0.0, 0.65)
-                mkts = [
-                    f"Over {corner_line:.1f} Corner {fav_team}",
-                    f"Over {total_goals + 0.5} Gol",
-                    f"{dc_pick} ({fav_team})",
-                ]
+                if snapshot.minute <= 65:
+                    mkts = [
+                        f"Over {corner_line:.1f} Corner {fav_team}",
+                        f"Over {total_goals + 0.5} Gol",
+                        f"{dc_pick} ({fav_team})",
+                    ]
+                else:
+                    # Dopo il 65' niente rincorsa gol: solo pressione angoli
+                    mkts = [f"Over {corner_line:.1f} Corner {fav_team}"]
                 if not is_clean_card_league(snapshot.league):
                     mkts.append(f"Cartellini {dog_team} (ostruzionismo)")
                 alerts.append(
@@ -433,15 +437,16 @@ class LiveMomentumSniper:
                         metrics_summary=base_metrics,
                         rationale=(
                             f"Favorita pre-match ({fav_team}, @{snapshot.pre_match_odd_favorite:.2f}) sotto di 1 gol "
-                            f"al {snapshot.minute}': attesa pressione su corner ({proj_c:.1f} residui stimati) e gol."
+                            f"al {snapshot.minute}': attesa pressione su corner ({proj_c:.1f} residui stimati)"
+                            + (" e gol." if snapshot.minute <= 65 else " (dopo il 65' solo corner).")
                         ),
                         state_key=score_str,
                         ticket_context=ticket_info,
                     )
                 )
 
-        # ── TRIGGER 2: ESPULSIONE A PARTITA APERTA (15'–75') ─────────────────
-        if 15 <= snapshot.minute <= 75 and snapshot.home_red_cards != snapshot.away_red_cards and goal_diff <= 1:
+        # ── TRIGGER 2: ESPULSIONE A PARTITA APERTA (15'–65': servono >=25' residui) ─
+        if 15 <= snapshot.minute <= 65 and snapshot.home_red_cards != snapshot.away_red_cards and goal_diff <= 1:
             home_adv = snapshot.away_red_cards > snapshot.home_red_cards
             adv_team = snapshot.home_team if home_adv else snapshot.away_team
             red_team = snapshot.away_team if home_adv else snapshot.home_team
@@ -508,9 +513,9 @@ class LiveMomentumSniper:
                     title="0-0 INTERVALLO AD ALTO VOLUME",
                     urgency="⚡ FINESTRA 3-5 MIN",
                     recommended_markets=[
-                        "Over 0.5 Gol",
+                        "Over 1.5 Gol (se quota >= 1.50)",
                         "MultiGol 1-3 2° Tempo",
-                        "Over 1.5 Gol (se quota > 2.00)",
+                        "Over 0.5 Gol",
                     ],
                     estimated_probability_pct=round(best_p * 100.0, 1),
                     recommended_stake_pct=_stake_for_prob(best_p),
@@ -524,7 +529,9 @@ class LiveMomentumSniper:
                 )
             )
 
-        # ── TRIGGER 4: PRESSIONE FINALE / DELTA 15' (68'–85') ────────────────
+        # ── TRIGGER 4: PRESSIONE FINALE / DELTA 15' (68'–85') — SOLO CORNER ──
+        # Calibrazione empirica: dopo il 68' i gol residui hanno alta varianza,
+        # mentre i Corner continuano ad accumularsi con la pressione finale.
         if 68 <= snapshot.minute <= 85 and goal_diff <= 1:
             has_delta_pressure = (
                 delta_shots is not None
@@ -535,12 +542,6 @@ class LiveMomentumSniper:
                 delta_shots is None and total_sot >= 8 and total_shots >= 18 and total_corners >= 8
             )
             if has_delta_pressure or has_cumulative_fallback:
-                p_over = price_live_market(
-                    state,
-                    f"Over {total_goals + 0.5}",
-                    home_goals=snapshot.home_goals,
-                    away_goals=snapshot.away_goals,
-                ) or 0.58
                 p_corn = price_live_market(
                     state,
                     f"Over {total_corners + 1.5} Corner",
@@ -548,8 +549,7 @@ class LiveMomentumSniper:
                     away_goals=snapshot.away_goals,
                     home_corners=snapshot.home_corners,
                     away_corners=snapshot.away_corners,
-                ) or 0.64
-                best_p = max(p_over, p_corn)
+                ) or 0.68
                 delta_txt = (
                     f"{delta_shots} tiri e {delta_corners or 0} corner negli ultimi 15'"
                     if delta_shots is not None
@@ -563,67 +563,21 @@ class LiveMomentumSniper:
                         minute=snapshot.minute,
                         current_score=score_str,
                         trigger_code="LATE_PRESSURE_15M",
-                        title="PRESSIONE FINALE (PICCO ULTIMI 15')",
-                        urgency="🚨 ENTRA ORA",
+                        title="PRESSIONE FINALE CORNER (PICCO ULTIMI 15')",
+                        urgency="🚨 ENTRA ORA (CORNER)",
                         recommended_markets=[
-                            f"Over {total_goals + 0.5} Gol",
                             f"Over {total_corners + 1.5} Corner Totali",
                         ],
-                        estimated_probability_pct=round(best_p * 100.0, 1),
-                        recommended_stake_pct=_stake_for_prob(best_p, cap=0.025),
+                        estimated_probability_pct=round(p_corn * 100.0, 1),
+                        recommended_stake_pct=_stake_for_prob(p_corn, cap=0.025),
                         metrics_summary=base_metrics,
-                        rationale=f"Risultato in bilico al {snapshot.minute}' con spinta certificata: {delta_txt}.",
+                        rationale=f"Risultato in bilico al {snapshot.minute}' con spinta certificata ({delta_txt}): focus SOLO Corner (niente gol dopo il 65').",
                         state_key=score_str,
                         ticket_context=ticket_info,
                     )
                 )
 
-        # ── TRIGGER 5: ANOMALIA xG LIVE — TANTI TIRI, ZERO GOL (55'–76') ─────
-        if 55 <= snapshot.minute <= 76 and goal_diff <= 1:
-            home_under = (
-                snapshot.home_goals == 0
-                and ((snapshot.xg_home or 0.0) >= 1.55 or snapshot.home_shots_on_target >= 6)
-            )
-            away_under = (
-                snapshot.away_goals == 0
-                and ((snapshot.xg_away or 0.0) >= 1.55 or snapshot.away_shots_on_target >= 6)
-            )
-            if home_under or away_under:
-                team = snapshot.home_team if home_under else snapshot.away_team
-                xg_val = (snapshot.xg_home or 0.0) if home_under else (snapshot.xg_away or 0.0)
-                sot_val = snapshot.home_shots_on_target if home_under else snapshot.away_shots_on_target
-                p_over = price_live_market(
-                    state,
-                    f"Over {total_goals + 0.5}",
-                    home_goals=snapshot.home_goals,
-                    away_goals=snapshot.away_goals,
-                ) or 0.70
-                alerts.append(
-                    LiveRadarAlert(
-                        fixture_id=snapshot.fixture_id,
-                        match_name=snapshot.match_name,
-                        league=snapshot.league,
-                        minute=snapshot.minute,
-                        current_score=score_str,
-                        trigger_code="XG_UNDERPERFORMANCE",
-                        title="ANOMALIA xG LIVE (ZERO GOL SU ALTO VOLUME)",
-                        urgency="⚡ FINESTRA 3-5 MIN",
-                        recommended_markets=[
-                            f"Over 0.5 Gol {team}",
-                            f"Over {total_goals + 0.5} Gol",
-                        ],
-                        estimated_probability_pct=round(p_over * 100.0, 1),
-                        recommended_stake_pct=_stake_for_prob(p_over),
-                        metrics_summary=base_metrics,
-                        rationale=(
-                            f"{team} ancora a secco al {snapshot.minute}' nonostante "
-                            f"{sot_val} tiri in porta"
-                            + (f" e {xg_val:.2f} xG live" if xg_val > 0 else "")
-                            + ": forte regressione attesa verso il gol."
-                        ),
-                        ticket_context=ticket_info,
-                    )
-                )
+        # ── TRIGGER 5: XG_UNDERPERFORMANCE DISATTIVATO (trappola portiere/imprecisione dopo 60') ──
 
         # ── TRIGGER 6: TENSIONE CARTELLINI (55'–78') ─────────────────────────
         if (
@@ -636,7 +590,6 @@ class LiveMomentumSniper:
             # Proiezione Poisson semplice sui cartellini residui (ritmo aumentato nel finale)
             rem_ratio = max(0.15, (94 - snapshot.minute) / max(1, snapshot.minute))
             exp_more_cards = total_cards * rem_ratio * 1.25
-            # P(X >= 2) per Poisson(exp_more_cards)
             import math
             p_two_more = 1.0 - math.exp(-exp_more_cards) * (1.0 + exp_more_cards)
             alerts.append(
@@ -676,7 +629,7 @@ class LiveMomentumSniper:
                 ) or 0.80
                 p_gg = price_live_market(
                     state, "Gol", home_goals=snapshot.home_goals, away_goals=snapshot.away_goals
-                ) or 0.65
+                ) or 0.68
                 alerts.append(
                     LiveRadarAlert(
                         fixture_id=snapshot.fixture_id,
@@ -686,18 +639,17 @@ class LiveMomentumSniper:
                         current_score=score_str,
                         trigger_code="EARLY_BREAKOUT",
                         title="GOL PRECOCE CON PARTITA APERTA",
-                        urgency="👀 MONITORA",
+                        urgency="⚡ ENTRA ORA",
                         recommended_markets=[
-                            "Over 1.5 Gol (solo se quota >= 1.25)",
                             "Gol (GG)",
                             "MultiGol 2-5",
                         ],
                         estimated_probability_pct=round(max(p_o15, p_gg) * 100.0, 1),
-                        recommended_stake_pct=_stake_for_prob(max(p_o15, p_gg), cap=0.02),
+                        recommended_stake_pct=_stake_for_prob(max(p_o15, p_gg), cap=0.025),
                         metrics_summary=base_metrics,
                         rationale=(
                             f"Match già sbloccato entro il {snapshot.minute}' con risposta immediata "
-                            f"({total_shots} tiri totali, {trailing_sot} SOT di chi insegue)."
+                            f"({total_shots} tiri totali, {trailing_sot} SOT di chi insegue): ampio tempo residuo."
                         ),
                         ticket_context=ticket_info,
                     )
