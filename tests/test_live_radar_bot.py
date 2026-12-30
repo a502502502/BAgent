@@ -211,3 +211,208 @@ def test_cooldown_and_perimeter_and_stats_parser():
     parsed = OnDemandMatchIngestor.parse_stats_feed(raw_stats)
     assert parsed["home_red"] == 0 and parsed["away_red"] == 1
     assert parsed["home_fouls"] == 9 and parsed["away_fouls"] == 14
+
+
+def test_radar_journal_grading_and_hit_rate(tmp_path):
+    from services.live.live_momentum_sniper import LiveRadarAlert
+    from services.live.radar_journal import RadarJournal, evaluate_market_outcome
+
+    assert evaluate_market_outcome("Over 2.5 Gol @ 1.65 [NETWIN]", "A", "B", 2, 1) == "WON"
+    assert evaluate_market_outcome("Over 2.5 Gol", "A", "B", 1, 1) == "LOST"
+    assert evaluate_market_outcome("1X Live (A)", "A", "B", 1, 1) == "WON"
+    assert evaluate_market_outcome("X2 Live (B)", "A", "B", 2, 1) == "LOST"
+    assert evaluate_market_outcome("MultiGol 1-3 2° Tempo", "A", "B", 2, 1, ht_home_goals=0, ht_away_goals=0) == "WON"
+    assert evaluate_market_outcome("Over 9.5 Corner A", "A", "B", 1, 1, home_corners=10, away_corners=3) == "WON"
+    assert evaluate_market_outcome("Over 5.5 Cartellini Totali", "A", "B", 1, 1, home_cards=3, away_cards=4) == "WON"
+
+    journal = RadarJournal(journal_path=tmp_path / "journal.json", db_path=None)
+    a1 = LiveRadarAlert(
+        fixture_id="f1", match_name="Inter vs Milan", league="Serie A", minute=45,
+        current_score="0-0", trigger_code="HT_0_0_HIGH_VOLUME", title="0-0 HT",
+        urgency="⚡", recommended_markets=["Over 0.5 Gol"], estimated_probability_pct=82.0,
+        recommended_stake_pct=0.03, metrics_summary="Tiri 14", rationale="Alto volume",
+    )
+    a2 = LiveRadarAlert(
+        fixture_id="f2", match_name="Roma vs Lazio", league="Serie A", minute=74,
+        current_score="1-1", trigger_code="LATE_PRESSURE_15M", title="Pressione",
+        urgency="🚨", recommended_markets=["Over 2.5 Gol"], estimated_probability_pct=68.0,
+        recommended_stake_pct=0.02, metrics_summary="Delta +6", rationale="Spinta",
+    )
+    journal.record_alert(a1, "Inter", "Milan", live_odd=1.42)
+    journal.record_alert(a2, "Roma", "Lazio", live_odd=1.88)
+
+    settled = journal.settle_finished_matches([
+        {"match_id": "f1", "status_code": "3", "home_score": "1", "away_score": "0"},
+        {"match_id": "f2", "status_code": "3", "home_score": "1", "away_score": "1"},
+    ])
+    assert len(settled) == 2
+    stats = journal.compute_hit_rate_stats()
+    assert stats["won"] == 1 and stats["lost"] == 1 and stats["hit_rate_pct"] == 50.0
+    assert stats["by_trigger"]["HT_0_0_HIGH_VOLUME"]["hit_rate_pct"] == 100.0
+    assert "HIT RATE REALE" in journal.format_stats_telegram()
+
+
+def test_ticket_live_guard_hedge_and_dead_match():
+    from services.live.ticket_guard import TicketLiveGuard
+
+    guard = TicketLiveGuard()
+    tickets = [
+        {
+            "id": "T_CORE",
+            "status": "OPEN",
+            "stake_eur": 20.0,
+            "total_odd": 4.0,
+            "potential_payout": 80.0,
+            "selections": [
+                {"match": "Inter vs Como", "market": "1X", "status": "WON"},
+                {"match": "Benfica vs Sporting CP", "market": "1X", "status": "PENDING"},
+            ],
+        },
+        {
+            "id": "T_OVER",
+            "status": "OPEN",
+            "stake_eur": 10.0,
+            "total_odd": 2.5,
+            "selections": [
+                {"match": "Torino vs Genoa", "market": "Over 2.5 Gol", "status": "PENDING"},
+            ],
+        },
+    ]
+
+    hedge_snap = LiveMatchSnapshot(
+        fixture_id="h1", match_name="Benfica vs Sporting CP", league="Liga Portugal",
+        minute=78, home_team="Benfica", away_team="Sporting CP", home_goals=2, away_goals=1,
+        home_shots=10, away_shots=7,
+    )
+    hedge_alerts = guard.evaluate_snapshot(hedge_snap, tickets)
+    assert len(hedge_alerts) == 1
+    assert hedge_alerts[0].trigger_code == "HEDGE_LAST_SELECTION"
+    assert any("Break-Even" in m for m in hedge_alerts[0].recommended_markets)
+    assert any("Profitto Bilanciato" in m for m in hedge_alerts[0].recommended_markets)
+
+    dead_snap = LiveMatchSnapshot(
+        fixture_id="d1", match_name="Torino vs Genoa", league="Serie A",
+        minute=63, home_team="Torino", away_team="Genoa", home_goals=0, away_goals=0,
+        home_shots=2, away_shots=2, xg_home=0.15, xg_away=0.18,
+    )
+    dead_alerts = guard.evaluate_snapshot(dead_snap, tickets)
+    assert len(dead_alerts) == 1
+    assert dead_alerts[0].trigger_code == "DEAD_MATCH_STOP"
+    assert dead_alerts[0].recommended_stake_pct == 0.0
+
+
+def test_netwin_live_odds_parser_and_band_filter():
+    from services.live.live_momentum_sniper import LiveRadarAlert
+    from services.live.netwin_live_odds import (
+        filter_alerts_by_live_odds_band,
+        find_match_live_odds,
+        parse_xsport_live_payload,
+    )
+
+    sample_payload = {
+        "avs": [
+            {
+                "dsl": {"IT": "Ajax - Feyenoord"},
+                "scs": [
+                    {"cs": 7989, "h": 50, "d": "U/O 0.5", "eqs": [{"ce": 1, "q": 580}, {"ce": 2, "q": 112}]},
+                    {"cs": 7989, "h": 150, "d": "U/O 1.5", "eqs": [{"ce": 1, "q": 210}, {"ce": 2, "q": 172}]},
+                    {"cs": 4, "h": 0, "d": "DOPPIA CHANCE", "eqs": [{"ce": 1, "q": 148}, {"ce": 3, "q": 165}]},
+                ],
+            }
+        ]
+    }
+    book = parse_xsport_live_payload(sample_payload)
+    odds = find_match_live_odds("Ajax", "Feyenoord", book)
+    assert odds is not None
+    assert odds.markets["Over 0.5 Gol"] == 1.12
+    assert odds.markets["Over 1.5 Gol"] == 1.72
+
+    alert_junk_only = LiveRadarAlert(
+        fixture_id="a1", match_name="Ajax vs Feyenoord", league="Eredivisie", minute=45,
+        current_score="0-0", trigger_code="HT_0_0_HIGH_VOLUME", title="HT", urgency="⚡",
+        recommended_markets=["Over 0.5 Gol"], estimated_probability_pct=85.0,
+        recommended_stake_pct=0.03, metrics_summary="x", rationale="y",
+    )
+    kept_junk, _ = filter_alerts_by_live_odds_band([alert_junk_only], odds, min_odd=1.35, max_odd=2.10)
+    assert kept_junk == []  # 1.12 sotto 1.35 -> scartato!
+
+    alert_mixed = LiveRadarAlert(
+        fixture_id="a2", match_name="Ajax vs Feyenoord", league="Eredivisie", minute=45,
+        current_score="0-0", trigger_code="HT_0_0_HIGH_VOLUME", title="HT", urgency="⚡",
+        recommended_markets=["Over 0.5 Gol", "Over 1.5 Gol"], estimated_probability_pct=80.0,
+        recommended_stake_pct=0.03, metrics_summary="x", rationale="y",
+    )
+    kept_ok, odd_map = filter_alerts_by_live_odds_band([alert_mixed], odds, min_odd=1.35, max_odd=2.10)
+    assert len(kept_ok) == 1
+    assert "@ 1.72 [NETWIN]" in kept_ok[0].recommended_markets[0]
+    assert list(odd_map.values())[0] == 1.72
+
+
+def test_telegram_commands_warmup_and_dashboard_http(tmp_path):
+    import json
+    import urllib.request
+    from services.live.radar_dashboard import start_dashboard_server
+    from services.live.radar_journal import RadarJournal
+    from services.live.telegram_radar_bot import (
+        RadarRuntimeState,
+        TelegramRadarCommander,
+        compute_warmup_signals,
+    )
+
+    journal = RadarJournal(journal_path=tmp_path / "j.json", db_path=None)
+    snap = LiveMatchSnapshot(
+        fixture_id="w1", match_name="Arsenal vs Chelsea", league="Inghilterra: Premier League",
+        minute=38, home_team="Arsenal", away_team="Chelsea", home_goals=0, away_goals=0,
+        home_shots=6, away_shots=4, home_shots_on_target=3, away_shots_on_target=1,
+        home_corners=4, away_corners=2, xg_home=0.85, xg_away=0.40,
+    )
+    warmups = compute_warmup_signals([snap])
+    assert len(warmups) == 1 and warmups[0]["match_name"] == "Arsenal vs Chelsea"
+
+    state = RadarRuntimeState(
+        bankroll_eur=250.0,
+        live_in_scope=[snap],
+        warmup_signals=warmups,
+        total_live_flashscore=5,
+        netwin_status="test OK",
+    )
+    cmd = TelegramRadarCommander("", "", offset_path=tmp_path / "off.json")
+    assert "STATO" in cmd.handle_command("/status", state, journal)
+    assert "Arsenal vs Chelsea" in cmd.handle_command("/live", state, journal)
+    assert "HIT RATE" in cmd.handle_command("/stats", state, journal)
+    cmd.handle_command("/mute", state, journal)
+    assert state.muted is True
+    cmd.handle_command("/unmute", state, journal)
+    assert state.muted is False
+    cmd.handle_command("/all", state, journal)
+    assert state.all_leagues is True
+    cmd.handle_command("/perimeter", state, journal)
+    assert state.all_leagues is False
+    cmd.handle_command("/bankroll 500", state, journal)
+    assert state.bankroll_eur == 500.0
+
+    # Avvia dashboard su porta effimera (0) e verifica GET /, GET /api/state e POST /api/control
+    srv = start_dashboard_server(state, journal, host="127.0.0.1", port=0)
+    port = srv.server_address[1]
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as r:
+            html = r.read().decode("utf-8")
+            assert "BAgent Live Radar v2" in html
+            assert 'role="region"' in html
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=5) as r:
+            api = json.loads(r.read().decode("utf-8"))
+            assert api["bankroll_eur"] == 500.0
+            assert len(api["live_matches"]) == 1
+            assert len(api["warmup_signals"]) == 1
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/control",
+            data=json.dumps({"muted": True, "bankroll_eur": 350}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as r:
+            ctrl = json.loads(r.read().decode("utf-8"))
+            assert ctrl["ok"] is True and ctrl["muted"] is True
+            assert state.muted is True and state.bankroll_eur == 350.0
+    finally:
+        srv.shutdown()

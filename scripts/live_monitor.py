@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
 """
-scripts/live_monitor.py — BAgent Live Radar Bot (Flashscore + Delta 15' + Telegram).
-
-Monitora in tempo reale tutte le partite live tramite FlashscoreLiveEngine
-(minuto, punteggio e telemetria df_st_1_: xG, tiri, SOT, corner, cartellini, falli),
-traccia il delta degli ultimi 15 minuti su tiri e corner e invia alert Telegram
-solo sui trigger ad alto valore statistico con filtri anti-rumore e stake max 3%.
+scripts/live_monitor.py — BAgent Live Radar v2
+(Flashscore + Delta 15' + Netwin Live 1.35-2.10 + Diario Hit Rate + Hedge/Partita Morta + Telegram + Dashboard Web).
 
 Esempi d'uso:
-    python3 scripts/live_monitor.py                       # loop continuo (Perimetro BAgent, polling 45s)
-    python3 scripts/live_monitor.py --once                # scansione singola e uscita
-    python3 scripts/live_monitor.py --all-leagues         # include anche EFL / altre leghe
-    python3 scripts/live_monitor.py --bankroll 500        # calcola stake live in euro (max 3%)
-    python3 scripts/live_monitor.py --simulate --no-telegram  # test offline di tutti i trigger e filtri
+    python3 scripts/live_monitor.py --dashboard --bankroll 300
+    python3 scripts/live_monitor.py --once --no-telegram
+    python3 scripts/live_monitor.py --all-leagues --strict-odds --bankroll 300
+    python3 scripts/live_monitor.py --simulate --no-telegram --bankroll 300
 """
 
 from __future__ import annotations
@@ -24,6 +19,7 @@ import re
 import sys
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -45,9 +41,11 @@ try:
 except ImportError:
     pass
 
-import requests
-
-from services.football.external.sources.flashscore_live import FlashscoreLiveEngine
+from services.football.external.sources.flashscore_live import (
+    FlashscoreLiveEngine,
+    _feed_int,
+    _feed_minute,
+)
 from services.live.live_momentum_sniper import (
     AlertCooldownRegistry,
     LiveMatchSnapshot,
@@ -55,6 +53,22 @@ from services.live.live_momentum_sniper import (
     LiveRadarAlert,
     RollingDeltaTracker,
 )
+from services.live.netwin_live_odds import (
+    DEFAULT_MAX_LIVE_ODD,
+    DEFAULT_MIN_LIVE_ODD,
+    NetwinLiveMatchOdds,
+    NetwinLiveOddsProvider,
+    filter_alerts_by_live_odds_band,
+    find_match_live_odds,
+)
+from services.live.radar_dashboard import start_dashboard_server
+from services.live.radar_journal import RadarJournal
+from services.live.telegram_radar_bot import (
+    RadarRuntimeState,
+    TelegramRadarCommander,
+    compute_warmup_signals,
+)
+from services.live.ticket_guard import TicketLiveGuard, load_active_tickets
 
 # ─── Configurazione ──────────────────────────────────────────────────────────
 
@@ -63,7 +77,6 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 NETWIN_ODDS_PATH = ROOT / "data" / "netwin_live_odds.json"
 ACTIVE_TICKETS_PATH = ROOT / "data" / "active_user_tickets.json"
 
-# Keyword Perimetro BAgent (prime divisioni TV/VAR + coppe continentali)
 PERIMETER_LEAGUE_KEYWORDS: Tuple[str, ...] = (
     "serie a",
     "premier league",
@@ -167,13 +180,8 @@ def is_perimeter_league(league: str) -> bool:
     return any(kw in low for kw in PERIMETER_LEAGUE_KEYWORDS)
 
 
-# ─── Caricamento contesto pre-match (favorita da Netwin + ticket attivi) ────
-
 def load_prematch_favorites(path: Path = NETWIN_ODDS_PATH) -> Dict[str, Tuple[str, float]]:
-    """
-    Estrae favorita pre-match ('HOME'/'AWAY', quota) da data/netwin_live_odds.json
-    per attivare il trigger Assedio senza dipendere da quote hardcodate.
-    """
+    """Estrae favorita pre-match ('HOME'/'AWAY', quota <= 1.60) da data/netwin_live_odds.json."""
     favs: Dict[str, Tuple[str, float]] = {}
     if not path.exists():
         return favs
@@ -197,25 +205,13 @@ def load_prematch_favorites(path: Path = NETWIN_ODDS_PATH) -> Dict[str, Tuple[st
 def load_active_ticket_labels(path: Path = ACTIVE_TICKETS_PATH) -> Dict[str, str]:
     """Mappa nomi normalizzati di partite presenti nei ticket attivi dell'utente."""
     labels: Dict[str, str] = {}
-    if not path.exists():
-        return labels
-    try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-        tickets = raw if isinstance(raw, list) else raw.get("tickets", [])
-        for t in tickets:
-            if not isinstance(t, dict):
-                continue
-            status = str(t.get("status", "")).lower()
-            if status in ("won", "lost", "void", "settled", "chiuso"):
-                continue
-            tid = str(t.get("id") or t.get("ticket_id") or t.get("name") or "Ticket")
-            for sel in t.get("selections") or t.get("legs") or []:
-                m_name = _norm(str(sel.get("match") or sel.get("match_name") or ""))
-                mkt = str(sel.get("market") or sel.get("selection") or "")
-                if m_name:
-                    labels[m_name] = f"{tid}: {mkt}"
-    except Exception:
-        pass
+    for t in load_active_tickets(path):
+        tid = str(t.get("id") or t.get("ticket_id") or t.get("name") or "Ticket")
+        for sel in t.get("selections") or t.get("legs") or []:
+            m_name = _norm(str(sel.get("match") or sel.get("match_name") or ""))
+            mkt = str(sel.get("market") or sel.get("selection") or "")
+            if m_name:
+                labels[m_name] = f"{tid}: {mkt}"
     return labels
 
 
@@ -233,32 +229,84 @@ def _match_lookup(home: str, away: str, mapping: Dict[str, Any]) -> Any:
     return None
 
 
-# ─── Telegram ────────────────────────────────────────────────────────────────
+def _snapshots_from_feed_rows(
+    engine: FlashscoreLiveEngine,
+    rows: List[Dict[str, Any]],
+    all_leagues: bool,
+    team_filter: str = "",
+    max_workers: int = 10,
+) -> Tuple[List[LiveMatchSnapshot], int]:
+    """Costruisce snapshot live e scarica df_st_1_ solo per le partite in scope (più veloce)."""
+    team_kw = _norm(team_filter)
+    total_live = 0
+    in_scope: List[LiveMatchSnapshot] = []
 
-def send_telegram_html(message: str, enabled: bool = True) -> bool:
-    if not enabled or not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
-        return False
-    try:
-        r = requests.post(
-            f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-            json={
-                "chat_id": TELEGRAM_CHAT_ID,
-                "text": message,
-                "parse_mode": "HTML",
-                "disable_web_page_preview": True,
-            },
-            timeout=10,
+    for row in rows:
+        if row.get("status_code") not in engine.LIVE_STATUS:
+            continue
+        hg = _feed_int(row.get("home_score"))
+        ag = _feed_int(row.get("away_score"))
+        if hg is None or ag is None:
+            continue
+        total_live += 1
+        league = str(row.get("league") or "")
+        match_name = f"{row['home']} vs {row['away']}"
+        if not all_leagues and league and not is_perimeter_league(league):
+            continue
+        if team_kw and team_kw not in _norm(match_name):
+            continue
+
+        in_scope.append(
+            LiveMatchSnapshot(
+                fixture_id=str(row.get("match_id") or ""),
+                match_name=match_name,
+                minute=_feed_minute(str(row.get("period") or ""), str(row.get("status_code") or "")),
+                home_team=row["home"],
+                away_team=row["away"],
+                home_goals=hg,
+                away_goals=ag,
+                home_yellow_cards=_feed_int(row.get("home_yellow")) or 0,
+                away_yellow_cards=_feed_int(row.get("away_yellow")) or 0,
+                home_red_cards=_feed_int(row.get("home_red")) or 0,
+                away_red_cards=_feed_int(row.get("away_red")) or 0,
+                ht_home_goals=_feed_int(row.get("ht_home")),
+                ht_away_goals=_feed_int(row.get("ht_away")),
+                league=league,
+            )
         )
-        if not r.ok:
-            print(f"[Telegram] Errore HTTP {r.status_code}: {r.text[:100]}")
-            return False
-        return True
-    except Exception as exc:
-        print(f"[Telegram] Errore invio: {exc}")
-        return False
+
+    def _enrich(snap: LiveMatchSnapshot) -> LiveMatchSnapshot:
+        st = engine.fetch_match_stats(snap.fixture_id)
+        if st:
+            snap.xg_home = st.get("home_xg")
+            snap.xg_away = st.get("away_xg")
+            snap.home_shots = int(st.get("home_shots") or 0)
+            snap.away_shots = int(st.get("away_shots") or 0)
+            snap.home_shots_on_target = int(st.get("home_sot") or 0)
+            snap.away_shots_on_target = int(st.get("away_sot") or 0)
+            snap.home_corners = int(st.get("home_corners") or 0)
+            snap.away_corners = int(st.get("away_corners") or 0)
+            if st.get("home_yellow") is not None:
+                snap.home_yellow_cards = int(st.get("home_yellow") or 0)
+            if st.get("away_yellow") is not None:
+                snap.away_yellow_cards = int(st.get("away_yellow") or 0)
+            if st.get("home_red") is not None:
+                snap.home_red_cards = max(snap.home_red_cards, int(st.get("home_red") or 0))
+            if st.get("away_red") is not None:
+                snap.away_red_cards = max(snap.away_red_cards, int(st.get("away_red") or 0))
+            if st.get("home_fouls") is not None:
+                snap.home_fouls = int(st.get("home_fouls") or 0)
+            if st.get("away_fouls") is not None:
+                snap.away_fouls = int(st.get("away_fouls") or 0)
+        return snap
+
+    if in_scope:
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            list(pool.map(_enrich, in_scope))
+    return in_scope, total_live
 
 
-# ─── Ciclo di Scansione ──────────────────────────────────────────────────────
+# ─── Ciclo di Scansione Integrato ────────────────────────────────────────────
 
 def scan_snapshots(
     snapshots: List[LiveMatchSnapshot],
@@ -269,11 +317,19 @@ def scan_snapshots(
     ticket_labels: Dict[str, str],
     all_leagues: bool = False,
     team_filter: str = "",
+    active_tickets: Optional[List[Dict[str, Any]]] = None,
+    ticket_guard: Optional[TicketLiveGuard] = None,
+    live_odds_book: Optional[Dict[str, NetwinLiveMatchOdds]] = None,
+    min_odd: float = DEFAULT_MIN_LIVE_ODD,
+    max_odd: float = DEFAULT_MAX_LIVE_ODD,
+    strict_odds: bool = False,
+    journal: Optional[RadarJournal] = None,
 ) -> List[LiveRadarAlert]:
-    """Processa una lista di snapshot live e restituisce i soli alert nuovi filtrati."""
+    """Processa gli snapshot live con Delta 15', 7 trigger tattici, Hedge/Partita Morta, filtro quote 1.35-2.10 e diario."""
     active_ids: Set[str] = set()
     fresh_alerts: List[LiveRadarAlert] = []
     team_kw = _norm(team_filter)
+    guard = ticket_guard or TicketLiveGuard()
 
     for snap in snapshots:
         fid = snap.fixture_id or snap.match_name
@@ -284,18 +340,48 @@ def scan_snapshots(
         if team_kw and team_kw not in _norm(snap.match_name):
             continue
 
-        # Applica favorita pre-match se presente nel file quote Netwin
         if snap.pre_match_favorite == "EQUAL":
             fav_match = _match_lookup(snap.home_team, snap.away_team, prematch_favs)
             if fav_match is not None:
                 snap.pre_match_favorite, snap.pre_match_odd_favorite = fav_match
 
-        # Aggiorna il delta rolling degli ultimi 15 minuti
         delta_tracker.record_and_enrich(snap)
 
         ticket_ctx = _match_lookup(snap.home_team, snap.away_team, ticket_labels) or ""
         raw_alerts = sniper.detect_tactical_alerts(snap, ticket_info=ticket_ctx)
-        fresh_alerts.extend(cooldown.filter_new(raw_alerts))
+
+        match_live_odds = find_match_live_odds(snap.home_team, snap.away_team, live_odds_book or {})
+
+        # Trigger difensivi sui ticket attivi (Hedge ultima selezione + Partita Morta)
+        if active_tickets:
+            raw_alerts.extend(
+                guard.evaluate_snapshot(
+                    snap,
+                    active_tickets,
+                    live_book_odds=match_live_odds.markets if match_live_odds else None,
+                )
+            )
+
+        # Filtro banda quote reali Netwin (1.35 - 2.10, no quote stracciate/sospese)
+        band_alerts, odd_map = filter_alerts_by_live_odds_band(
+            raw_alerts,
+            match_live_odds,
+            min_odd=min_odd,
+            max_odd=max_odd,
+            strict=strict_odds,
+        )
+
+        new_for_match = cooldown.filter_new(band_alerts)
+        for alert in new_for_match:
+            if journal is not None:
+                aid = f"{alert.fixture_id}::{alert.trigger_code}::{alert.state_key or alert.minute}"
+                journal.record_alert(
+                    alert,
+                    home_team=snap.home_team,
+                    away_team=snap.away_team,
+                    live_odd=odd_map.get(aid),
+                )
+            fresh_alerts.append(alert)
 
     delta_tracker.prune(active_ids)
     cooldown.prune(active_ids)
@@ -305,9 +391,11 @@ def scan_snapshots(
 def print_alert_console(alert: LiveRadarAlert, bankroll_eur: Optional[float]) -> None:
     stake_pct = min(0.03, alert.recommended_stake_pct)
     stake_txt = f"{stake_pct * 100:.1f}%"
-    if bankroll_eur and bankroll_eur > 0:
+    if bankroll_eur and bankroll_eur > 0 and stake_pct > 0:
         stake_txt += f" ({bankroll_eur * stake_pct:.2f} €)"
-    print("=" * 76)
+    elif stake_pct == 0:
+        stake_txt = "0.00 € (STOP)"
+    print("=" * 78)
     print(f"{alert.urgency} | {alert.title}")
     print(f"⚽ {alert.match_name} ({alert.league or 'Live'}) | {alert.minute}' | {alert.current_score}")
     print(f"📊 {alert.metrics_summary}")
@@ -318,180 +406,168 @@ def print_alert_console(alert: LiveRadarAlert, bankroll_eur: Optional[float]) ->
         print(f"🎟️ Ticket attivo: {alert.ticket_context}")
 
 
-# ─── Modalità Simulazione Offline (test rapido di tutti i trigger e filtri) ──
+# ─── Modalità Simulazione Completa v2 ────────────────────────────────────────
 
-def run_simulation(bankroll_eur: Optional[float], send_tg: bool) -> int:
-    print("=" * 76)
-    print("🧪 BAgent Live Radar — SIMULAZIONE TRIGGER & FILTRI ANTI-RUMORE")
-    print("=" * 76)
+def run_simulation(bankroll_eur: float, send_tg: bool, open_dashboard: bool, port: int) -> int:
+    print("=" * 78)
+    print("🧪 BAgent Live Radar v2 — SIMULAZIONE COMPLETA (5 MODULI)")
+    print("=" * 78)
     tracker = RollingDeltaTracker(window_minutes=15)
     sniper = LiveMomentumSniper()
     cooldown = AlertCooldownRegistry()
+    sim_journal = RadarJournal(journal_path=ROOT / "data" / "live_radar_sim_history.json", db_path=None)
+    # Reset file simulazione per run pulito
+    sim_journal._records.clear()
 
-    # Step 1: popola storico 15 minuti prima per il match di Pressione Finale
-    baseline = LiveMatchSnapshot(
-        fixture_id="sim_late",
-        match_name="Tottenham vs Brighton",
-        league="Inghilterra: Premier League",
-        minute=60,
-        home_team="Tottenham",
-        away_team="Brighton",
-        home_goals=1,
-        away_goals=1,
-        home_shots=7,
-        away_shots=6,
-        home_shots_on_target=3,
-        away_shots_on_target=2,
-        home_corners=3,
-        away_corners=2,
-        xg_home=0.95,
-        xg_away=0.80,
-    )
-    tracker.record_and_enrich(baseline)
+    commander = TelegramRadarCommander(TELEGRAM_TOKEN, TELEGRAM_CHAT_ID)
 
-    # Step 2: scenari live correnti (include anche 2 scenari che DEVONO essere bloccati dai filtri)
-    scenarios = [
-        # 1. Assedio Favorita sotto
+    # Baseline 15' prima per Pressione Finale
+    tracker.record_and_enrich(
         LiveMatchSnapshot(
-            fixture_id="sim_siege",
+            fixture_id="sim_late", match_name="Tottenham vs Brighton", league="Inghilterra: Premier League",
+            minute=60, home_team="Tottenham", away_team="Brighton", home_goals=1, away_goals=1,
+            home_shots=7, away_shots=6, home_shots_on_target=3, away_shots_on_target=2,
+            home_corners=3, away_corners=2, xg_home=0.95, xg_away=0.80,
+        )
+    )
+
+    # Ticket attivi simulati per testare Hedge + Partita Morta
+    sim_tickets = [
+        {
+            "id": "TICKET_CORE_1",
+            "status": "OPEN",
+            "stake_eur": 20.0,
+            "total_odd": 4.20,
+            "potential_payout": 84.0,
+            "selections": [
+                {"match": "Inter vs Como", "market": "1X + Over 1.5", "status": "WON"},
+                {"match": "Benfica vs Sporting CP", "market": "1X", "status": "PENDING"},
+            ],
+        },
+        {
+            "id": "TICKET_GOL_2",
+            "status": "OPEN",
+            "stake_eur": 10.0,
+            "total_odd": 3.10,
+            "selections": [
+                {"match": "Torino vs Genoa", "market": "Over 2.5 Gol", "status": "PENDING"},
+            ],
+        },
+    ]
+
+    # Quote live Netwin simulate (include quota stracciata 1.12 su Ajax che DEVE essere filtrata!)
+    sim_live_book = {
+        _norm("Everton vs Manchester City"): NetwinLiveMatchOdds(
             match_name="Everton vs Manchester City",
-            league="Inghilterra: Premier League",
-            minute=38,
             home_team="Everton",
             away_team="Manchester City",
-            home_goals=1,
-            away_goals=0,
-            home_shots=3,
-            away_shots=11,
-            home_shots_on_target=1,
-            away_shots_on_target=4,
-            home_corners=1,
-            away_corners=6,
-            xg_home=0.35,
-            xg_away=1.35,
-            pre_match_favorite="AWAY",
-            pre_match_odd_favorite=1.52,
+            markets={"X2 Live": 1.62, "Over 1.5 Gol": 1.44},
         ),
-        # 2. Espulsione a partita aperta
-        LiveMatchSnapshot(
-            fixture_id="sim_red",
-            match_name="Benfica vs Sporting CP",
-            league="Portogallo: Liga Portugal",
-            minute=54,
-            home_team="Benfica",
-            away_team="Sporting CP",
-            home_goals=1,
-            away_goals=1,
-            home_shots=10,
-            away_shots=7,
-            home_shots_on_target=4,
-            away_shots_on_target=3,
-            home_corners=5,
-            away_corners=3,
-            home_yellow_cards=2,
-            away_yellow_cards=3,
-            away_red_cards=1,
-            home_fouls=11,
-            away_fouls=14,
-            xg_home=1.40,
-            xg_away=0.95,
-        ),
-        # 3. 0-0 Intervallo ad alto volume
-        LiveMatchSnapshot(
-            fixture_id="sim_ht00",
+        _norm("Ajax vs Feyenoord"): NetwinLiveMatchOdds(
             match_name="Ajax vs Feyenoord",
-            league="Olanda: Eredivisie",
-            minute=45,
             home_team="Ajax",
             away_team="Feyenoord",
-            home_goals=0,
-            away_goals=0,
-            home_shots=9,
-            away_shots=7,
-            home_shots_on_target=4,
-            away_shots_on_target=2,
-            home_corners=5,
-            away_corners=3,
-            xg_home=1.10,
-            xg_away=0.72,
+            markets={"Over 0.5 Gol": 1.14, "Over 1.5 Gol": 1.85},  # 1.14 scartata, 1.85 tenuta!
         ),
-        # 4. Pressione finale 15' (con delta reale rispetto al 60')
+    }
+
+    scenarios = [
         LiveMatchSnapshot(
-            fixture_id="sim_late",
-            match_name="Tottenham vs Brighton",
-            league="Inghilterra: Premier League",
-            minute=75,
-            home_team="Tottenham",
-            away_team="Brighton",
-            home_goals=1,
-            away_goals=1,
-            home_shots=12,
-            away_shots=8,
-            home_shots_on_target=5,
-            away_shots_on_target=3,
-            home_corners=6,
-            away_corners=3,
-            xg_home=1.80,
-            xg_away=1.05,
+            fixture_id="sim_siege", match_name="Everton vs Manchester City", league="Inghilterra: Premier League",
+            minute=38, home_team="Everton", away_team="Manchester City", home_goals=1, away_goals=0,
+            home_shots=3, away_shots=11, home_shots_on_target=1, away_shots_on_target=4,
+            home_corners=1, away_corners=6, xg_home=0.35, xg_away=1.35,
+            pre_match_favorite="AWAY", pre_match_odd_favorite=1.52,
         ),
-        # 5. FILTRO ANTI-RUMORE: partita chiusa 3-0 al 72' -> DEVE produrre 0 alert
         LiveMatchSnapshot(
-            fixture_id="sim_closed",
-            match_name="Bayern Monaco vs Augsburg",
-            league="Germania: Bundesliga",
-            minute=72,
-            home_team="Bayern Monaco",
-            away_team="Augsburg",
-            home_goals=3,
-            away_goals=0,
-            home_shots=19,
-            away_shots=2,
-            home_shots_on_target=8,
-            away_shots_on_target=0,
-            home_corners=9,
-            away_corners=1,
-            away_red_cards=1,
-            xg_home=2.90,
-            xg_away=0.20,
+            fixture_id="sim_hedge", match_name="Benfica vs Sporting CP", league="Portogallo: Liga Portugal",
+            minute=77, home_team="Benfica", away_team="Sporting CP", home_goals=2, away_goals=1,
+            home_shots=12, away_shots=8, home_shots_on_target=5, away_shots_on_target=3,
+            home_corners=5, away_corners=4, xg_home=1.70, xg_away=1.05,
         ),
-        # 6. FILTRO ANTI-RUMORE: 5 gialli in Norvegia -> NIENTE alert cartellini
         LiveMatchSnapshot(
-            fixture_id="sim_nordic",
-            match_name="Rosenborg vs Molde",
-            league="Norvegia: Eliteserien",
-            minute=64,
-            home_team="Rosenborg",
-            away_team="Molde",
-            home_goals=1,
-            away_goals=1,
-            home_shots=6,
-            away_shots=6,
-            home_shots_on_target=2,
-            away_shots_on_target=2,
-            home_corners=3,
-            away_corners=3,
-            home_yellow_cards=3,
-            away_yellow_cards=2,
-            home_fouls=11,
-            away_fouls=10,
+            fixture_id="sim_ht00", match_name="Ajax vs Feyenoord", league="Olanda: Eredivisie",
+            minute=45, home_team="Ajax", away_team="Feyenoord", home_goals=0, away_goals=0,
+            home_shots=9, away_shots=7, home_shots_on_target=4, away_shots_on_target=2,
+            home_corners=5, away_corners=3, xg_home=1.10, xg_away=0.72,
+        ),
+        LiveMatchSnapshot(
+            fixture_id="sim_late", match_name="Tottenham vs Brighton", league="Inghilterra: Premier League",
+            minute=75, home_team="Tottenham", away_team="Brighton", home_goals=1, away_goals=1,
+            home_shots=12, away_shots=8, home_shots_on_target=5, away_shots_on_target=3,
+            home_corners=6, away_corners=3, xg_home=1.80, xg_away=1.05,
+        ),
+        LiveMatchSnapshot(
+            fixture_id="sim_dead", match_name="Torino vs Genoa", league="Italia: Serie A",
+            minute=64, home_team="Torino", away_team="Genoa", home_goals=0, away_goals=0,
+            home_shots=2, away_shots=2, home_shots_on_target=0, away_shots_on_target=1,
+            home_corners=2, away_corners=1, xg_home=0.18, xg_away=0.15,
+        ),
+        # Partita chiusa 3-0 al 72' -> 0 alert
+        LiveMatchSnapshot(
+            fixture_id="sim_closed", match_name="Bayern Monaco vs Augsburg", league="Germania: Bundesliga",
+            minute=72, home_team="Bayern Monaco", away_team="Augsburg", home_goals=3, away_goals=0,
+            home_shots=19, away_shots=2, home_shots_on_target=8, away_shots_on_target=0,
+            home_corners=9, away_corners=1, away_red_cards=1, xg_home=2.90, xg_away=0.20,
         ),
     ]
 
-    alerts = scan_snapshots(scenarios, tracker, sniper, cooldown, {}, {}, all_leagues=False)
-    print(f"📡 Alert generati: {len(alerts)} (partite chiuse e cartellini nordici filtrati)\n")
+    alerts = scan_snapshots(
+        scenarios,
+        tracker,
+        sniper,
+        cooldown,
+        {},
+        {},
+        all_leagues=False,
+        active_tickets=sim_tickets,
+        live_odds_book=sim_live_book,
+        journal=sim_journal,
+    )
+    print(f"📡 Alert generati: {len(alerts)} (incl. filtro banda Netwin 1.35-2.10, Hedge & Partita Morta)\n")
     for alert in alerts:
         print_alert_console(alert, bankroll_eur)
         if send_tg:
-            send_telegram_html(alert.format_telegram_html(bankroll_eur), enabled=True)
+            commander.send(alert.format_telegram_html(bankroll_eur))
+
+    # Simula chiusura FT su 2 partite e verifica Hit Rate automatico
+    settled = sim_journal.settle_finished_matches(
+        [
+            {"match_id": "sim_siege", "status_code": "3", "home_score": "1", "away_score": "2"},
+            {"match_id": "sim_late", "status_code": "3", "home_score": "2", "away_score": "1"},
+        ]
+    )
+    stats = sim_journal.compute_hit_rate_stats()
+    print("\n" + "=" * 78)
+    print(f"📊 TEST DIARIO FT: {len(settled)} chiusi | Hit Rate: {stats['hit_rate_pct']:.1f}% (✅{stats['won']} ❌{stats['lost']} ⏳{stats['pending']})")
+    print("=" * 78)
+
+    if open_dashboard:
+        rt = RadarRuntimeState(
+            bankroll_eur=bankroll_eur,
+            cycle_count=1,
+            last_scan_at=datetime.now().strftime("%H:%M:%S"),
+            netwin_status="simulazione (2 gare)",
+            total_live_flashscore=len(scenarios),
+            live_in_scope=scenarios,
+            warmup_signals=compute_warmup_signals(scenarios),
+        )
+        srv = start_dashboard_server(rt, sim_journal, port=port)
+        print(f"🌐 Dashboard simulata attiva su http://localhost:{port} (CTRL+C per uscire)")
+        try:
+            while True:
+                time.sleep(1)
+        except KeyboardInterrupt:
+            srv.shutdown()
     return 0
 
 
 # ─── Loop Principale ─────────────────────────────────────────────────────────
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="BAgent Live Radar Bot (Flashscore + Delta 15' + Telegram)")
+    parser = argparse.ArgumentParser(description="BAgent Live Radar v2 (Flashscore + Delta 15' + Netwin + Diario + Hedge + Telegram + Web)")
     parser.add_argument("--once", action="store_true", help="Esegue una sola scansione live ed esce.")
-    parser.add_argument("--simulate", action="store_true", help="Simula tutti i trigger e filtri offline.")
+    parser.add_argument("--simulate", action="store_true", help="Simula tutti i 5 moduli offline.")
     parser.add_argument("--interval", type=int, default=45, help="Secondi tra due cicli di polling (default: 45).")
     parser.add_argument("--all-leagues", action="store_true", help="Include anche campionati fuori Perimetro Tier-1.")
     parser.add_argument("--team", type=str, default="", help="Filtra su una squadra specifica (es. 'Everton').")
@@ -499,76 +575,150 @@ def main(argv: Optional[List[str]] = None) -> int:
         "--bankroll",
         type=float,
         default=float(os.getenv("BANKROLL_EUR", "200")),
-        help="Bankroll in euro per il calcolo dello stake live (max 3%%).",
+        help="Bankroll in euro per lo stake live (max 3%%).",
     )
-    parser.add_argument("--no-telegram", action="store_true", help="Disabilita l'invio su Telegram (solo console).")
+    parser.add_argument("--min-odd", type=float, default=DEFAULT_MIN_LIVE_ODD, help="Quota minima banda live (default 1.35).")
+    parser.add_argument("--max-odd", type=float, default=DEFAULT_MAX_LIVE_ODD, help="Quota massima banda live (default 2.10).")
+    parser.add_argument("--strict-odds", action="store_true", help="Emette alert solo con quota live Netwin certificata in banda.")
+    parser.add_argument("--dashboard", action="store_true", help="Avvia la dashboard web live in background.")
+    parser.add_argument("--port", type=int, default=8765, help="Porta della dashboard web (default: 8765).")
+    parser.add_argument("--no-telegram", action="store_true", help="Disabilita invio e polling comandi Telegram.")
     args = parser.parse_args(argv)
 
     send_tg = not args.no_telegram
     if args.simulate:
-        return run_simulation(args.bankroll, send_tg=send_tg)
+        return run_simulation(args.bankroll, send_tg=send_tg, open_dashboard=args.dashboard, port=args.port)
 
     engine = FlashscoreLiveEngine()
     delta_tracker = RollingDeltaTracker(window_minutes=15)
     sniper = LiveMomentumSniper()
+    ticket_guard = TicketLiveGuard()
     cooldown = AlertCooldownRegistry()
+    journal = RadarJournal()
+    odds_provider = NetwinLiveOddsProvider()
+    commander = TelegramRadarCommander(TELEGRAM_TOKEN if send_tg else "", TELEGRAM_CHAT_ID if send_tg else "")
+
+    state = RadarRuntimeState(
+        muted=False,
+        all_leagues=args.all_leagues,
+        strict_odds=args.strict_odds,
+        bankroll_eur=args.bankroll,
+        min_odd=args.min_odd,
+        max_odd=args.max_odd,
+    )
+
     prematch_favs = load_prematch_favorites()
+    active_tickets = load_active_tickets()
     ticket_labels = load_active_ticket_labels()
 
-    scope_txt = "TUTTI I CAMPIONATI" if args.all_leagues else "PERIMETRO BAGENT (Tier-1 TV/VAR)"
-    print("=" * 76)
-    print(f"📡 BAgent Live Radar ATTIVO — {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}")
-    print(f"🌍 Scope: {scope_txt} | ⏱ Polling: {args.interval}s | 💰 Bankroll: {args.bankroll:.0f} € (max 3% live)")
-    print(f"📊 Favorite pre-match caricate: {len(prematch_favs)} | 🎟️ Ticket attivi: {len(ticket_labels)}")
-    print(f"📲 Telegram: {'ATTIVO' if (send_tg and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID) else 'OFF (solo console)'}")
-    print("=" * 76)
+    dashboard_srv = None
+    if args.dashboard and not args.once:
+        dashboard_srv = start_dashboard_server(state, journal, port=args.port)
+
+    scope_txt = "TUTTI I CAMPIONATI" if state.all_leagues else "PERIMETRO BAGENT (Tier-1 TV/VAR)"
+    print("=" * 78)
+    print(f"📡 BAgent Live Radar v2 ATTIVO — {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}")
+    print(f"🌍 Scope: {scope_txt} | ⏱ Polling: {args.interval}s | 💰 Bankroll: {state.bankroll_eur:.0f} € (max 3%)")
+    print(f"🎯 Banda quote Netwin: {state.min_odd:.2f} – {state.max_odd:.2f} ({'STRICT' if state.strict_odds else 'soft'})")
+    print(f"📊 Favorite pre-match: {len(prematch_favs)} | 🎟️ Ticket attivi: {len(active_tickets)}")
+    print(f"📲 Telegram: {'ATTIVO (+ comandi /status /live /stats /mute)' if (send_tg and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID) else 'OFF (solo console)'}")
+    if dashboard_srv is not None:
+        print(f"🌐 Dashboard Web: http://localhost:{args.port}")
+    print("=" * 78)
 
     if send_tg and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID and not args.once:
-        send_telegram_html(
-            f"📡 <b>BAgent Live Radar ATTIVO</b>\n"
+        commander.send(
+            f"📡 <b>BAgent Live Radar v2 ATTIVO</b>\n"
             f"🌍 Scope: {scope_txt}\n"
-            f"⏱ Polling ogni {args.interval}s | Delta tiri/corner 15'\n"
-            f"💰 Stake live max: 3% ({args.bankroll * 0.03:.2f} €)",
-            enabled=True,
+            f"⏱ Polling ogni {args.interval}s | Delta 15' | Banda Netwin {state.min_odd:.2f}-{state.max_odd:.2f}\n"
+            f"💰 Bankroll: {state.bankroll_eur:.0f} € (max 3% = {state.bankroll_eur * 0.03:.2f} €)\n"
+            f"🤖 Comandi: <code>/status</code> <code>/live</code> <code>/stats</code> <code>/mute</code> <code>/all</code> <code>/perimeter</code>"
         )
 
-    cycle = 0
-    while True:
-        cycle += 1
-        now_s = datetime.now().strftime("%H:%M:%S")
-        try:
-            snapshots = engine.get_enriched_live_snapshots(max_workers=10)
-        except Exception as exc:
-            print(f"[{now_s}] ⚠ Errore feed Flashscore: {exc}")
-            snapshots = []
+    try:
+        while True:
+            state.cycle_count += 1
+            now_s = datetime.now().strftime("%H:%M:%S")
+            state.last_scan_at = now_s
 
-        if args.all_leagues:
-            in_scope = snapshots
-        else:
-            in_scope = [s for s in snapshots if is_perimeter_league(s.league)]
+            # 1. Gestione comandi Telegram interattivi
+            if send_tg and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+                commander.poll_and_handle(state, journal)
 
-        alerts = scan_snapshots(
-            snapshots=snapshots,
-            delta_tracker=delta_tracker,
-            sniper=sniper,
-            cooldown=cooldown,
-            prematch_favs=prematch_favs,
-            ticket_labels=ticket_labels,
-            all_leagues=args.all_leagues,
-            team_filter=args.team,
-        )
+            # 2. Scarico feed unico Flashscore (live + FT per settlement diario)
+            try:
+                feed_rows = engine.fetch_feed()
+            except Exception as exc:
+                print(f"[{now_s}] ⚠ Errore feed Flashscore: {exc}")
+                feed_rows = []
 
-        print(
-            f"[{now_s}] Ciclo #{cycle} — Live Flashscore: {len(snapshots)} | "
-            f"In scope: {len(in_scope)} | Nuovi alert: {len(alerts)}"
-        )
-        for alert in alerts:
-            print_alert_console(alert, args.bankroll)
-            send_telegram_html(alert.format_telegram_html(args.bankroll), enabled=send_tg)
+            # 3. Settlement automatico FT nel diario alert + notifica esito
+            settled = journal.settle_finished_matches(feed_rows, stats_fetcher=engine.fetch_match_stats)
+            for rec in settled:
+                icon = "✅" if rec["status"] == "WON" else ("❌" if rec["status"] == "LOST" else "⚪")
+                print(f"[{now_s}] {icon} ESITO FT DIARIO: {rec['match_name']} ({rec['final_score']}) | {rec['primary_market']} -> {rec['status']}")
+                if send_tg and not state.muted:
+                    s = journal.compute_hit_rate_stats()
+                    commander.send(
+                        f"{icon} <b>ESITO ALERT LIVE ({rec['status']})</b>\n"
+                        f"⚽ {rec['match_name']} — Finale: <b>{rec['final_score']}</b>\n"
+                        f"🎯 {rec['primary_market']} (<code>{rec['trigger_code']}</code>)\n"
+                        f"📊 Hit Rate aggiornato: <b>{s['hit_rate_pct']:.1f}%</b> (✅{s['won']} ❌{s['lost']})"
+                    )
 
-        if args.once:
-            break
-        time.sleep(max(15, args.interval))
+            # 4. Arricchimento telemetria df_st_1_ solo per partite in scope
+            in_scope, total_live = _snapshots_from_feed_rows(
+                engine,
+                feed_rows,
+                all_leagues=state.all_leagues,
+                team_filter=args.team,
+            )
+
+            # 5. Quote live Netwin (con backoff su 403 se fuori Italia)
+            live_book = odds_provider.fetch_live_book()
+            state.netwin_status = odds_provider.last_status
+
+            # 6. Scansione completa (Delta 15' + 7 trigger + Hedge/Partita Morta + Filtro 1.35-2.10 + Diario)
+            active_tickets = load_active_tickets()
+            ticket_labels = load_active_ticket_labels()
+            alerts = scan_snapshots(
+                snapshots=in_scope,
+                delta_tracker=delta_tracker,
+                sniper=sniper,
+                cooldown=cooldown,
+                prematch_favs=prematch_favs,
+                ticket_labels=ticket_labels,
+                all_leagues=state.all_leagues,
+                team_filter=args.team,
+                active_tickets=active_tickets,
+                ticket_guard=ticket_guard,
+                live_odds_book=live_book,
+                min_odd=state.min_odd,
+                max_odd=state.max_odd,
+                strict_odds=state.strict_odds,
+                journal=journal,
+            )
+
+            # 7. Aggiorna stato per Telegram /live e Dashboard Web
+            state.total_live_flashscore = total_live
+            state.live_in_scope = in_scope
+            state.warmup_signals = compute_warmup_signals(in_scope)
+
+            print(
+                f"[{now_s}] Ciclo #{state.cycle_count} — Live: {total_live} | In scope: {len(in_scope)} | "
+                f"Warmup: {len(state.warmup_signals)} | Nuovi alert: {len(alerts)} | Netwin: {state.netwin_status}"
+            )
+            for alert in alerts:
+                print_alert_console(alert, state.bankroll_eur)
+                if send_tg and not state.muted:
+                    commander.send(alert.format_telegram_html(state.bankroll_eur))
+
+            if args.once:
+                break
+            time.sleep(max(15, args.interval))
+    finally:
+        if dashboard_srv is not None:
+            dashboard_srv.shutdown()
 
     return 0
 
