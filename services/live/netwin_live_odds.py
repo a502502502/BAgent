@@ -151,29 +151,96 @@ def parse_xsport_live_payload(payload: Any) -> Dict[str, NetwinLiveMatchOdds]:
     return out
 
 
+DEFAULT_ENDPOINTS_CACHE = ROOT / "data" / "netwin_live_endpoints.json"
+XSPORT_APP_URL = "https://www.netwin.it/xsportapp/xsport_desktop/"
+
+
 class NetwinLiveOddsProvider:
-    """Recupera il book live Netwin con fallback automatico e backoff su geo-block."""
+    """Recupera il book live Netwin con auto-discovery endpoint e backoff su geo-block."""
+
+    LIVE_BASES = (
+        "https://www.netwin.it/XSportDatastore",
+        "https://www.netwin.it/XLiveDatastore",
+        "https://www.netwin.it/LiveDatastore",
+    )
 
     LIVE_ENDPOINTS = (
         "getEventiLive?systemCode={sc}&lingua=IT&hash=&sportId=1",
+        "getEventiLiveBySport?systemCode={sc}&lingua=IT&hash=&sportId=1",
         "getLiveOverview?systemCode={sc}&lingua=IT&hash=&sportId=1",
         "getPalinsestoLive?systemCode={sc}&lingua=IT&hash=&sportId=1",
+        "getLiveEvents?systemCode={sc}&lingua=IT&hash=&sportId=1",
+        "getAlberoLive?systemCode={sc}&lingua=IT&hash=&sportId=1",
     )
 
     def __init__(
         self,
         cache_path: Path = DEFAULT_INPLAY_CACHE,
+        endpoints_cache_path: Path = DEFAULT_ENDPOINTS_CACHE,
         cache_ttl_sec: int = 120,
         timeout_sec: int = 6,
     ):
         self.cache_path = Path(cache_path)
+        self.endpoints_cache_path = Path(endpoints_cache_path)
         self.cache_ttl_sec = cache_ttl_sec
         self.timeout_sec = timeout_sec
         self.last_status: str = "non inizializzato"
         self._blocked_until: float = 0.0
 
+    def _headers(self) -> Dict[str, str]:
+        return {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Referer": XSPORT_REFERER,
+            "Accept": "application/json, text/plain, */*",
+        }
+
+    def _load_saved_urls(self) -> List[str]:
+        if not self.endpoints_cache_path.exists():
+            return []
+        try:
+            data = json.loads(self.endpoints_cache_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return [str(u) for u in (data.get("live_urls") or []) if isinstance(u, str) and u.startswith("http")]
+        except Exception:
+            pass
+        return []
+
+    def save_working_url(self, url: str) -> None:
+        try:
+            self.endpoints_cache_path.parent.mkdir(parents=True, exist_ok=True)
+            existing = self._load_saved_urls()
+            if url not in existing:
+                existing.insert(0, url)
+            self.endpoints_cache_path.write_text(
+                json.dumps({"live_urls": existing[:10], "updated_at": int(time.time())}, indent=2),
+                encoding="utf-8",
+            )
+        except Exception:
+            pass
+
+    def _try_url(self, url: str) -> Tuple[Optional[Dict[str, NetwinLiveMatchOdds]], int]:
+        req = urllib.request.Request(url, headers=self._headers())
+        try:
+            with urllib.request.urlopen(req, context=_SSL_CTX, timeout=self.timeout_sec) as r:
+                raw = r.read().decode("utf-8", errors="ignore")
+                if len(raw) > 50 and ('"avs"' in raw or '"descEvent"' in raw):
+                    parsed = parse_xsport_live_payload(json.loads(raw))
+                    if parsed:
+                        return parsed, int(getattr(r, "status", 200))
+                return None, int(getattr(r, "status", 200))
+        except urllib.error.HTTPError as he:
+            return None, int(he.code)
+        except Exception:
+            return None, 0
+
+    def fetch_live_odds(self, force: bool = False) -> Dict[str, NetwinLiveMatchOdds]:
+        """Alias compatibile per fetch_live_book."""
+        if force:
+            self._blocked_until = 0.0
+        return self.fetch_live_book()
+
     def fetch_live_book(self) -> Dict[str, NetwinLiveMatchOdds]:
-        """Ritorna il book live disponibile (cache fresca o XSportDatastore live)."""
+        """Ritorna il book live disponibile (cache fresca, endpoint salvati o XSport/XLive)."""
         # 1. Prova prima la cache locale in-play se aggiornata di recente
         cached = self._load_fresh_cache()
         if cached:
@@ -185,38 +252,42 @@ class NetwinLiveOddsProvider:
         if now < self._blocked_until:
             return {}
 
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-            "Referer": XSPORT_REFERER,
-            "Accept": "application/json, text/plain, */*",
-        }
         saw_403 = False
-        for sc in ("WINBET", "EPLAY24"):
-            for ep_tpl in self.LIVE_ENDPOINTS:
-                url = f"{XSPORT_BASE}/{ep_tpl.format(sc=sc)}"
-                req = urllib.request.Request(url, headers=headers)
-                try:
-                    with urllib.request.urlopen(req, context=_SSL_CTX, timeout=self.timeout_sec) as r:
-                        raw = r.read().decode("utf-8", errors="ignore")
-                        if len(raw) > 50 and '"avs"' in raw:
-                            parsed = parse_xsport_live_payload(json.loads(raw))
-                            if parsed:
-                                self.last_status = f"Netwin live OK ({len(parsed)} gare, {sc})"
-                                return parsed
-                except urllib.error.HTTPError as he:
-                    if he.code == 403:
-                        saw_403 = True
-                        break
-                except Exception:
-                    continue
-            if saw_403:
+
+        # 3. Prova prima gli endpoint live già verificati (es. da scripts/probe_netwin_live.py)
+        for saved_url in self._load_saved_urls():
+            parsed, code = self._try_url(saved_url)
+            if parsed:
+                self.last_status = f"Netwin live OK ({len(parsed)} gare)"
+                return parsed
+            if code == 403:
+                saw_403 = True
                 break
+
+        # 4. Scansiona gli endpoint noti (EPLAY24 primario su Netwin, poi WINBET)
+        if not saw_403:
+            for base in self.LIVE_BASES:
+                for sc in ("EPLAY24", "WINBET"):
+                    for ep_tpl in self.LIVE_ENDPOINTS:
+                        url = f"{base}/{ep_tpl.format(sc=sc)}"
+                        parsed, code = self._try_url(url)
+                        if parsed:
+                            self.save_working_url(url)
+                            self.last_status = f"Netwin live OK ({len(parsed)} gare, {sc})"
+                            return parsed
+                        if code == 403:
+                            saw_403 = True
+                            break
+                    if saw_403:
+                        break
+                if saw_403:
+                    break
 
         if saw_403:
             self._blocked_until = now + 300.0
             self.last_status = "geo-block 403 (eseguire da IP italiano)"
         else:
-            self.last_status = "nessuna quota live esposta"
+            self.last_status = "nessuna quota live esposta (lancia scripts/probe_netwin_live.py)"
         return {}
 
     def _load_fresh_cache(self) -> Dict[str, NetwinLiveMatchOdds]:
