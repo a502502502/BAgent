@@ -560,33 +560,38 @@ def build_live_reserve_payload(
 def reserve_live_selection(
     meta: NetwinLiveSelectionMeta,
     stake_eur: float = 6.0,
-    system_code: str = "EPLAY24",
+    system_code: str = "WINBET",
     timeout_sec: int = 4,
 ) -> Tuple[Optional[str], str]:
-    """Genera un codice prenotazione Netwin 1-click (~0.3s, HTTP POST diretto senza browser).
+    """Genera un codice prenotazione Netwin 1-click (~0.2s, HTTP POST diretto senza browser).
 
-    Prova prima `multibets` + `oddVariation=ALL`, poi fallback automatico su `NEVER` e `single`.
+    Usa `systemCode=WINBET` (verificato su Netwin.it) con fallback controllati su container/isLive.
     Non solleva mai eccezioni: in caso di mercato sospeso/blocco geo ritorna `(None, motivo)`.
     """
-    url = f"{XSPORT_BASE}/reserveTicket?systemCode={system_code}&lingua=IT&phoneNumber=&hash=&token="
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
         "Referer": XSPORT_REFERER,
-        "Origin": "https://www.netwin.it",
-        "Content-Type": "application/json; charset=utf-8",
+        "Content-Type": "application/json;charset=UTF-8",
         "Accept": "application/json, text/plain, */*",
     }
 
     last_err = "nessuna risposta"
-    attempts = (
-        ("multibets", "ALL"),
-        ("multibets", "NEVER"),
-        ("single", "ALL"),
-    )
-    for container, odd_var in attempts:
+    sc_order = list(dict.fromkeys([system_code, "WINBET", "EPLAY24"]))
+    attempts = [
+        (sc_order[0], "multibets", "NEVER", True),
+        (sc_order[0], "single", "NEVER", True),
+        (sc_order[0], "multibets", "NEVER", False),
+    ]
+    if len(sc_order) > 1:
+        attempts.append((sc_order[1], "multibets", "NEVER", True))
+
+    for sc, container, odd_var, is_live_flag in attempts:
+        url = f"{XSPORT_BASE}/reserveTicket?systemCode={sc}&lingua=IT&phoneNumber=&hash=&token="
         payload = build_live_reserve_payload(
             meta, stake_eur=stake_eur, container=container, odd_variation=odd_var
         )
+        payload["selections"][0]["isLive"] = is_live_flag
+        payload["selections"][0]["matchData"]["isLive"] = is_live_flag
         body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         req = urllib.request.Request(url, data=body, headers=headers, method="POST")
         try:
@@ -595,12 +600,17 @@ def reserve_live_selection(
                 data = json.loads(raw) if raw else {}
                 obj = data.get("object")
                 if isinstance(obj, dict) and obj.get("reservationCode"):
-                    return str(obj["reservationCode"]), f"OK ({container}/{odd_var})"
+                    return str(obj["reservationCode"]), f"OK ({sc}/{container}/live={is_live_flag})"
                 if isinstance(obj, str) and obj.strip():
-                    return obj.strip(), f"OK ({container}/{odd_var})"
-                last_err = f"code={data.get('code')} msg={data.get('description') or data.get('message') or raw[:120]}"
+                    return obj.strip(), f"OK ({sc}/{container}/live={is_live_flag})"
+                last_err = f"{sc} code={data.get('code')} msg={data.get('description') or data.get('message') or raw[:160]}"
         except urllib.error.HTTPError as he:
-            last_err = f"HTTP {he.code}"
+            err_body = ""
+            try:
+                err_body = he.read().decode("utf-8", errors="ignore")[:180].strip()
+            except Exception:
+                pass
+            last_err = f"{sc}/{container}/live={is_live_flag} -> HTTP {he.code} {err_body}".strip()
             if he.code == 403:
                 break
         except Exception as exc:
