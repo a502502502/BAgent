@@ -10,7 +10,10 @@ che espone:
 
 from __future__ import annotations
 
+import base64
+import hmac
 import json
+import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional
@@ -563,12 +566,41 @@ def start_dashboard_server(
     journal: RadarJournal,
     host: str = "0.0.0.0",
     port: int = 8765,
+    auth_user: Optional[str] = None,
+    auth_pass: Optional[str] = None,
 ) -> ThreadingHTTPServer:
-    """Avvia il server web della dashboard live in un thread daemon in background."""
+    """Avvia il server web della dashboard live in un thread daemon in background.
+
+    Se `auth_pass` (o la variabile d'ambiente `RADAR_DASHBOARD_PASS`) è valorizzata,
+    protegge automaticamente tutte le route con HTTP Basic Auth (ideale su VPS pubblico).
+    """
+    eff_pass = (auth_pass if auth_pass is not None else os.getenv("RADAR_DASHBOARD_PASS", "")).strip()
+    eff_user = (auth_user if auth_user is not None else os.getenv("RADAR_DASHBOARD_USER", "bagent")).strip() or "bagent"
+    expected_token = (
+        base64.b64encode(f"{eff_user}:{eff_pass}".encode("utf-8")).decode("ascii")
+        if eff_pass
+        else ""
+    )
 
     class _Handler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
             return  # Silenzia log HTTP per non sporcare la console del radar
+
+        def _check_auth(self) -> bool:
+            if not expected_token:
+                return True
+            header = self.headers.get("Authorization", "")
+            if header.startswith("Basic "):
+                provided = header[6:].strip()
+                if hmac.compare_digest(provided, expected_token):
+                    return True
+            self.send_response(401)
+            self.send_header("WWW-Authenticate", 'Basic realm="BAgent Live Radar"')
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", "12")
+            self.end_headers()
+            self.wfile.write(b"Unauthorized")
+            return False
 
         def _send_json(self, payload: Dict[str, Any], status: int = 200) -> None:
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -580,6 +612,8 @@ def start_dashboard_server(
             self.wfile.write(raw)
 
         def do_GET(self) -> None:
+            if not self._check_auth():
+                return
             if self.path.startswith("/api/state"):
                 self._send_json(build_dashboard_state_payload(state, journal))
                 return
@@ -594,6 +628,8 @@ def start_dashboard_server(
             self.send_error(404)
 
         def do_POST(self) -> None:
+            if not self._check_auth():
+                return
             if not self.path.startswith("/api/control"):
                 self.send_error(404)
                 return

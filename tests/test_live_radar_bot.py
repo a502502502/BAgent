@@ -416,3 +416,35 @@ def test_telegram_commands_warmup_and_dashboard_http(tmp_path):
             assert state.muted is True and state.bankroll_eur == 350.0
     finally:
         srv.shutdown()
+
+
+def test_dashboard_basic_auth_protection(tmp_path):
+    import base64
+    import urllib.error
+    import urllib.request
+    import pytest
+    from services.live.radar_dashboard import start_dashboard_server
+    from services.live.radar_journal import RadarJournal
+    from services.live.telegram_radar_bot import RadarRuntimeState
+
+    journal = RadarJournal(journal_path=tmp_path / "j_auth.json", db_path=None)
+    state = RadarRuntimeState(bankroll_eur=200.0)
+    srv = start_dashboard_server(
+        state, journal, host="127.0.0.1", port=0, auth_user="admin", auth_pass="s3cr3t"
+    )
+    port = srv.server_address[1]
+    try:
+        with pytest.raises(urllib.error.HTTPError) as exc_info:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=5)
+        assert exc_info.value.code == 401
+
+        token = base64.b64encode(b"admin:s3cr3t").decode("ascii")
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/state",
+            headers={"Authorization": f"Basic {token}"},
+        )
+        with urllib.request.urlopen(req, timeout=5) as r:
+            assert r.status == 200
+    finally:
+        srv.shutdown()
+
