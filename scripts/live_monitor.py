@@ -734,7 +734,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     sniper = LiveMomentumSniper()
     ticket_guard = TicketLiveGuard()
     cooldown = AlertCooldownRegistry(family_cooldown_minutes=20)
-    double_pairer = LiveDoublePairer(window_sec=args.double_window) if live_double_on else None
+    double_pairer = LiveDoublePairer(window_sec=args.double_window)
     journal = RadarJournal()
     odds_provider = NetwinLiveOddsProvider()
     commander = TelegramRadarCommander(TELEGRAM_TOKEN if send_tg else "", TELEGRAM_CHAT_ID if send_tg else "")
@@ -746,6 +746,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         bankroll_eur=args.bankroll,
         min_odd=args.min_odd,
         max_odd=args.max_odd,
+        min_prob_pct=args.min_prob,
+        auto_book=auto_book,
+        live_double_enabled=live_double_on,
     )
 
     prematch_favs = load_prematch_favorites()
@@ -760,7 +763,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     print("=" * 78)
     print(f"📡 BAgent Live Radar v2 ATTIVO — {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}")
     print(f"🌍 Scope: {scope_txt} | ⏱ Polling: {args.interval}s | 💰 Bankroll: {state.bankroll_eur:.0f} € (max 3%)")
-    print(f"🎯 Banda quote Netwin: {state.min_odd:.2f} – {state.max_odd:.2f} ({'STRICT' if state.strict_odds else 'soft'}) | Prob >= {args.min_prob:.0f}% | Auto-Book: {'ON' if auto_book else 'OFF'} | Doppia Live ({args.double_window // 60}m): {'ON' if live_double_on else 'OFF'}")
+    print(f"🎯 Banda quote Netwin: {state.min_odd:.2f} – {state.max_odd:.2f} ({'STRICT' if state.strict_odds else 'soft'}) | Prob >= {state.min_prob_pct:.0f}% | Auto-Book: {'ON' if state.auto_book else 'OFF'} | Doppia Live ({args.double_window // 60}m): {'ON' if state.live_double_enabled else 'OFF'}")
     print(f"📊 Favorite pre-match: {len(prematch_favs)} | 🎟️ Ticket attivi: {len(active_tickets)}")
     print(f"📲 Telegram: {'ATTIVO (+ comandi /status /live /stats /mute)' if (send_tg and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID) else 'OFF (solo console)'}")
     if dashboard_srv is not None:
@@ -771,8 +774,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         commander.send(
             f"📡 <b>BAgent Live Radar v2 ATTIVO</b>\n"
             f"🌍 Scope: {scope_txt}\n"
-            f"⏱ Polling ogni {args.interval}s | Delta 15' | Banda Netwin {state.min_odd:.2f}-{state.max_odd:.2f} | Prob ≥ {args.min_prob:.0f}%\n"
-            f"🎟️ Auto-Prenotazione Netwin: <b>{'ATTIVA' if auto_book else 'OFF'}</b> | Doppia Live (finestra {args.double_window // 60} min): <b>{'ATTIVA' if live_double_on else 'OFF'}</b>\n"
+            f"⏱ Polling ogni {args.interval}s | Delta 15' | Banda Netwin {state.min_odd:.2f}-{state.max_odd:.2f} | Prob ≥ {state.min_prob_pct:.0f}%\n"
+            f"🎟️ Auto-Prenotazione Netwin: <b>{'ATTIVA' if state.auto_book else 'OFF'}</b> | Doppia Live (finestra {args.double_window // 60} min): <b>{'ATTIVA' if state.live_double_enabled else 'OFF'}</b>\n"
             f"💰 Bankroll: {state.bankroll_eur:.0f} € (max 3% = {state.bankroll_eur * 0.03:.2f} €)\n"
             f"🤖 Comandi: <code>/status</code> <code>/live</code> <code>/stats</code> <code>/mute</code> <code>/all</code> <code>/perimeter</code>"
         )
@@ -800,7 +803,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 icon = "✅" if rec["status"] == "WON" else ("❌" if rec["status"] == "LOST" else "⚪")
                 print(f"[{now_s}] {icon} ESITO FT DIARIO: {rec['match_name']} ({rec['final_score']}) | {rec['primary_market']} -> {rec['status']}")
                 if send_tg and not state.muted:
-                    s = journal.compute_hit_rate_stats()
+                    s = journal.compute_hit_rate_stats(state.bankroll_eur)
                     commander.send(
                         f"{icon} <b>ESITO ALERT LIVE ({rec['status']})</b>\n"
                         f"⚽ {rec['match_name']} — Finale: <b>{rec['final_score']}</b>\n"
@@ -819,6 +822,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             # 5. Quote live Netwin (con backoff su 403 se fuori Italia)
             live_book = odds_provider.fetch_live_book()
             state.netwin_status = odds_provider.last_status
+            state.live_odds_book = live_book
 
             # 6. Scansione completa (Delta 15' + 7 trigger + Hedge/Partita Morta + Filtro >=1.50 & >=70% + Auto-Book + Doppia Live + Diario)
             active_tickets = load_active_tickets()
@@ -839,10 +843,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                 max_odd=state.max_odd,
                 strict_odds=state.strict_odds,
                 journal=journal,
-                min_prob_pct=args.min_prob,
-                auto_book=auto_book,
+                min_prob_pct=state.min_prob_pct,
+                auto_book=state.auto_book,
                 bankroll_eur=state.bankroll_eur,
-                double_pairer=double_pairer,
+                double_pairer=(double_pairer if state.live_double_enabled else None),
             )
 
             # 7. Aggiorna stato per Telegram /live e Dashboard Web

@@ -664,5 +664,201 @@ def test_live_double_pairer_5min_window_and_multi_payload():
     ) is None
 
 
+def test_journal_pnl_roi_and_archive_reset(tmp_path):
+    from services.live.live_momentum_sniper import LiveRadarAlert
+    from services.live.radar_journal import RadarJournal
+
+    jpath = tmp_path / "journal.json"
+    journal = RadarJournal(journal_path=jpath, db_path=None)
+
+    a1 = LiveRadarAlert(
+        fixture_id="p1", match_name="Milan vs Torino", league="Serie A", minute=25,
+        current_score="1-0", trigger_code="EARLY_BREAKOUT", title="Gol Precoce",
+        urgency="⚡", recommended_markets=["Gol (GG)"], estimated_probability_pct=82.0,
+        recommended_stake_pct=0.03, metrics_summary="x", rationale="y",
+        booking_code="NW111", booking_odd=1.80,
+    )
+    a2 = LiveRadarAlert(
+        fixture_id="p2", match_name="Inter vs Genoa", league="Serie A", minute=45,
+        current_score="0-0", trigger_code="HT_0_0_HIGH_VOLUME", title="0-0 HT",
+        urgency="⚡", recommended_markets=["Over 1.5 Gol"], estimated_probability_pct=78.0,
+        recommended_stake_pct=0.02, metrics_summary="x", rationale="y",
+    )
+    journal.record_alert(a1, "Milan", "Torino", live_odd=1.80)
+    journal.record_alert(a2, "Inter", "Genoa", live_odd=1.75)
+
+    journal.settle_finished_matches([
+        {"match_id": "p1", "status_code": "3", "home_score": "2", "away_score": "1"},
+        {"match_id": "p2", "status_code": "3", "home_score": "1", "away_score": "0"},
+    ])
+    # Con bankroll 200: a1 stake=6€ @1.80 -> +4.80€, a2 stake=4€ LOST -> -4.00€ => P&L +0.80€ su 10€ (ROI +8.0%)
+    stats = journal.compute_hit_rate_stats(bankroll_eur=200.0)
+    assert stats["won"] == 1 and stats["lost"] == 1
+    assert stats["total_staked_eur"] == 10.0
+    assert stats["pnl_eur"] == 0.8
+    assert stats["roi_pct"] == 8.0
+
+    res = journal.archive_and_reset()
+    assert res["archived_count"] == 2
+    assert res["archived_to"].startswith("live_radar_")
+    assert (tmp_path / "archive" / res["archived_to"]).exists()
+    assert len(journal.records) == 0
+
+
+def test_dashboard_v2_controls_book_and_reset_api(tmp_path):
+    import json
+    import urllib.error
+    import urllib.request
+    from services.live.netwin_live_odds import NetwinLiveMatchOdds, NetwinLiveSelectionMeta, _norm
+    from services.live.radar_dashboard import start_dashboard_server
+    from services.live.radar_journal import RadarJournal
+    from services.live.telegram_radar_bot import RadarRuntimeState
+
+    m1 = NetwinLiveSelectionMeta(
+        pal=36531, avv=101, bid=1, cid=2, tid=17, tourn_name="Premier League",
+        desc_event="Arsenal - Chelsea", ts="20261231 15:00:00", alias="", is_live=True,
+        cs=18, h=0, ce=1, odd_int=165, desc_bet="GG/NG", desc_draw="GG",
+    )
+    m2 = NetwinLiveSelectionMeta(
+        pal=36531, avv=202, bid=2, cid=2, tid=17, tourn_name="Premier League",
+        desc_event="Liverpool - Everton", ts="20261231 15:00:00", alias="", is_live=True,
+        cs=7989, h=250, ce=2, odd_int=175, desc_bet="U/O 2.5", desc_draw="OVER",
+    )
+    k1 = _norm("Arsenal vs Chelsea")
+    k2 = _norm("Liverpool vs Everton")
+    live_book = {
+        k1: NetwinLiveMatchOdds(
+            match_name="Arsenal vs Chelsea", home_team="Arsenal", away_team="Chelsea",
+            markets={"1": 1.40, "Gol (GG)": 1.65, "Over 2.5 Gol": 1.85},
+            selections={"Gol (GG)": m1},
+        ),
+        k2: NetwinLiveMatchOdds(
+            match_name="Liverpool vs Everton", home_team="Liverpool", away_team="Everton",
+            markets={"Over 2.5 Gol": 1.75},
+            selections={"Over 2.5 Gol": m2},
+        ),
+    }
+
+    s1 = LiveMatchSnapshot(
+        fixture_id="m1", match_name="Arsenal vs Chelsea", league="ENGLAND: Premier League",
+        minute=32, home_team="Arsenal", away_team="Chelsea", home_goals=1, away_goals=0,
+        home_shots=8, away_shots=5, home_corners=4, away_corners=2, xg_home=1.1, xg_away=0.6,
+        recent_shots_home=4, recent_shots_away=2,
+    )
+    s2 = LiveMatchSnapshot(
+        fixture_id="m2", match_name="Liverpool vs Everton", league="ENGLAND: Premier League",
+        minute=41, home_team="Liverpool", away_team="Everton", home_goals=1, away_goals=1,
+        home_shots=10, away_shots=6, home_corners=6, away_corners=3, xg_home=1.4, xg_away=0.8,
+        recent_shots_home=3, recent_shots_away=1,
+    )
+
+    journal = RadarJournal(journal_path=tmp_path / "j2.json", db_path=None)
+    state = RadarRuntimeState(
+        bankroll_eur=200.0,
+        live_in_scope=[s1, s2],
+        total_live_flashscore=2,
+        netwin_status="Netwin live OK (2 gare)",
+        live_odds_book=live_book,
+    )
+
+    booked_calls = []
+
+    def fake_book(metas, stake_eur=4.0):
+        booked_calls.append((len(metas), stake_eur))
+        tot = 1.0
+        for m in metas:
+            tot *= m.odd_float
+        return ("NW-TEST-999", round(tot, 2), "OK mock")
+
+    srv = start_dashboard_server(state, journal, host="127.0.0.1", port=0, book_fn=fake_book)
+    port = srv.server_address[1]
+    base = f"http://127.0.0.1:{port}"
+    try:
+        # 1. HTML contiene i nuovi componenti (dialog nativo, sortable table, betslip, suono)
+        with urllib.request.urlopen(f"{base}/", timeout=5) as r:
+            html = r.read().decode("utf-8")
+            assert '<dialog id="resetDialog"' in html
+            assert 'command="--sort"' in html
+            assert 'aria-sort="descending"' in html
+            assert 'id="betslipBar"' in html
+            assert 'id="btnSound"' in html
+
+        # 2. GET /api/state include quote Netwin (escludendo 1X2 secco "1") e campi nuovi
+        with urllib.request.urlopen(f"{base}/api/state", timeout=5) as r:
+            st = json.loads(r.read().decode("utf-8"))
+            assert st["min_prob_pct"] == 70.0
+            assert st["auto_book"] is True
+            assert st["live_double_enabled"] is True
+            assert "pnl_eur" in st["stats"] and "roi_pct" in st["stats"]
+            m_ars = next(x for x in st["live_matches"] if x["fixture_id"] == "m1")
+            mkt_keys = [x["key"] for x in m_ars["netwin_markets"]]
+            assert "Gol (GG)" in mkt_keys
+            assert "1" not in mkt_keys  # Regola #82: niente 1X2 secco
+
+        # 3. POST /api/control aggiorna tutti i controlli live
+        req_ctrl = urllib.request.Request(
+            f"{base}/api/control",
+            data=json.dumps({
+                "min_odd": 1.60, "max_odd": 2.40, "min_prob_pct": 75,
+                "auto_book": False, "live_double_enabled": False, "bankroll_eur": 300,
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req_ctrl, timeout=5) as r:
+            c_res = json.loads(r.read().decode("utf-8"))
+            assert c_res["ok"] is True
+            assert state.min_odd == 1.60 and state.max_odd == 2.40
+            assert state.min_prob_pct == 75.0
+            assert state.auto_book is False and state.live_double_enabled is False
+            assert state.bankroll_eur == 300.0
+
+        # 4. POST /api/book su Doppia Live (2 partite distinte) -> successo
+        req_book = urllib.request.Request(
+            f"{base}/api/book",
+            data=json.dumps({
+                "items": [
+                    {"match_key": k1, "market_key": "Gol (GG)"},
+                    {"match_key": k2, "market_key": "Over 2.5 Gol"},
+                ],
+                "stake_eur": 5.0,
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req_book, timeout=5) as r:
+            b_res = json.loads(r.read().decode("utf-8"))
+            assert b_res["ok"] is True
+            assert b_res["code"] == "NW-TEST-999"
+            assert b_res["total_odd"] == 2.89
+            assert booked_calls[-1] == (2, 5.0)
+
+        # 5. POST /api/book rifiuta 2 selezioni dalla stessa partita (HTTP 400)
+        req_dup = urllib.request.Request(
+            f"{base}/api/book",
+            data=json.dumps({
+                "items": [
+                    {"match_key": k1, "market_key": "Gol (GG)"},
+                    {"match_key": k1, "market_key": "Gol (GG)"},
+                ],
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            urllib.request.urlopen(req_dup, timeout=5)
+            assert False, "Doveva rifiutare selezioni duplicate sulla stessa partita"
+        except urllib.error.HTTPError as he:
+            assert he.code == 400
+
+        # 6. POST /api/reset-journal funziona
+        req_rst = urllib.request.Request(f"{base}/api/reset-journal", data=b"{}", method="POST")
+        with urllib.request.urlopen(req_rst, timeout=5) as r:
+            r_res = json.loads(r.read().decode("utf-8"))
+            assert r_res["ok"] is True
+    finally:
+        srv.shutdown()
+
+
 
 

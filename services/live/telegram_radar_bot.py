@@ -39,6 +39,9 @@ class RadarRuntimeState:
     bankroll_eur: float = 200.0
     min_odd: float = 1.50
     max_odd: float = 2.30
+    min_prob_pct: float = 70.0
+    auto_book: bool = True
+    live_double_enabled: bool = True
     cycle_count: int = 0
     last_scan_at: str = ""
     netwin_status: str = "non inizializzato"
@@ -46,6 +49,7 @@ class RadarRuntimeState:
     live_in_scope: List[LiveMatchSnapshot] = field(default_factory=list)
     warmup_signals: List[Dict[str, Any]] = field(default_factory=list)
     recent_alerts: List[Dict[str, Any]] = field(default_factory=list)
+    live_odds_book: Dict[str, Any] = field(default_factory=dict)
 
 
 def compute_warmup_signals(snapshots: List[LiveMatchSnapshot]) -> List[Dict[str, Any]]:

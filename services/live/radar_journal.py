@@ -372,26 +372,61 @@ class RadarJournal:
             self._save()
         return settled_now
 
-    def compute_hit_rate_stats(self) -> Dict[str, Any]:
-        """Calcola Hit Rate reale complessivo e suddiviso per trigger_code."""
+    def compute_hit_rate_stats(self, bankroll_eur: float = 200.0) -> Dict[str, Any]:
+        """Calcola Hit Rate reale, P&L in Euro e ROI % complessivi e per trigger_code."""
         by_trigger: Dict[str, Dict[str, Any]] = {}
         tot_won = tot_lost = tot_pending = tot_void = 0
+        doubles_count = 0
+        tot_staked = 0.0
+        tot_pnl = 0.0
+        priced_settled = 0
+        eff_bankroll = max(10.0, float(bankroll_eur or 200.0))
 
         for rec in self._records:
+            code = str(rec.get("trigger_code") or "UNKNOWN")
+            if code == "LIVE_DOUBLE_PAIR":
+                doubles_count += 1
             st = rec.get("status", "PENDING")
             if st == "INFO":
                 continue
-            code = str(rec.get("trigger_code") or "UNKNOWN")
             bucket = by_trigger.setdefault(
                 code,
-                {"won": 0, "lost": 0, "pending": 0, "void": 0, "settled": 0, "hit_rate_pct": 0.0},
+                {
+                    "won": 0,
+                    "lost": 0,
+                    "pending": 0,
+                    "void": 0,
+                    "settled": 0,
+                    "hit_rate_pct": 0.0,
+                    "pnl_eur": 0.0,
+                    "staked_eur": 0.0,
+                },
             )
+            stake_pct = float(rec.get("stake_pct") or 0.02)
+            stake = max(2.0, round(eff_bankroll * min(0.03, max(0.01, stake_pct)), 2))
+            raw_odd = rec.get("live_odd")
+            has_real_odd = raw_odd is not None and float(raw_odd) > 1.0
+            odd = float(raw_odd) if has_real_odd else 1.60
+
             if st == "WON":
                 bucket["won"] += 1
                 tot_won += 1
+                profit = round(stake * (odd - 1.0), 2)
+                bucket["staked_eur"] = round(bucket["staked_eur"] + stake, 2)
+                bucket["pnl_eur"] = round(bucket["pnl_eur"] + profit, 2)
+                tot_staked += stake
+                tot_pnl += profit
+                if has_real_odd:
+                    priced_settled += 1
             elif st == "LOST":
                 bucket["lost"] += 1
                 tot_lost += 1
+                bucket["staked_eur"] = round(bucket["staked_eur"] + stake, 2)
+                bucket["pnl_eur"] = round(bucket["pnl_eur"] - stake, 2)
+                tot_staked += stake
+                tot_pnl -= stake
+                if has_real_odd:
+                    priced_settled += 1
             elif st == "VOID":
                 bucket["void"] += 1
                 tot_void += 1
@@ -405,30 +440,61 @@ class RadarJournal:
             bucket["hit_rate_pct"] = round((bucket["won"] / settled) * 100.0, 1) if settled > 0 else 0.0
 
         tot_settled = tot_won + tot_lost
+        tot_staked = round(tot_staked, 2)
+        tot_pnl = round(tot_pnl, 2)
+        roi_pct = round((tot_pnl / tot_staked) * 100.0, 1) if tot_staked > 0 else 0.0
         return {
             "total_graded": tot_settled,
             "won": tot_won,
             "lost": tot_lost,
             "pending": tot_pending,
             "void": tot_void,
+            "doubles": doubles_count,
             "hit_rate_pct": round((tot_won / tot_settled) * 100.0, 1) if tot_settled > 0 else 0.0,
+            "pnl_eur": tot_pnl,
+            "total_staked_eur": tot_staked,
+            "roi_pct": roi_pct,
+            "priced_settled": priced_settled,
             "by_trigger": by_trigger,
         }
 
-    def format_stats_telegram(self) -> str:
-        s = self.compute_hit_rate_stats()
+    def archive_and_reset(self) -> Dict[str, Any]:
+        """Archivia lo storico corrente in data/archive/ e azzera il diario della giornata."""
+        archived_count = len(self._records)
+        archived_to = ""
+        if archived_count > 0:
+            archive_dir = self.journal_path.parent / "archive"
+            archive_dir.mkdir(parents=True, exist_ok=True)
+            ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+            archive_file = archive_dir / f"live_radar_{ts}.json"
+            snapshot = {
+                "archived_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "stats": self.compute_hit_rate_stats(),
+                "alerts": self._records,
+            }
+            archive_file.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False), encoding="utf-8")
+            archived_to = archive_file.name
+        self._records = []
+        self._save()
+        return {"archived_count": archived_count, "archived_to": archived_to}
+
+    def format_stats_telegram(self, bankroll_eur: float = 200.0) -> str:
+        s = self.compute_hit_rate_stats(bankroll_eur=bankroll_eur)
+        pnl_sign = "+" if s["pnl_eur"] >= 0 else ""
         lines = [
-            "📊 <b>DIARIO LIVE RADAR — HIT RATE REALE</b>",
+            "📊 <b>DIARIO LIVE RADAR — HIT RATE REALE &amp; P&amp;L</b>",
             f"• Chiuse: <b>{s['total_graded']}</b> (✅ {s['won']} | ❌ {s['lost']} | ⚪ {s['void']})",
-            f"• In corso / Pending: <b>{s['pending']}</b>",
+            f"• In corso / Pending: <b>{s['pending']}</b> | Doppie emesse: <b>{s['doubles']}</b>",
             f"• Hit Rate globale: <b>{s['hit_rate_pct']:.1f}%</b>",
+            f"• P&amp;L stimato: <b>{pnl_sign}{s['pnl_eur']:.2f} €</b> (ROI {pnl_sign}{s['roi_pct']:.1f}% su {s['total_staked_eur']:.2f} €)",
         ]
         if s["by_trigger"]:
             lines.append("\n<b>Dettaglio per trigger:</b>")
             for code, b in sorted(s["by_trigger"].items()):
+                bpnl = f"{'+' if b['pnl_eur'] >= 0 else ''}{b['pnl_eur']:.2f} €"
                 lines.append(
                     f"• <code>{code}</code>: <b>{b['hit_rate_pct']:.1f}%</b> "
-                    f"(✅{b['won']} ❌{b['lost']} ⏳{b['pending']})"
+                    f"(✅{b['won']} ❌{b['lost']} ⏳{b['pending']} | {bpnl})"
                 )
         return "\n".join(lines)
 
