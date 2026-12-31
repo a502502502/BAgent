@@ -376,6 +376,90 @@ def _snapshots_from_feed_rows(
     return in_scope, total_live
 
 
+def _extract_upcoming_queue(
+    feed_rows_today: List[Dict[str, Any]],
+    feed_rows_tomorrow: Optional[List[Dict[str, Any]]] = None,
+    team_filter: str = "",
+    now_ts: Optional[int] = None,
+    limit: int = 160,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """Estrae le partite programmate (status_code == '1') di oggi e domani ordinate per kickoff.
+
+    Ogni voce porta sempre data e ora italiana esplicite (Regola #76) e il flag `in_perimeter`
+    così la Dashboard può filtrare all'istante tra Perimetro Tier-1 e Tutte le Leghe.
+    """
+    from datetime import timedelta, timezone
+    try:
+        from zoneinfo import ZoneInfo
+        tz_it = ZoneInfo("Europe/Rome")
+    except Exception:
+        tz_it = timezone(timedelta(hours=1))
+
+    eff_now = int(now_ts if now_ts is not None else time.time())
+    dt_now = datetime.fromtimestamp(eff_now, tz=tz_it)
+    today_date = dt_now.date()
+    tomorrow_date = today_date + timedelta(days=1)
+
+    team_kw = _norm(team_filter)
+    seen: Set[str] = set()
+    queue: List[Dict[str, Any]] = []
+    total_upcoming = 0
+
+    all_rows = list(feed_rows_today or []) + list(feed_rows_tomorrow or [])
+    for row in all_rows:
+        if str(row.get("status_code") or "") != "1":
+            continue
+        mid = str(row.get("match_id") or "").strip()
+        home = str(row.get("home") or "").strip()
+        away = str(row.get("away") or "").strip()
+        if not home or not away:
+            continue
+        dedup_key = mid or _norm(f"{home} vs {away}")
+        if dedup_key in seen:
+            continue
+        seen.add(dedup_key)
+
+        kickoff_ts = int(row.get("kickoff_ts") or 0)
+        if kickoff_ts <= 0 or kickoff_ts < (eff_now - 300):
+            continue
+
+        total_upcoming += 1
+        league = str(row.get("league") or "").strip()
+        match_name = f"{home} vs {away}"
+        if team_kw and team_kw not in _norm(match_name):
+            continue
+
+        dt_ko = datetime.fromtimestamp(kickoff_ts, tz=tz_it)
+        ko_date = dt_ko.date()
+        if ko_date == today_date:
+            day_bucket = "OGGI"
+        elif ko_date == tomorrow_date:
+            day_bucket = "DOMANI"
+        else:
+            day_bucket = dt_ko.strftime("%d/%m")
+
+        tz_abbr = dt_ko.tzname() or "CET"
+        queue.append(
+            {
+                "fixture_id": mid,
+                "match_name": match_name,
+                "home_team": home,
+                "away_team": away,
+                "league": league,
+                "in_perimeter": is_perimeter_league(league),
+                "kickoff_ts": kickoff_ts,
+                "kickoff_time": dt_ko.strftime(f"%d/%m/%Y %H:%M {tz_abbr}"),
+                "kickoff_hhmm": dt_ko.strftime("%H:%M"),
+                "kickoff_date": dt_ko.strftime("%d/%m/%Y"),
+                "day_bucket": day_bucket,
+                "minutes_to_kickoff": max(0, (kickoff_ts - eff_now) // 60),
+            }
+        )
+
+    queue.sort(key=lambda x: (x["kickoff_ts"], 0 if x["in_perimeter"] else 1, x["league"], x["match_name"]))
+    return queue[:limit], total_upcoming
+
+
 # ─── Ciclo di Scansione Integrato ────────────────────────────────────────────
 
 def scan_snapshots(
@@ -780,6 +864,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"🤖 Comandi: <code>/status</code> <code>/live</code> <code>/stats</code> <code>/mute</code> <code>/all</code> <code>/perimeter</code>"
         )
 
+    tomorrow_cache_rows: List[Dict[str, Any]] = []
+    tomorrow_cache_ts: float = 0.0
+
     try:
         while True:
             state.cycle_count += 1
@@ -790,12 +877,20 @@ def main(argv: Optional[List[str]] = None) -> int:
             if send_tg and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
                 commander.poll_and_handle(state, journal)
 
-            # 2. Scarico feed unico Flashscore (live + FT per settlement diario)
+            # 2. Scarico feed unico Flashscore (live + FT per settlement diario + coda oggi/domani)
             try:
                 feed_rows = engine.fetch_feed()
             except Exception as exc:
                 print(f"[{now_s}] ⚠ Errore feed Flashscore: {exc}")
                 feed_rows = []
+
+            now_mono = time.time()
+            if (now_mono - tomorrow_cache_ts) >= 300.0 or not tomorrow_cache_rows:
+                try:
+                    tomorrow_cache_rows = engine.fetch_feed_day(1)
+                    tomorrow_cache_ts = now_mono
+                except Exception:
+                    pass
 
             # 3. Settlement automatico FT nel diario alert + notifica esito
             settled = journal.settle_finished_matches(feed_rows, stats_fetcher=engine.fetch_match_stats)
@@ -849,14 +944,21 @@ def main(argv: Optional[List[str]] = None) -> int:
                 double_pairer=(double_pairer if state.live_double_enabled else None),
             )
 
-            # 7. Aggiorna stato per Telegram /live e Dashboard Web
+            # 7. Aggiorna stato per Telegram /live e Dashboard Web (incluse partite in coda oggi & domani)
+            upcoming_queue, total_upcoming = _extract_upcoming_queue(
+                feed_rows_today=feed_rows,
+                feed_rows_tomorrow=tomorrow_cache_rows,
+                team_filter=args.team,
+            )
             state.total_live_flashscore = total_live
             state.live_in_scope = in_scope
             state.warmup_signals = compute_warmup_signals(in_scope)
+            state.upcoming_queue = upcoming_queue
+            state.total_upcoming_flashscore = total_upcoming
 
             print(
                 f"[{now_s}] Ciclo #{state.cycle_count} — Live: {total_live} | In scope: {len(in_scope)} | "
-                f"Warmup: {len(state.warmup_signals)} | Nuovi alert: {len(alerts)} | Netwin: {state.netwin_status}"
+                f"In coda: {total_upcoming} | Warmup: {len(state.warmup_signals)} | Nuovi alert: {len(alerts)} | Netwin: {state.netwin_status}"
             )
             for alert in alerts:
                 print_alert_console(alert, state.bankroll_eur)

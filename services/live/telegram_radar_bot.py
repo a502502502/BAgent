@@ -50,6 +50,8 @@ class RadarRuntimeState:
     warmup_signals: List[Dict[str, Any]] = field(default_factory=list)
     recent_alerts: List[Dict[str, Any]] = field(default_factory=list)
     live_odds_book: Dict[str, Any] = field(default_factory=dict)
+    upcoming_queue: List[Dict[str, Any]] = field(default_factory=list)
+    total_upcoming_flashscore: int = 0
 
 
 def compute_warmup_signals(snapshots: List[LiveMatchSnapshot]) -> List[Dict[str, Any]]:

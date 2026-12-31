@@ -45,19 +45,35 @@ class FlashscoreLiveEngine:
 
     LIVE_STATUS = {"2", "4", "5", "11", "12", "13"}
 
-    def fetch_feed(self) -> List[Dict[str, Any]]:
-        """Recupera e decodifica tutti i match in corso e in programma da Flashscore."""
+    def fetch_feed_day(self, day_offset: int = 0) -> List[Dict[str, Any]]:
+        """Recupera e decodifica tutti i match del giorno indicato (0=oggi, 1=domani)."""
+        if day_offset == 0:
+            urls = self.FEED_URLS
+            min_bytes = 50000
+        else:
+            urls = [
+                f"https://local-it.flashscore.ninja/2/x/feed/f_1_{day_offset}_1_it_1",
+                f"https://local-it.flashscore.ninja/2/x/feed/f_1_{day_offset}_2_it_1",
+                f"https://local-it.flashscore.ninja/2/x/feed/f_1_{day_offset}_3_it_1",
+            ]
+            min_bytes = 1000
         text = ""
-        for url in self.FEED_URLS:
+        for url in urls:
             try:
                 req = urllib.request.Request(url, headers=self.HEADERS)
                 with urllib.request.urlopen(req, timeout=8) as resp:
-                    text = resp.read().decode("utf-8", errors="ignore")
-                    if text and len(text) > 50000:
+                    candidate = resp.read().decode("utf-8", errors="ignore")
+                    if candidate and len(candidate) > len(text):
+                        text = candidate
+                    if text and len(text) > min_bytes:
                         break
             except Exception:
                 continue
         return self.parse_feed(text)
+
+    def fetch_feed(self) -> List[Dict[str, Any]]:
+        """Recupera e decodifica tutti i match in corso e in programma di oggi da Flashscore."""
+        return self.fetch_feed_day(0)
 
     def parse_feed(self, text: str) -> List[Dict[str, Any]]:
         """Decodifica un blocco del feed delta. Il testo vuoto restituisce una lista vuota."""
@@ -92,6 +108,8 @@ class FlashscoreLiveEngine:
         status_raw = fields.get("AB", "1")
         ac_raw = fields.get("AC", "")
         ao_raw = fields.get("AO", "")
+        ad_raw = fields.get("AD", "").strip()
+        kickoff_ts = int(ad_raw) if ad_raw.isdigit() else 0
         status_desc = self.STATUS_MAP.get(status_raw, f"Codice {status_raw}")
         period_val = ac_raw
         if status_raw == "2" and ao_raw.isdigit():
@@ -136,6 +154,7 @@ class FlashscoreLiveEngine:
             "league": league,
             "home": home,
             "away": away,
+            "kickoff_ts": kickoff_ts,
             "score": score_str,
             "home_score": s_home,
             "away_score": s_away,

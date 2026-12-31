@@ -860,5 +860,58 @@ def test_dashboard_v2_controls_book_and_reset_api(tmp_path):
         srv.shutdown()
 
 
+def test_upcoming_queue_extraction_and_dashboard_filtering(tmp_path):
+    import time
+    from scripts.live_monitor import _extract_upcoming_queue
+    from services.live.radar_dashboard import DASHBOARD_HTML, build_dashboard_state_payload
+    from services.live.radar_journal import RadarJournal
+    from services.live.telegram_radar_bot import RadarRuntimeState
+
+    now_ts = int(time.time())
+    today_rows = [
+        {
+            "match_id": "u_extra", "league": "SAUDI ARABIA: Saudi Professional League",
+            "home": "Al Hilal", "away": "Al Ittihad", "status_code": "1",
+            "kickoff_ts": now_ts + 3600,
+        },
+        {
+            "match_id": "u_past", "league": "ENGLAND: Premier League",
+            "home": "Old", "away": "Match", "status_code": "1",
+            "kickoff_ts": now_ts - 3600,
+        },
+    ]
+    tomorrow_rows = [
+        {
+            "match_id": "u_tier1", "league": "ENGLAND: Premier League",
+            "home": "Leeds", "away": "Everton", "status_code": "1",
+            "kickoff_ts": now_ts + 86400,
+        },
+    ]
+
+    queue, total_up = _extract_upcoming_queue(today_rows, tomorrow_rows, now_ts=now_ts)
+    assert total_up == 2
+    assert len(queue) == 2
+    assert queue[0]["fixture_id"] == "u_extra" and queue[0]["in_perimeter"] is False
+    assert queue[1]["fixture_id"] == "u_tier1" and queue[1]["in_perimeter"] is True
+    assert "/" in queue[1]["kickoff_time"] and ":" in queue[1]["kickoff_time"]  # Regola #76: data + ora
+
+    journal = RadarJournal(journal_path=tmp_path / "ju.json", db_path=None)
+    state = RadarRuntimeState(
+        all_leagues=False,
+        upcoming_queue=queue,
+        total_upcoming_flashscore=total_up,
+    )
+    pl_perim = build_dashboard_state_payload(state, journal)
+    assert len(pl_perim["upcoming_matches"]) == 1
+    assert pl_perim["upcoming_matches"][0]["match_name"] == "Leeds vs Everton"
+    assert pl_perim["total_upcoming_flashscore"] == 2
+
+    # Switch istantaneo a Tutte le Leghe
+    state.all_leagues = True
+    pl_all = build_dashboard_state_payload(state, journal)
+    assert len(pl_all["upcoming_matches"]) == 2
+    assert 'id="upcomingSection"' in DASHBOARD_HTML
+
+
 
 

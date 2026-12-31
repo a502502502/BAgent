@@ -17,6 +17,7 @@ import hmac
 import json
 import os
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -586,6 +587,36 @@ DASHBOARD_HTML = """<!doctype html>
       gap: 0.5rem;
       margin-top: 1rem;
     }
+
+    /* Partite in Coda (Oggi & Domani) */
+    .queue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 0.55rem;
+      max-block-size: 360px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+    .queue-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .queue-item.tier1 { border-left: 3px solid var(--accent); }
+    .queue-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.76rem;
+    }
+    .queue-match { font-weight: 600; font-size: 0.87rem; }
+    .queue-league { font-size: 0.76rem; color: var(--muted); }
+    .queue-countdown { color: #fde68a; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -728,6 +759,23 @@ DASHBOARD_HTML = """<!doctype html>
         </div>
       </section>
     </div>
+
+    <section class="panel" id="upcomingSection">
+      <div class="panel-head">
+        <h2>
+          <span>🕒 Partite in Coda (Oggi &amp; Domani)</span>
+          <span class="badge" id="upcomingCount">0 in scope</span>
+        </h2>
+        <div class="filter-bar" role="group" aria-label="Filtri partite in coda" style="margin-bottom:0;">
+          <button type="button" class="filter-pill queue-pill active" data-qfilter="ALL">Tutte</button>
+          <button type="button" class="filter-pill queue-pill" data-qfilter="OGGI">Oggi</button>
+          <button type="button" class="filter-pill queue-pill" data-qfilter="DOMANI">Domani</button>
+        </div>
+      </div>
+      <div id="upcomingList" class="queue-grid">
+        <div class="empty">Caricamento prossime partite in programma...</div>
+      </div>
+    </section>
 
     <div class="grid-2">
       <section class="panel">
@@ -961,11 +1009,21 @@ DASHBOARD_HTML = """<!doctype html>
     }
 
     // Filtri Diario
-    document.querySelectorAll(".filter-pill").forEach(btn => {
+    document.querySelectorAll(".filter-pill[data-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
         activeFilter = btn.dataset.filter || "ALL";
-        document.querySelectorAll(".filter-pill").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".filter-pill[data-filter]").forEach(b => b.classList.toggle("active", b === btn));
         if (currentState) renderAlerts(currentState);
+      });
+    });
+
+    // Filtri Partite in Coda (Tutte / Oggi / Domani)
+    let queueFilter = "ALL";
+    document.querySelectorAll(".queue-pill[data-qfilter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        queueFilter = btn.dataset.qfilter || "ALL";
+        document.querySelectorAll(".queue-pill[data-qfilter]").forEach(b => b.classList.toggle("active", b === btn));
+        if (currentState) renderUpcomingQueue(currentState);
       });
     });
 
@@ -1262,7 +1320,9 @@ DASHBOARD_HTML = """<!doctype html>
 
         // KPI
         document.getElementById("kpiLive").textContent = d.live_matches.length;
-        document.getElementById("kpiTotal").textContent = d.total_live_flashscore + " totali su Flashscore";
+        const totUp = Number(d.total_upcoming_flashscore || 0);
+        document.getElementById("kpiTotal").textContent =
+          `${d.total_live_flashscore} live · ${totUp} in coda su Flashscore`;
         document.getElementById("kpiHitRate").textContent = d.stats.hit_rate_pct.toFixed(1) + "%";
         document.getElementById("kpiRecord").textContent =
           `✅ ${d.stats.won} · ❌ ${d.stats.lost} · ⏳ ${d.stats.pending} · ⚡ ${d.stats.doubles || 0} doppie`;
@@ -1311,6 +1371,7 @@ DASHBOARD_HTML = """<!doctype html>
           `).join("");
         }
 
+        renderUpcomingQueue(d);
         renderAlerts(d);
 
         // Hit Rate & P&L per trigger
@@ -1336,6 +1397,57 @@ DASHBOARD_HTML = """<!doctype html>
       }
     }
 
+    function formatCountdown(mins) {
+      const m = Math.max(0, Number(mins || 0));
+      if (m <= 1) return "al via!";
+      if (m < 60) return `tra ${m}m`;
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      return rem > 0 ? `tra ${h}h ${rem}m` : `tra ${h}h`;
+    }
+
+    function renderUpcomingQueue(d) {
+      const list = d.upcoming_matches || [];
+      const totAll = Number(d.total_upcoming_flashscore || 0);
+      const filtered = list.filter(u => {
+        if (queueFilter === "ALL") return true;
+        return String(u.day_bucket || "").toUpperCase() === queueFilter;
+      });
+      document.getElementById("upcomingCount").textContent =
+        `${filtered.length} in scope / ${totAll} totali`;
+      const qEl = document.getElementById("upcomingList");
+      if (!filtered.length) {
+        const showAllBtn = (!d.all_leagues && totAll > 0)
+          ? ` <button type="button" id="btnShowAllFromQueue" class="active" style="margin-left:0.4rem;">🌍 Mostra tutte le ${totAll} gare in coda</button>`
+          : "";
+        qEl.innerHTML = `<div class="empty" style="grid-column:1/-1;">Nessuna partita in coda per questo filtro (${d.all_leagues ? "Tutte le Leghe" : "Perimetro Tier-1"}).${showAllBtn}</div>`;
+        const b = document.getElementById("btnShowAllFromQueue");
+        if (b) b.addEventListener("click", () => sendControl({ all_leagues: true }));
+        return;
+      }
+      qEl.innerHTML = filtered.map(u => {
+        const tierBadge = u.in_perimeter
+          ? '<span class="badge" style="color:#86efac;border-color:#166534;">Tier-1</span>'
+          : '<span class="badge" style="color:var(--muted);">Extra</span>';
+        const dayBadge = u.day_bucket === "OGGI"
+          ? '<span class="badge pending">OGGI</span>'
+          : `<span class="badge">${esc(u.day_bucket || "")}</span>`;
+        return `
+          <div class="queue-item${u.in_perimeter ? ' tier1' : ''}">
+            <div class="queue-top">
+              <span>${dayBadge} <strong>${esc(u.kickoff_time)}</strong></span>
+              <span class="queue-countdown">${formatCountdown(u.minutes_to_kickoff)}</span>
+            </div>
+            <div class="queue-match">${esc(u.match_name)}</div>
+            <div class="queue-top">
+              <span class="queue-league">${esc(u.league)}</span>
+              ${tierBadge}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     refresh();
     setInterval(refresh, 8000);
   </script>
@@ -1345,7 +1457,7 @@ DASHBOARD_HTML = """<!doctype html>
 
 
 def build_dashboard_state_payload(state: RadarRuntimeState, journal: RadarJournal) -> Dict[str, Any]:
-    """Serializza stato live, quote Netwin per match, warmup, diario recente, Hit Rate e P&L per GET /api/state."""
+    """Serializza stato live, quote Netwin per match, coda oggi/domani, warmup, diario recente, Hit Rate e P&L per GET /api/state."""
     live_book = state.live_odds_book or {}
     live_matches = []
     for s in state.live_in_scope:
@@ -1402,6 +1514,23 @@ def build_dashboard_state_payload(state: RadarRuntimeState, journal: RadarJourna
             }
         )
 
+    now_ts = int(time.time())
+    upcoming_raw = state.upcoming_queue or []
+    upcoming_perimeter_count = sum(1 for u in upcoming_raw if u.get("in_perimeter"))
+    upcoming_matches: List[Dict[str, Any]] = []
+    for u in upcoming_raw:
+        if not state.all_leagues and not u.get("in_perimeter", False):
+            continue
+        ko_ts = int(u.get("kickoff_ts") or 0)
+        if ko_ts > 0 and ko_ts < (now_ts - 300):
+            continue
+        item = dict(u)
+        if ko_ts > 0:
+            item["minutes_to_kickoff"] = max(0, (ko_ts - now_ts) // 60)
+        upcoming_matches.append(item)
+        if len(upcoming_matches) >= 50:
+            break
+
     recent_journal = list(reversed(journal.records[-50:]))
     return {
         "muted": state.muted,
@@ -1418,6 +1547,9 @@ def build_dashboard_state_payload(state: RadarRuntimeState, journal: RadarJourna
         "netwin_status": state.netwin_status,
         "total_live_flashscore": state.total_live_flashscore,
         "live_matches": live_matches,
+        "upcoming_matches": upcoming_matches,
+        "upcoming_perimeter_count": upcoming_perimeter_count,
+        "total_upcoming_flashscore": state.total_upcoming_flashscore or len(upcoming_raw),
         "warmup_signals": state.warmup_signals,
         "journal_recent": recent_journal,
         "stats": journal.compute_hit_rate_stats(state.bankroll_eur),
