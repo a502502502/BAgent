@@ -913,5 +913,57 @@ def test_upcoming_queue_extraction_and_dashboard_filtering(tmp_path):
     assert 'id="upcomingSection"' in DASHBOARD_HTML
 
 
+def test_telegram_interactive_menu_callbacks_and_coda(tmp_path):
+    import time
+    from services.live.radar_journal import RadarJournal
+    from services.live.telegram_radar_bot import RadarRuntimeState, TelegramRadarCommander
+
+    now_ts = int(time.time())
+    journal = RadarJournal(journal_path=tmp_path / "jtg.json", db_path=None)
+    state = RadarRuntimeState(
+        bankroll_eur=200.0,
+        upcoming_queue=[
+            {
+                "fixture_id": "q1",
+                "match_name": "Leeds vs Everton",
+                "league": "ENGLAND: Premier League",
+                "in_perimeter": True,
+                "kickoff_ts": now_ts + 7200,
+                "kickoff_time": "01/01/2027 21:00 CET",
+                "minutes_to_kickoff": 120,
+            }
+        ],
+        total_upcoming_flashscore=1,
+    )
+    cmd = TelegramRadarCommander("", "", offset_path=tmp_path / "off_menu.json")
+
+    # Menu commands & tastiere
+    assert any(c["command"] == "menu" for c in cmd.BOT_COMMANDS)
+    assert any(c["command"] == "coda" for c in cmd.BOT_COMMANDS)
+    rk = cmd.build_reply_keyboard()
+    assert rk["resize_keyboard"] is True and rk["is_persistent"] is True
+    ik = cmd.build_inline_menu(state)
+    assert len(ik["inline_keyboard"]) == 4
+
+    # Nuovi comandi /menu, /coda, /autobook, /doppia
+    assert "MENU RAPIDO" in cmd.handle_command("/menu", state, journal)
+    coda_txt = cmd.handle_command("/coda", state, journal)
+    assert "Leeds vs Everton" in coda_txt and "01/01/2027 21:00 CET" in coda_txt
+    cmd.handle_command("/autobook", state, journal)
+    assert state.auto_book is False
+    cmd.handle_command("/doppia", state, journal)
+    assert state.live_double_enabled is False
+
+    # Callback inline toggles
+    html1, toast1, edit1 = cmd.handle_callback_data("cb:toggle_mute", state, journal)
+    assert state.muted is True and edit1 is True and "silenziati" in toast1.lower()
+    html2, _, _ = cmd.handle_callback_data("cb:toggle_autobook", state, journal)
+    assert state.auto_book is True and "Auto-Book: <b>ON</b>" in html2
+    html3, _, _ = cmd.handle_callback_data("cb:toggle_double", state, journal)
+    assert state.live_double_enabled is True
+    html4, _, _ = cmd.handle_callback_data("cb:coda", state, journal)
+    assert "Leeds vs Everton" in html4
+
+
 
 

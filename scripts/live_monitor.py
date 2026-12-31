@@ -855,13 +855,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     print("=" * 78)
 
     if send_tg and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID and not args.once:
+        commander.register_bot_commands()
         commander.send(
             f"📡 <b>BAgent Live Radar v2 ATTIVO</b>\n"
             f"🌍 Scope: {scope_txt}\n"
             f"⏱ Polling ogni {args.interval}s | Delta 15' | Banda Netwin {state.min_odd:.2f}-{state.max_odd:.2f} | Prob ≥ {state.min_prob_pct:.0f}%\n"
             f"🎟️ Auto-Prenotazione Netwin: <b>{'ATTIVA' if state.auto_book else 'OFF'}</b> | Doppia Live (finestra {args.double_window // 60} min): <b>{'ATTIVA' if state.live_double_enabled else 'OFF'}</b>\n"
             f"💰 Bankroll: {state.bankroll_eur:.0f} € (max 3% = {state.bankroll_eur * 0.03:.2f} €)\n"
-            f"🤖 Comandi: <code>/status</code> <code>/live</code> <code>/stats</code> <code>/mute</code> <code>/all</code> <code>/perimeter</code>"
+            f"🎛️ Usa la <b>tastiera rapida</b> qui sotto o il pulsante <b>Menu (/)</b> — scrivi <code>/menu</code> per i toggle rapidi.",
+            reply_markup=commander.build_reply_keyboard(),
         )
 
     tomorrow_cache_rows: List[Dict[str, Any]] = []

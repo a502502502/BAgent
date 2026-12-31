@@ -112,7 +112,39 @@ def compute_warmup_signals(snapshots: List[LiveMatchSnapshot]) -> List[Dict[str,
 
 
 class TelegramRadarCommander:
-    """Gestore comandi Telegram non bloccante per il Live Radar."""
+    """Gestore comandi e menu interattivo Telegram (non bloccante) per il Live Radar."""
+
+    BOT_COMMANDS: List[Dict[str, str]] = [
+        {"command": "menu", "description": "Apri pannello pulsanti rapidi"},
+        {"command": "status", "description": "Stato Radar, filtri e Netwin"},
+        {"command": "live", "description": "Partite live monitorate e warmup"},
+        {"command": "coda", "description": "Prossime partite in coda (Oggi e Domani)"},
+        {"command": "stats", "description": "Hit Rate reale, P&L € e ROI %"},
+        {"command": "mute", "description": "Silenzia alert automatici"},
+        {"command": "unmute", "description": "Riattiva alert automatici"},
+        {"command": "perimeter", "description": "Solo Perimetro Tier-1 BAgent"},
+        {"command": "all", "description": "Tutti i campionati"},
+        {"command": "autobook", "description": "Attiva/Disattiva Auto-Book Netwin"},
+        {"command": "doppia", "description": "Attiva/Disattiva Doppia Live 5m"},
+        {"command": "help", "description": "Guida comandi"},
+    ]
+
+    _KNOWN_BARE_COMMANDS = {
+        "menu", "status", "live", "coda", "stats", "mute", "unmute",
+        "all", "perimeter", "autobook", "doppia", "bankroll", "help", "start",
+    }
+
+    _KEYBOARD_BUTTON_MAP: Dict[str, str] = {
+        "📊 stato": "/status",
+        "stato": "/status",
+        "⚽ live": "/live",
+        "🕒 coda": "/coda",
+        "coda": "/coda",
+        "📈 stats": "/stats",
+        "⚙️ controlli": "/menu",
+        "controlli": "/menu",
+        "🎛️ menu": "/menu",
+    }
 
     def __init__(
         self,
@@ -150,39 +182,188 @@ class TelegramRadarCommander:
         except Exception:
             pass
 
-    def send(self, html_text: str) -> bool:
+    @staticmethod
+    def build_reply_keyboard() -> Dict[str, Any]:
+        """Tastiera rapida persistente in basso nella chat Telegram (zero digitazione)."""
+        return {
+            "keyboard": [
+                [{"text": "📊 Stato"}, {"text": "⚽ Live"}, {"text": "🕒 Coda"}],
+                [{"text": "📈 Stats"}, {"text": "⚙️ Controlli"}],
+            ],
+            "resize_keyboard": True,
+            "is_persistent": True,
+        }
+
+    @staticmethod
+    def build_inline_menu(state: RadarRuntimeState) -> Dict[str, Any]:
+        """Pulsantiera inline interattiva con stato in tempo reale dei toggle principali."""
+        mute_lbl = "🔇 Silenziato (Attiva)" if state.muted else "🔔 Alert ON (Muta)"
+        scope_lbl = "🌍 Tutte (→ Tier-1)" if state.all_leagues else "🎯 Tier-1 (→ Tutte)"
+        book_lbl = "🎟️ Auto-Book: ON" if state.auto_book else "🎟️ Auto-Book: OFF"
+        dbl_lbl = "⚡ Doppia 5m: ON" if state.live_double_enabled else "⚡ Doppia 5m: OFF"
+        return {
+            "inline_keyboard": [
+                [
+                    {"text": "📊 Stato", "callback_data": "cb:status"},
+                    {"text": "⚽ Live", "callback_data": "cb:live"},
+                    {"text": "🕒 Coda", "callback_data": "cb:coda"},
+                    {"text": "📈 Stats", "callback_data": "cb:stats"},
+                ],
+                [
+                    {"text": mute_lbl, "callback_data": "cb:toggle_mute"},
+                    {"text": scope_lbl, "callback_data": "cb:toggle_scope"},
+                ],
+                [
+                    {"text": book_lbl, "callback_data": "cb:toggle_autobook"},
+                    {"text": dbl_lbl, "callback_data": "cb:toggle_double"},
+                ],
+                [
+                    {"text": "🔄 Aggiorna Menu", "callback_data": "cb:menu"},
+                ],
+            ]
+        }
+
+    def register_bot_commands(self) -> bool:
+        """Registra i comandi nel pulsante nativo 'Menu' (/) in basso a sinistra su Telegram."""
+        if not self.token:
+            return False
+        try:
+            r = requests.post(
+                f"https://api.telegram.org/bot{self.token}/setMyCommands",
+                json={"commands": self.BOT_COMMANDS},
+                timeout=8,
+            )
+            return r.ok
+        except Exception:
+            return False
+
+    def send(self, html_text: str, reply_markup: Optional[Dict[str, Any]] = None) -> bool:
         if self._sender is not None:
             return self._sender(html_text)
         if not self.token or not self.chat_id:
             return False
+        payload: Dict[str, Any] = {
+            "chat_id": self.chat_id,
+            "text": html_text,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }
+        if reply_markup is not None:
+            payload["reply_markup"] = reply_markup
         try:
             r = requests.post(
                 f"https://api.telegram.org/bot{self.token}/sendMessage",
-                json={
-                    "chat_id": self.chat_id,
-                    "text": html_text,
-                    "parse_mode": "HTML",
-                    "disable_web_page_preview": True,
-                },
+                json=payload,
                 timeout=10,
             )
             return r.ok
         except Exception:
             return False
 
-    _KNOWN_BARE_COMMANDS = {
-        "status", "live", "stats", "mute", "unmute",
-        "all", "perimeter", "bankroll", "help", "start",
-    }
+    def _edit_message(
+        self,
+        message_id: int,
+        html_text: str,
+        reply_markup: Optional[Dict[str, Any]] = None,
+    ) -> bool:
+        if not self.token or not self.chat_id or not message_id:
+            return False
+        payload: Dict[str, Any] = {
+            "chat_id": self.chat_id,
+            "message_id": int(message_id),
+            "text": html_text,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }
+        if reply_markup is not None:
+            payload["reply_markup"] = reply_markup
+        try:
+            r = requests.post(
+                f"https://api.telegram.org/bot{self.token}/editMessageText",
+                json=payload,
+                timeout=8,
+            )
+            return r.ok
+        except Exception:
+            return False
+
+    def _answer_callback(self, callback_id: str, toast: str = "") -> None:
+        if not self.token or not callback_id:
+            return
+        try:
+            requests.post(
+                f"https://api.telegram.org/bot{self.token}/answerCallbackQuery",
+                json={"callback_query_id": callback_id, "text": toast[:180]},
+                timeout=6,
+            )
+        except Exception:
+            pass
+
+    def handle_callback_data(
+        self,
+        data: str,
+        state: RadarRuntimeState,
+        journal: RadarJournal,
+    ) -> tuple[str, str, bool]:
+        """Gestisce un tap su un pulsante inline.
+
+        Ritorna `(html_reply, toast_text, edit_in_place)`.
+        """
+        action = (data or "").strip().lower()
+        if action == "cb:toggle_mute":
+            state.muted = not state.muted
+            toast = "🔇 Alert silenziati" if state.muted else "🔔 Alert riattivati"
+            return self.format_menu_panel(state), toast, True
+        if action == "cb:toggle_scope":
+            state.all_leagues = not state.all_leagues
+            toast = "🌍 Tutte le Leghe" if state.all_leagues else "🎯 Perimetro Tier-1"
+            return self.format_menu_panel(state), toast, True
+        if action == "cb:toggle_autobook":
+            state.auto_book = not state.auto_book
+            toast = "🎟️ Auto-Book ON" if state.auto_book else "🎟️ Auto-Book OFF"
+            return self.format_menu_panel(state), toast, True
+        if action == "cb:toggle_double":
+            state.live_double_enabled = not state.live_double_enabled
+            toast = "⚡ Doppia 5m ON" if state.live_double_enabled else "⚡ Doppia 5m OFF"
+            return self.format_menu_panel(state), toast, True
+        if action == "cb:menu":
+            return self.format_menu_panel(state), "🔄 Menu aggiornato", True
+        if action == "cb:status":
+            return self.handle_command("/status", state, journal), "📊 Stato aggiornato", True
+        if action == "cb:live":
+            return self.handle_command("/live", state, journal), "⚽ Live aggiornato", True
+        if action == "cb:coda":
+            return self.handle_command("/coda", state, journal), "🕒 Coda aggiornata", True
+        if action == "cb:stats":
+            return self.handle_command("/stats", state, journal), "📈 Statistiche aggiornate", True
+        return self.format_menu_panel(state), "OK", True
+
+    def format_menu_panel(self, state: RadarRuntimeState) -> str:
+        scope = "🌍 Tutte le Leghe" if state.all_leagues else "🎯 Perimetro Tier-1"
+        mode = "🔇 SILENZIATO" if state.muted else "🟢 ATTIVO"
+        return (
+            f"🎛️ <b>BAgent Live Radar — MENU RAPIDO</b>\n"
+            f"• Stato: <b>{mode}</b> | Scope: <b>{scope}</b>\n"
+            f"• Quota: <b>{state.min_odd:.2f}–{state.max_odd:.2f}</b> | Prob ≥ <b>{state.min_prob_pct:.0f}%</b>\n"
+            f"• Auto-Book: <b>{'ON' if state.auto_book else 'OFF'}</b> | Doppia 5m: <b>{'ON' if state.live_double_enabled else 'OFF'}</b>\n"
+            f"• Bankroll: <b>{state.bankroll_eur:.0f} €</b> (max 3% = {state.bankroll_eur * 0.03:.2f} €)\n"
+            f"• Live in scope: <b>{len(state.live_in_scope)}</b> | In coda: <b>{state.total_upcoming_flashscore}</b>\n\n"
+            f"<i>Tocca un pulsante qui sotto per controllare il Radar:</i>"
+        )
 
     def poll_and_handle(self, state: RadarRuntimeState, journal: RadarJournal) -> int:
-        """Legge eventuali nuovi comandi Telegram (timeout=0) e risponde subito."""
+        """Legge nuovi comandi e tap sui pulsanti inline (timeout=0) e risponde subito."""
         if not self.token or not self.chat_id:
             return 0
         try:
             r = requests.get(
                 f"https://api.telegram.org/bot{self.token}/getUpdates",
-                params={"offset": self._last_update_id + 1, "timeout": 0, "limit": 20},
+                params={
+                    "offset": self._last_update_id + 1,
+                    "timeout": 0,
+                    "limit": 20,
+                    "allowed_updates": json.dumps(["message", "callback_query"]),
+                },
                 timeout=6,
             )
             if not r.ok:
@@ -196,20 +377,57 @@ class TelegramRadarCommander:
             uid = int(upd.get("update_id") or 0)
             if uid > self._last_update_id:
                 self._last_update_id = uid
+
+            # 1. Tap su pulsante inline (callback_query)
+            cb = upd.get("callback_query")
+            if isinstance(cb, dict):
+                cb_msg = cb.get("message") or {}
+                cb_chat = str((cb_msg.get("chat") or {}).get("id") or "")
+                cb_id = str(cb.get("id") or "")
+                cb_data = str(cb.get("data") or "")
+                if self.chat_id and cb_chat != self.chat_id:
+                    continue
+                reply, toast, edit_in_place = self.handle_callback_data(cb_data, state, journal)
+                self._answer_callback(cb_id, toast)
+                markup = self.build_inline_menu(state)
+                msg_id = int(cb_msg.get("message_id") or 0)
+                ok = False
+                if edit_in_place and msg_id:
+                    ok = self._edit_message(msg_id, reply, reply_markup=markup)
+                if not ok:
+                    ok = self.send(reply, reply_markup=markup)
+                print(f"[TG] Callback '{cb_data}' -> {'OK' if ok else 'FALLITA'}")
+                handled += 1
+                continue
+
+            # 2. Messaggio di testo (slash, bare command o tasto tastiera rapida)
             msg = upd.get("message") or {}
             chat = str((msg.get("chat") or {}).get("id") or "")
             text = str(msg.get("text") or "").strip()
             if not text or (self.chat_id and chat != self.chat_id):
                 continue
-            first_word = text.split()[0].lower().split("@")[0]
-            if not text.startswith("/"):
+
+            mapped = self._KEYBOARD_BUTTON_MAP.get(text.lower())
+            if mapped:
+                text = mapped
+            elif not text.startswith("/"):
+                first_word = text.split()[0].lower().split("@")[0]
                 if first_word in self._KNOWN_BARE_COMMANDS:
                     text = "/" + text
                 else:
                     continue
+
+            cmd_key = text.split()[0].lower().split("@")[0]
             reply = self.handle_command(text, state, journal)
             if reply:
-                ok = self.send(reply)
+                if cmd_key in ("/start", "/menu"):
+                    # Attiva la tastiera fissa in basso e poi invia il pannello inline
+                    self.send("⌨️ Tastiera rapida attivata in basso.", reply_markup=self.build_reply_keyboard())
+                    ok = self.send(reply, reply_markup=self.build_inline_menu(state))
+                elif cmd_key in ("/status", "/live", "/coda", "/stats", "/mute", "/unmute", "/all", "/perimeter", "/autobook", "/doppia"):
+                    ok = self.send(reply, reply_markup=self.build_inline_menu(state))
+                else:
+                    ok = self.send(reply, reply_markup=self.build_reply_keyboard())
                 print(f"[TG] Comando '{text}' -> risposta {'OK' if ok else 'FALLITA'}")
                 handled += 1
 
@@ -224,6 +442,9 @@ class TelegramRadarCommander:
         if not cmd.startswith("/"):
             cmd = "/" + cmd
 
+        if cmd in ("/menu", "/start"):
+            return self.format_menu_panel(state)
+
         if cmd == "/status":
             scope = "TUTTI I CAMPIONATI" if state.all_leagues else "PERIMETRO BAGENT (Tier-1)"
             mode = "🔇 SILENZIATO" if state.muted else "🟢 ATTIVO"
@@ -232,15 +453,16 @@ class TelegramRadarCommander:
                 f"📡 <b>BAgent Live Radar — STATO</b>\n"
                 f"• Stato alert: <b>{mode}</b>\n"
                 f"• Scope: <b>{scope}</b>\n"
+                f"• Filtri: <b>Prob ≥ {state.min_prob_pct:.0f}%</b> | Auto-Book <b>{'ON' if state.auto_book else 'OFF'}</b> | Doppia 5m <b>{'ON' if state.live_double_enabled else 'OFF'}</b>\n"
                 f"• Bankroll live: <b>{state.bankroll_eur:.0f} €</b> (max 3% = {state.bankroll_eur * 0.03:.2f} €)\n"
                 f"• Quote Netwin: <b>{_html_escape(state.netwin_status)}</b> ({odds_mode})\n"
-                f"• Gare live: <b>{len(state.live_in_scope)}</b> in scope / {state.total_live_flashscore} totali\n"
+                f"• Gare live: <b>{len(state.live_in_scope)}</b> in scope / {state.total_live_flashscore} totali | In coda: <b>{state.total_upcoming_flashscore}</b>\n"
                 f"• Cicli completati: <b>{state.cycle_count}</b> (ultimo: {state.last_scan_at or '-'})"
             )
 
         if cmd == "/live":
             if not state.live_in_scope:
-                return "⚽ Nessuna partita live in scope in questo momento."
+                return "⚽ Nessuna partita live in scope in questo momento.\nUsa <b>🕒 Coda</b> per vedere le prossime in programma."
             lines = [f"⚽ <b>PARTITE LIVE IN SCOPE ({len(state.live_in_scope)})</b>"]
             for s in state.live_in_scope[:12]:
                 d_s = (s.recent_shots_home or 0) + (s.recent_shots_away or 0)
@@ -258,8 +480,36 @@ class TelegramRadarCommander:
                     )
             return "\n".join(lines)
 
+        if cmd == "/coda":
+            import time as _time
+            now_ts = int(_time.time())
+            items = [
+                u for u in (state.upcoming_queue or [])
+                if (state.all_leagues or u.get("in_perimeter"))
+                and (int(u.get("kickoff_ts") or 0) == 0 or int(u.get("kickoff_ts") or 0) >= now_ts - 300)
+            ]
+            if not items:
+                extra_hint = (
+                    f"\n<i>({state.total_upcoming_flashscore} gare disponibili fuori perimetro: premi 🌍 Tutte per vederle)</i>"
+                    if (not state.all_leagues and state.total_upcoming_flashscore > 0)
+                    else ""
+                )
+                return f"🕒 Nessuna partita in coda in scope (Oggi &amp; Domani).{extra_hint}"
+            scope_lbl = "Tutte le Leghe" if state.all_leagues else "Perimetro Tier-1"
+            lines = [f"🕒 <b>PARTITE IN CODA — {scope_lbl} ({len(items)})</b>"]
+            for u in items[:15]:
+                ko_ts = int(u.get("kickoff_ts") or 0)
+                mins = max(0, (ko_ts - now_ts) // 60) if ko_ts > 0 else int(u.get("minutes_to_kickoff") or 0)
+                cd = f"tra {mins}m" if mins < 60 else f"tra {mins // 60}h {mins % 60}m"
+                lines.append(
+                    f"• <b>{_html_escape(str(u.get('kickoff_time') or ''))}</b> ({cd}) — "
+                    f"<b>{_html_escape(str(u.get('match_name') or ''))}</b> "
+                    f"<i>({_html_escape(str(u.get('league') or ''))})</i>"
+                )
+            return "\n".join(lines)
+
         if cmd == "/stats":
-            return journal.format_stats_telegram()
+            return journal.format_stats_telegram(bankroll_eur=state.bankroll_eur)
 
         if cmd == "/mute":
             state.muted = True
@@ -277,6 +527,14 @@ class TelegramRadarCommander:
             state.all_leagues = False
             return "🎯 Scope impostato su <b>PERIMETRO BAGENT (Tier-1 TV/VAR)</b>."
 
+        if cmd == "/autobook":
+            state.auto_book = not state.auto_book
+            return f"🎟️ Auto-Prenotazione Netwin impostata su <b>{'ON' if state.auto_book else 'OFF'}</b>."
+
+        if cmd == "/doppia":
+            state.live_double_enabled = not state.live_double_enabled
+            return f"⚡ Doppia Live (finestra 5m) impostata su <b>{'ON' if state.live_double_enabled else 'OFF'}</b>."
+
         if cmd == "/bankroll":
             if len(parts) < 2:
                 return f"💰 Bankroll attuale: <b>{state.bankroll_eur:.0f} €</b>. Uso: <code>/bankroll 500</code>"
@@ -289,15 +547,18 @@ class TelegramRadarCommander:
             except ValueError:
                 return "⚠ Valore non valido. Esempio: <code>/bankroll 400</code>"
 
-        if cmd in ("/help", "/start"):
+        if cmd == "/help":
             return (
                 "🤖 <b>Comandi BAgent Live Radar</b>\n"
-                "• <code>/status</code> — Stato sistema, scope, bankroll e Netwin\n"
+                "• <code>/menu</code> — Apri pannello pulsanti rapidi + tastiera fissa\n"
+                "• <code>/status</code> — Stato sistema, filtri, bankroll e Netwin\n"
                 "• <code>/live</code> — Partite live monitorate + delta 15' + warmup\n"
-                "• <code>/stats</code> — Hit Rate reale del diario per trigger\n"
+                "• <code>/coda</code> — Prossime partite in coda (Oggi e Domani)\n"
+                "• <code>/stats</code> — Hit Rate reale, P&amp;L € e ROI %\n"
                 "• <code>/mute</code> / <code>/unmute</code> — Silenzia o riattiva gli alert\n"
                 "• <code>/all</code> / <code>/perimeter</code> — Tutti i campionati vs Perimetro Tier-1\n"
+                "• <code>/autobook</code> / <code>/doppia</code> — Toggle Auto-Book e Doppia Live\n"
                 "• <code>/bankroll 500</code> — Aggiorna bankroll stake live (max 3%)"
             )
 
-        return "Comando non riconosciuto. Usa <code>/help</code> per la lista comandi."
+        return "Comando non riconosciuto. Usa <code>/menu</code> o <code>/help</code>."
