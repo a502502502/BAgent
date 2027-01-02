@@ -369,6 +369,9 @@ def _snapshots_from_feed_rows(
                 snap.home_fouls = int(st.get("home_fouls") or 0)
             if st.get("away_fouls") is not None:
                 snap.away_fouls = int(st.get("away_fouls") or 0)
+        inc = engine.fetch_match_incidents(snap.fixture_id)
+        if inc:
+            snap.incidents = inc
         return snap
 
     if in_scope:

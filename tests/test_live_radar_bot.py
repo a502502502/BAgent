@@ -965,5 +965,51 @@ def test_telegram_interactive_menu_callbacks_and_coda(tmp_path):
     assert "Leeds vs Everton" in html4
 
 
+def test_flashscore_incidents_parser_and_telegram_giocatori(tmp_path):
+    from services.football.external.sources.flashscore_live import FlashscoreLiveEngine
+    from services.live.radar_dashboard import build_dashboard_state_payload
+    from services.live.radar_journal import RadarJournal
+    from services.live.telegram_radar_bot import RadarRuntimeState, TelegramRadarCommander
+
+    raw_sui = (
+        "AC÷1st Half¬IG÷1¬IH÷0¬~"
+        "IIIX÷x1¬IAX÷2¬IBX÷15'¬IEX÷362¬IFX÷Vergos N.¬IKX÷Goal Disallowed¬~"
+        "III÷g1¬IA÷1¬IB÷24'¬IE÷3¬IF÷Longstaff S.¬IK÷Goal¬IM÷p1¬IE÷8¬IF÷Tanaka A.¬IK÷Assistance¬~"
+        "III÷y1¬IA÷2¬IB÷46'¬IE÷1¬IF÷Mykolenko V.¬IK÷Yellow Card¬IM÷p2¬IL÷Foul¬~"
+        "III÷y2¬IA÷1¬IB÷60'¬IE÷1¬IF÷Bogle J.¬IK÷Yellow Card¬IM÷p3¬IL÷Foul¬~"
+        "III÷s1¬IA÷1¬IB÷75'¬IE÷6¬IF÷Bogle J.¬IK÷Substitution - Out¬IM÷p3¬IL÷Injury¬IE÷7¬IF÷Nmecha L.¬IK÷Substitution - In¬~"
+        "MIT÷REF¬MIV÷Hallam F.¬MIT÷VEN¬MIV÷Elland Road¬"
+    )
+    inc = FlashscoreLiveEngine.parse_match_incidents(raw_sui)
+    assert inc["referee"] == "Hallam F."
+    assert len(inc["scorers"]) == 1
+    assert inc["scorers"][0]["player"] == "Longstaff S." and inc["scorers"][0]["assist"] == "Tanaka A."
+    # Bogle J. ammonito ma poi sostituito -> solo Mykolenko V. rimane tra gli ammoniti in campo
+    assert len(inc["yellow_cards"]) == 2
+    assert len(inc["booked_on_pitch"]) == 1
+    assert inc["booked_on_pitch"][0]["player"] == "Mykolenko V."
+    assert len(inc["injuries"]) == 1 and inc["injuries"][0]["out"] == "Bogle J."
+
+    snap = LiveMatchSnapshot(
+        fixture_id="g_test", match_name="Leeds vs Everton", league="ENGLAND: Premier League",
+        minute=78, home_team="Leeds", away_team="Everton", home_goals=1, away_goals=0,
+        incidents=inc,
+    )
+    journal = RadarJournal(journal_path=tmp_path / "jg.json", db_path=None)
+    state = RadarRuntimeState(live_in_scope=[snap])
+    pl = build_dashboard_state_payload(state, journal)
+    assert pl["live_matches"][0]["incidents"]["referee"] == "Hallam F."
+    assert pl["live_matches"][0]["incidents"]["booked_on_pitch"][0]["player"] == "Mykolenko V."
+
+    cmd = TelegramRadarCommander("", "", offset_path=tmp_path / "off_g.json")
+    out = cmd.handle_command("/giocatori", state, journal)
+    assert "Hallam F." in out
+    assert "Longstaff S." in out
+    assert "Mykolenko V." in out
+    assert "Bogle J." in out  # compare negli infortuni
+    html_cb, _, _ = cmd.handle_callback_data("cb:giocatori", state, journal)
+    assert "Mykolenko V." in html_cb
+
+
 
 

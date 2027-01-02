@@ -95,6 +95,7 @@ class LiveMatchSnapshot:
     away_fouls: int = 0
     pre_match_xg_home: Optional[float] = None
     pre_match_xg_away: Optional[float] = None
+    incidents: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass

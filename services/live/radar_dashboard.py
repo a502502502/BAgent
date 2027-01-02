@@ -617,6 +617,31 @@ DASHBOARD_HTML = """<!doctype html>
     .queue-match { font-weight: 600; font-size: 0.87rem; }
     .queue-league { font-size: 0.76rem; color: var(--muted); }
     .queue-countdown { color: #fde68a; font-weight: 600; }
+
+    /* Box espandibile Giocatori Live (df_sui_1_) */
+    details.players-box {
+      margin-top: 0.3rem;
+      font-size: 0.73rem;
+      font-weight: 400;
+      color: var(--text);
+    }
+    details.players-box > summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 600;
+      list-style: none;
+    }
+    details.players-box > summary::-webkit-details-marker { display: none; }
+    .players-detail {
+      margin-top: 0.25rem;
+      padding: 0.35rem 0.5rem;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 0.18rem;
+      line-height: 1.35;
+    }
   </style>
 </head>
 <body>
@@ -1159,6 +1184,8 @@ DASHBOARD_HTML = """<!doctype html>
       return (m.delta_shots == null) ? -1 : Number(m.delta_shots);
     }
 
+    const openPlayerBoxes = new Set();
+
     function renderLiveTable(d) {
       document.getElementById("liveBadge").textContent = d.live_matches.length + " gare";
       const liveBody = document.getElementById("liveBody");
@@ -1182,6 +1209,40 @@ DASHBOARD_HTML = """<!doctype html>
           : `<span class="delta-bar"><strong>+${ds}t</strong>${dc != null ? ` / +${dc}c` : ""}<span class="meter"><span class="${ds >= 5 ? 'high' : ''}" style="width:${pct}%"></span></span></span>`;
         const redBadge = (m.home_reds || m.away_reds) ? ` 🟥${m.home_reds}-${m.away_reds}` : "";
 
+        const inc = m.incidents || {};
+        const scorers = inc.scorers || [];
+        const booked = inc.booked_on_pitch || [];
+        const reds = inc.red_cards || [];
+        const injuries = inc.injuries || [];
+        const refTxt = inc.referee ? ` · 🧑‍⚖️ ${esc(inc.referee)}` : "";
+        let playersHtml = "";
+        if (scorers.length || booked.length || reds.length || injuries.length) {
+          const isOpen = openPlayerBoxes.has(m.fixture_id) ? " open" : "";
+          const summaryBits = [];
+          if (scorers.length) summaryBits.push(`⚽ ${scorers.length}`);
+          if (booked.length) summaryBits.push(`🟨 ${booked.length} in campo`);
+          if (reds.length) summaryBits.push(`🟥 ${reds.length}`);
+          if (injuries.length) summaryBits.push(`🚑 ${injuries.length}`);
+          const detailLines = [];
+          if (scorers.length) {
+            const sTxt = scorers.map(s => `${esc(s.minute)} ${esc(s.player)}${s.assist ? ` (${esc(s.assist)})` : ""}`).join(", ");
+            detailLines.push(`<div><strong>⚽ Gol:</strong> ${sTxt}</div>`);
+          }
+          if (booked.length) {
+            const bTxt = booked.map(b => `${esc(b.minute)} ${esc(b.player)}`).join(", ");
+            detailLines.push(`<div style="color:#fde68a;"><strong>🟨 Ammoniti in campo:</strong> ${bTxt}</div>`);
+          }
+          if (reds.length) {
+            const rTxt = reds.map(r => `${esc(r.minute)} ${esc(r.player)}`).join(", ");
+            detailLines.push(`<div style="color:#fca5a5;"><strong>🟥 Espulsi:</strong> ${rTxt}</div>`);
+          }
+          if (injuries.length) {
+            const iTxt = injuries.map(i => `${esc(i.minute)} ${esc(i.out)} → ${esc(i.in)}`).join(", ");
+            detailLines.push(`<div style="color:#fdba74;"><strong>🚑 Infortuni:</strong> ${iTxt}</div>`);
+          }
+          playersHtml = `<details class="players-box" data-fid="${esc(m.fixture_id)}"${isOpen}><summary>👤 Giocatori (${summaryBits.join(" · ")})</summary><div class="players-detail">${detailLines.join("")}</div></details>`;
+        }
+
         let oddsHtml = '<span style="color:var(--muted);font-size:0.78rem;">—</span>';
         if (m.netwin_suspended) {
           oddsHtml = '<span class="badge warn" style="color:#fde68a;">⏸ Sospesa</span>';
@@ -1197,7 +1258,7 @@ DASHBOARD_HTML = """<!doctype html>
         }
 
         return `<tr>
-          <th scope="row">${esc(m.match_name)}<div style="font-size:0.73rem;color:var(--muted);font-weight:400">${esc(m.league)}</div></th>
+          <th scope="row">${esc(m.match_name)}<div style="font-size:0.73rem;color:var(--muted);font-weight:400">${esc(m.league)}${refTxt}</div>${playersHtml}</th>
           <td data-value="${m.minute}"><strong>${m.minute}'</strong> · ${esc(m.score)}</td>
           <td>${m.home_shots}-${m.away_shots} (${m.home_sot}-${m.away_sot})</td>
           <td data-value="${m.corners_total_num}">${m.home_corners}-${m.away_corners}</td>
@@ -1207,6 +1268,15 @@ DASHBOARD_HTML = """<!doctype html>
           <td class="odds-cell">${oddsHtml}</td>
         </tr>`;
       }).join("");
+
+      liveBody.querySelectorAll("details.players-box").forEach(det => {
+        det.addEventListener("toggle", () => {
+          const fid = det.dataset.fid;
+          if (!fid) return;
+          if (det.open) openPlayerBoxes.add(fid);
+          else openPlayerBoxes.delete(fid);
+        });
+      });
 
       liveBody.querySelectorAll("button.odd-chip:not(:disabled)").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1511,6 +1581,7 @@ def build_dashboard_state_payload(state: RadarRuntimeState, journal: RadarJourna
                 "netwin_match_key": nw_key,
                 "netwin_suspended": bool(nw_entry.suspended) if nw_entry is not None else False,
                 "netwin_markets": nw_markets,
+                "incidents": s.incidents or {},
             }
         )
 

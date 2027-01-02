@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 import time
 import urllib.request
 import sys
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -187,6 +187,188 @@ class FlashscoreLiveEngine:
             return OnDemandMatchIngestor.parse_stats_feed(raw_stats)
         except Exception:
             return {}
+
+    @staticmethod
+    def parse_match_incidents(raw_text: str) -> Dict[str, Any]:
+        """Decodifica df_sui_1_<match_id>: arbitro, marcatori, ammoniti, espulsi e sostituzioni."""
+        empty = {
+            "referee": "",
+            "scorers": [],
+            "yellow_cards": [],
+            "booked_on_pitch": [],
+            "red_cards": [],
+            "substitutions": [],
+            "injuries": [],
+        }
+        if not raw_text or len(raw_text) < 20:
+            return empty
+
+        referee = ""
+        scorers: List[Dict[str, Any]] = []
+        yellow_cards: List[Dict[str, Any]] = []
+        red_cards: List[Dict[str, Any]] = []
+        substitutions: List[Dict[str, Any]] = []
+        subbed_out_keys: set[str] = set()
+        red_keys: set[str] = set()
+
+        for chunk in raw_text.split("~"):
+            pairs = [p.split("÷", 1) for p in chunk.split("¬") if "÷" in p]
+            if not pairs:
+                continue
+
+            # Blocco metadati match (Arbitro: MIT=REF seguito da MIV=<nome>)
+            if any(k == "MIT" for k, _ in pairs):
+                for idx, (k, v) in enumerate(pairs):
+                    if k == "MIT" and v.strip().upper() == "REF":
+                        if idx + 1 < len(pairs) and pairs[idx + 1][0] == "MIV":
+                            referee = pairs[idx + 1][1].strip()
+                            break
+                continue
+
+            if not (chunk.startswith("III÷") or chunk.startswith("IIIX÷")):
+                continue
+
+            side_code = ""
+            minute_str = ""
+            # Un chunk III÷ può contenere sotto-eventi sequenziali (es. Goal + Assistance, o Sub-Out + Sub-In)
+            sub_events: List[Dict[str, str]] = []
+            cur_sub: Optional[Dict[str, str]] = None
+
+            for k, v in pairs:
+                val = v.strip()
+                if k in ("IA", "IAX"):
+                    side_code = val
+                elif k in ("IB", "IBX"):
+                    minute_str = val
+                elif k in ("IE", "IEX"):
+                    if cur_sub is not None:
+                        sub_events.append(cur_sub)
+                    cur_sub = {"ie": val}
+                elif cur_sub is not None:
+                    if k in ("IF", "IFX"):
+                        cur_sub["player"] = val
+                    elif k in ("IK", "IKX"):
+                        cur_sub["kind"] = val
+                    elif k in ("IL", "ILX"):
+                        cur_sub["detail"] = val
+                    elif k in ("IM", "IMX"):
+                        cur_sub["pid"] = val
+            if cur_sub is not None:
+                sub_events.append(cur_sub)
+
+            if not sub_events:
+                continue
+
+            side = "HOME" if side_code == "1" else ("AWAY" if side_code == "2" else "")
+            first = sub_events[0]
+            ie0 = first.get("ie", "")
+            kind0 = first.get("kind", "").lower()
+            player0 = first.get("player", "")
+            detail0 = first.get("detail", "")
+            pid0 = first.get("pid", "") or player0.lower()
+
+            # Gol valido (esclude Goal Disallowed IEX=362)
+            if (ie0 in ("3", "10") or ("goal" in kind0 and "disallowed" not in kind0 and "missed" not in kind0)) and player0:
+                assist = ""
+                for se in sub_events[1:]:
+                    if se.get("ie") == "8" or "assist" in se.get("kind", "").lower():
+                        assist = se.get("player", "")
+                        break
+                scorers.append(
+                    {
+                        "minute": minute_str,
+                        "side": side,
+                        "player": player0,
+                        "assist": assist,
+                        "detail": detail0,
+                    }
+                )
+            # Ammonizione (IE=1)
+            elif (ie0 == "1" or ("yellow" in kind0 and "red" not in kind0)) and player0:
+                yellow_cards.append(
+                    {
+                        "minute": minute_str,
+                        "side": side,
+                        "player": player0,
+                        "pid": pid0,
+                        "reason": detail0,
+                    }
+                )
+            # Espulsione diretta o doppio giallo (IE=2, 11)
+            elif (ie0 in ("2", "11") or "red" in kind0) and player0:
+                red_cards.append(
+                    {
+                        "minute": minute_str,
+                        "side": side,
+                        "player": player0,
+                        "pid": pid0,
+                        "reason": detail0 or first.get("kind", ""),
+                    }
+                )
+                red_keys.add(pid0)
+                red_keys.add(player0.lower())
+            # Sostituzione (IE=6 out + IE=7 in)
+            elif ie0 == "6" or "substitution" in kind0:
+                p_out = player0
+                p_in = ""
+                for se in sub_events[1:]:
+                    if se.get("ie") == "7" or "in" in se.get("kind", "").lower():
+                        p_in = se.get("player", "")
+                        break
+                is_injury = "injur" in detail0.lower() or "infortun" in detail0.lower()
+                if p_out or p_in:
+                    substitutions.append(
+                        {
+                            "minute": minute_str,
+                            "side": side,
+                            "out": p_out,
+                            "in": p_in,
+                            "injury": is_injury,
+                        }
+                    )
+                    if p_out:
+                        subbed_out_keys.add(pid0)
+                        subbed_out_keys.add(p_out.lower())
+
+        booked_on_pitch: List[Dict[str, Any]] = []
+        for yc in yellow_cards:
+            subbed = (yc["pid"] in subbed_out_keys) or (yc["player"].lower() in subbed_out_keys)
+            sent_off = (yc["pid"] in red_keys) or (yc["player"].lower() in red_keys)
+            yc["subbed_out"] = subbed
+            yc["sent_off"] = sent_off
+            if not subbed and not sent_off:
+                booked_on_pitch.append(
+                    {
+                        "minute": yc["minute"],
+                        "side": yc["side"],
+                        "player": yc["player"],
+                        "reason": yc["reason"],
+                    }
+                )
+
+        injuries = [s for s in substitutions if s.get("injury")]
+        return {
+            "referee": referee,
+            "scorers": scorers,
+            "yellow_cards": yellow_cards,
+            "booked_on_pitch": booked_on_pitch,
+            "red_cards": red_cards,
+            "substitutions": substitutions,
+            "injuries": injuries,
+        }
+
+    def fetch_match_incidents(self, match_id: str) -> Dict[str, Any]:
+        """Scarica e decodifica df_sui_1_<match_id> (eventi live giocatori + arbitro)."""
+        if not match_id:
+            return self.parse_match_incidents("")
+        url = f"https://local-global.flashscore.ninja/2/x/feed/df_sui_1_{match_id}"
+        try:
+            req = urllib.request.Request(url, headers=self.HEADERS)
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                raw = resp.read().decode("utf-8", errors="ignore")
+            return self.parse_match_incidents(raw)
+        except Exception:
+            return self.parse_match_incidents("")
 
     def get_enriched_live_snapshots(self, feed_text: str | None = None, max_workers: int = 10):
         """Recupera gli snapshot live arricchiti in parallelo con xG, tiri, SOT e corner da df_st_1_."""

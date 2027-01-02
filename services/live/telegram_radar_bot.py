@@ -118,6 +118,7 @@ class TelegramRadarCommander:
         {"command": "menu", "description": "Apri pannello pulsanti rapidi"},
         {"command": "status", "description": "Stato Radar, filtri e Netwin"},
         {"command": "live", "description": "Partite live monitorate e warmup"},
+        {"command": "giocatori", "description": "Marcatori, ammoniti in campo, cambi e arbitro live"},
         {"command": "coda", "description": "Prossime partite in coda (Oggi e Domani)"},
         {"command": "stats", "description": "Hit Rate reale, P&L € e ROI %"},
         {"command": "mute", "description": "Silenzia alert automatici"},
@@ -130,7 +131,7 @@ class TelegramRadarCommander:
     ]
 
     _KNOWN_BARE_COMMANDS = {
-        "menu", "status", "live", "coda", "stats", "mute", "unmute",
+        "menu", "status", "live", "giocatori", "coda", "stats", "mute", "unmute",
         "all", "perimeter", "autobook", "doppia", "bankroll", "help", "start",
     }
 
@@ -138,6 +139,8 @@ class TelegramRadarCommander:
         "📊 stato": "/status",
         "stato": "/status",
         "⚽ live": "/live",
+        "👤 giocatori": "/giocatori",
+        "giocatori": "/giocatori",
         "🕒 coda": "/coda",
         "coda": "/coda",
         "📈 stats": "/stats",
@@ -187,8 +190,8 @@ class TelegramRadarCommander:
         """Tastiera rapida persistente in basso nella chat Telegram (zero digitazione)."""
         return {
             "keyboard": [
-                [{"text": "📊 Stato"}, {"text": "⚽ Live"}, {"text": "🕒 Coda"}],
-                [{"text": "📈 Stats"}, {"text": "⚙️ Controlli"}],
+                [{"text": "📊 Stato"}, {"text": "⚽ Live"}, {"text": "👤 Giocatori"}],
+                [{"text": "🕒 Coda"}, {"text": "📈 Stats"}, {"text": "⚙️ Controlli"}],
             ],
             "resize_keyboard": True,
             "is_persistent": True,
@@ -206,8 +209,8 @@ class TelegramRadarCommander:
                 [
                     {"text": "📊 Stato", "callback_data": "cb:status"},
                     {"text": "⚽ Live", "callback_data": "cb:live"},
+                    {"text": "👤 Giocatori", "callback_data": "cb:giocatori"},
                     {"text": "🕒 Coda", "callback_data": "cb:coda"},
-                    {"text": "📈 Stats", "callback_data": "cb:stats"},
                 ],
                 [
                     {"text": mute_lbl, "callback_data": "cb:toggle_mute"},
@@ -218,6 +221,7 @@ class TelegramRadarCommander:
                     {"text": dbl_lbl, "callback_data": "cb:toggle_double"},
                 ],
                 [
+                    {"text": "📈 Stats & P&L", "callback_data": "cb:stats"},
                     {"text": "🔄 Aggiorna Menu", "callback_data": "cb:menu"},
                 ],
             ]
@@ -332,6 +336,8 @@ class TelegramRadarCommander:
             return self.handle_command("/status", state, journal), "📊 Stato aggiornato", True
         if action == "cb:live":
             return self.handle_command("/live", state, journal), "⚽ Live aggiornato", True
+        if action == "cb:giocatori":
+            return self.handle_command("/giocatori", state, journal), "👤 Eventi giocatori aggiornati", True
         if action == "cb:coda":
             return self.handle_command("/coda", state, journal), "🕒 Coda aggiornata", True
         if action == "cb:stats":
@@ -424,7 +430,7 @@ class TelegramRadarCommander:
                     # Attiva la tastiera fissa in basso e poi invia il pannello inline
                     self.send("⌨️ Tastiera rapida attivata in basso.", reply_markup=self.build_reply_keyboard())
                     ok = self.send(reply, reply_markup=self.build_inline_menu(state))
-                elif cmd_key in ("/status", "/live", "/coda", "/stats", "/mute", "/unmute", "/all", "/perimeter", "/autobook", "/doppia"):
+                elif cmd_key in ("/status", "/live", "/giocatori", "/coda", "/stats", "/mute", "/unmute", "/all", "/perimeter", "/autobook", "/doppia"):
                     ok = self.send(reply, reply_markup=self.build_inline_menu(state))
                 else:
                     ok = self.send(reply, reply_markup=self.build_reply_keyboard())
@@ -468,9 +474,11 @@ class TelegramRadarCommander:
                 d_s = (s.recent_shots_home or 0) + (s.recent_shots_away or 0)
                 delta_str = f" | Δ15': +{d_s} tiri" if (s.recent_shots_home is not None or s.recent_shots_away is not None) else ""
                 xg_str = f" | xG {s.xg_home:.2f}-{s.xg_away:.2f}" if (s.xg_home is not None and s.xg_away is not None) else ""
+                booked = (s.incidents or {}).get("booked_on_pitch") or []
+                booked_str = f" | 🟨 {len(booked)} in campo" if booked else ""
                 lines.append(
                     f"• <b>{s.minute}'</b> {_html_escape(s.match_name)} <b>{s.home_goals}-{s.away_goals}</b> "
-                    f"(Tiri {s.home_shots}-{s.away_shots}, C {s.home_corners}-{s.away_corners}{delta_str}{xg_str})"
+                    f"(Tiri {s.home_shots}-{s.away_shots}, C {s.home_corners}-{s.away_corners}{delta_str}{xg_str}{booked_str})"
                 )
             if state.warmup_signals:
                 lines.append("\n🔥 <b>In avvicinamento al trigger:</b>")
@@ -478,6 +486,42 @@ class TelegramRadarCommander:
                     lines.append(
                         f"• {w['minute']}' <b>{_html_escape(w['match_name'])}</b> ({w['score']}): {_html_escape(w['reason'])}"
                     )
+            return "\n".join(lines)
+
+        if cmd == "/giocatori":
+            if not state.live_in_scope:
+                return "👤 Nessuna partita live in scope in questo momento."
+            lines = ["👤 <b>EVENTI GIOCATORI LIVE (Flashscore df_sui_1_)</b>"]
+            any_events = False
+            for s in state.live_in_scope[:10]:
+                inc = s.incidents or {}
+                ref = inc.get("referee") or ""
+                scorers = inc.get("scorers") or []
+                booked = inc.get("booked_on_pitch") or []
+                reds = inc.get("red_cards") or []
+                injuries = inc.get("injuries") or []
+                if not (ref or scorers or booked or reds or injuries):
+                    continue
+                any_events = True
+                ref_part = f" · 🧑‍⚖️ {_html_escape(ref)}" if ref else ""
+                lines.append(f"\n<b>{s.minute}' {_html_escape(s.match_name)} ({s.home_goals}-{s.away_goals})</b>{ref_part}")
+                if scorers:
+                    s_txt = ", ".join(
+                        f"{x['minute']} {_html_escape(x['player'])}" + (f" ({_html_escape(x['assist'])})" if x.get("assist") else "")
+                        for x in scorers
+                    )
+                    lines.append(f"  ⚽ Gol: {s_txt}")
+                if booked:
+                    b_txt = ", ".join(f"{x['minute']} {_html_escape(x['player'])}" for x in booked)
+                    lines.append(f"  🟨 Ammoniti in campo: {b_txt}")
+                if reds:
+                    r_txt = ", ".join(f"{x['minute']} {_html_escape(x['player'])}" for x in reds)
+                    lines.append(f"  🟥 Espulsi: {r_txt}")
+                if injuries:
+                    i_txt = ", ".join(f"{x['minute']} {_html_escape(x['out'])} → {_html_escape(x['in'])}" for x in injuries)
+                    lines.append(f"  🚑 Infortuni: {i_txt}")
+            if not any_events:
+                return "👤 Nessun evento individuale (gol/ammoniti/cambi) registrato finora sulle partite live in scope."
             return "\n".join(lines)
 
         if cmd == "/coda":
