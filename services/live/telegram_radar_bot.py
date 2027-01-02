@@ -538,10 +538,10 @@ class TelegramRadarCommander:
                     if (not state.all_leagues and state.total_upcoming_flashscore > 0)
                     else ""
                 )
-                return f"🕒 Nessuna partita in coda in scope (Oggi &amp; Domani).{extra_hint}"
-            scope_lbl = "Tutte le Leghe" if state.all_leagues else "Perimetro Tier-1"
-            lines = [f"🕒 <b>PARTITE IN CODA — {scope_lbl} ({len(items)})</b>"]
-            for u in items[:15]:
+                return f"🕒 Nessuna partita in coda in scope (Oggi, Domani &amp; Dopodomani).{extra_hint}"
+            scope_lbl = "Tutte le Leghe" if state.all_leagues else "Campionati Principali (Tier-1)"
+            lines = [f"🕒 <b>PARTITE IN CODA (3 GIORNI) — {scope_lbl} ({len(items)})</b>"]
+            for u in items[:25]:
                 ko_ts = int(u.get("kickoff_ts") or 0)
                 mins = max(0, (ko_ts - now_ts) // 60) if ko_ts > 0 else int(u.get("minutes_to_kickoff") or 0)
                 cd = f"tra {mins}m" if mins < 60 else f"tra {mins // 60}h {mins % 60}m"

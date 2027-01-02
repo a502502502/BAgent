@@ -788,13 +788,14 @@ DASHBOARD_HTML = """<!doctype html>
     <section class="panel" id="upcomingSection">
       <div class="panel-head">
         <h2>
-          <span>🕒 Partite in Coda (Oggi &amp; Domani)</span>
+          <span>🕒 Partite in Coda (Oggi, Domani &amp; Dopodomani)</span>
           <span class="badge" id="upcomingCount">0 in scope</span>
         </h2>
         <div class="filter-bar" role="group" aria-label="Filtri partite in coda" style="margin-bottom:0;">
           <button type="button" class="filter-pill queue-pill active" data-qfilter="ALL">Tutte</button>
           <button type="button" class="filter-pill queue-pill" data-qfilter="OGGI">Oggi</button>
           <button type="button" class="filter-pill queue-pill" data-qfilter="DOMANI">Domani</button>
+          <button type="button" class="filter-pill queue-pill" data-qfilter="DOPODOMANI">Dopodomani</button>
         </div>
       </div>
       <div id="upcomingList" class="queue-grid">
@@ -1499,9 +1500,10 @@ DASHBOARD_HTML = """<!doctype html>
         const tierBadge = u.in_perimeter
           ? '<span class="badge" style="color:#86efac;border-color:#166534;">Tier-1</span>'
           : '<span class="badge" style="color:var(--muted);">Extra</span>';
+        const dayTxt = u.day_label || u.day_bucket || "";
         const dayBadge = u.day_bucket === "OGGI"
           ? '<span class="badge pending">OGGI</span>'
-          : `<span class="badge">${esc(u.day_bucket || "")}</span>`;
+          : `<span class="badge">${esc(dayTxt)}</span>`;
         return `
           <div class="queue-item${u.in_perimeter ? ' tier1' : ''}">
             <div class="queue-top">
@@ -1527,7 +1529,7 @@ DASHBOARD_HTML = """<!doctype html>
 
 
 def build_dashboard_state_payload(state: RadarRuntimeState, journal: RadarJournal) -> Dict[str, Any]:
-    """Serializza stato live, quote Netwin per match, coda oggi/domani, warmup, diario recente, Hit Rate e P&L per GET /api/state."""
+    """Serializza stato live, quote Netwin per match, coda 3 giorni, warmup, diario recente, Hit Rate e P&L per GET /api/state."""
     live_book = state.live_odds_book or {}
     live_matches = []
     for s in state.live_in_scope:
@@ -1599,7 +1601,7 @@ def build_dashboard_state_payload(state: RadarRuntimeState, journal: RadarJourna
         if ko_ts > 0:
             item["minutes_to_kickoff"] = max(0, (ko_ts - now_ts) // 60)
         upcoming_matches.append(item)
-        if len(upcoming_matches) >= 50:
+        if len(upcoming_matches) >= 80:
             break
 
     recent_journal = list(reversed(journal.records[-50:]))

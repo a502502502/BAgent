@@ -181,19 +181,36 @@ PERIMETER_EXCLUDED_KEYWORDS: Tuple[str, ...] = (
     "riserve",
     "reserves",
     "serie b",
+    "serieb",
     "serie c",
     "serie d",
     "2 bundesliga",
+    "bundesliga2",
+    "2 liga",
     "ligue 2",
+    "ligue2",
     "laliga2",
     "laliga 2",
     "la liga 2",
     "liga portugal 2",
+    "liga2",
+    "liga 2",
+    "super league 2",
+    "eerste divisie",
+    "challenger pro league",
+    "1 lig",
+    "1 division",
+    "division 2",
+    "nb ii",
+    "primera nacional",
+    "primera rfef",
     "segunda",
     "championship",
     "league one",
     "league two",
     "national league",
+    "fa trophy",
+    "efl trophy",
     "nifl",
     "lowland",
     "tercera",
@@ -233,7 +250,7 @@ def _norm(text: str) -> str:
 
 
 def is_perimeter_league(league: str) -> bool:
-    """Ritorna True se il campionato rientra nel Perimetro Tier-1 BAgent."""
+    """Ritorna True solo per prime divisioni principali (Perimetro Tier-1 BAgent), bloccando ogni seconda categoria."""
     raw = (league or "").strip()
     low = _norm(raw)
     if not low:
@@ -246,7 +263,7 @@ def is_perimeter_league(league: str) -> bool:
         comp = _norm(comp_raw)
         if country and country not in PERIMETER_ALLOWED_COUNTRIES:
             return False
-        if re.search(r"\b(?:2|ii|b)\b", comp) and "j1" not in comp and "nb i" not in comp:
+        if (re.search(r"\b(?:2|3|4|ii|iii|b|c|d)\b", comp) or re.search(r"[a-z][23]\b", comp)) and "j1" not in comp and "nb i" not in comp:
             return False
     return any(kw in low for kw in PERIMETER_LEAGUE_KEYWORDS)
 
@@ -386,11 +403,12 @@ def _extract_upcoming_queue(
     team_filter: str = "",
     now_ts: Optional[int] = None,
     limit: int = 160,
+    feed_rows_day2: Optional[List[Dict[str, Any]]] = None,
 ) -> Tuple[List[Dict[str, Any]], int]:
-    """Estrae le partite programmate (status_code == '1') di oggi e domani ordinate per kickoff.
+    """Estrae le partite programmate (status_code == '1') di oggi, domani e dopodomani ordinate per kickoff.
 
-    Ogni voce porta sempre data e ora italiana esplicite (Regola #76) e il flag `in_perimeter`
-    così la Dashboard può filtrare all'istante tra Perimetro Tier-1 e Tutte le Leghe.
+    Ogni voce porta sempre data e ora italiana esplicite (Regola #76) e il flag `in_perimeter`.
+    Tutte le partite dei campionati principali (Perimetro Tier-1) vengono sempre mantenute senza tagli.
     """
     from datetime import timedelta, timezone
     try:
@@ -403,13 +421,16 @@ def _extract_upcoming_queue(
     dt_now = datetime.fromtimestamp(eff_now, tz=tz_it)
     today_date = dt_now.date()
     tomorrow_date = today_date + timedelta(days=1)
+    day2_date = today_date + timedelta(days=2)
+    weekdays_it = ("LUN", "MAR", "MER", "GIO", "VEN", "SAB", "DOM")
 
     team_kw = _norm(team_filter)
     seen: Set[str] = set()
-    queue: List[Dict[str, Any]] = []
+    tier1_queue: List[Dict[str, Any]] = []
+    extra_queue: List[Dict[str, Any]] = []
     total_upcoming = 0
 
-    all_rows = list(feed_rows_today or []) + list(feed_rows_tomorrow or [])
+    all_rows = list(feed_rows_today or []) + list(feed_rows_tomorrow or []) + list(feed_rows_day2 or [])
     for row in all_rows:
         if str(row.get("status_code") or "") != "1":
             continue
@@ -437,31 +458,45 @@ def _extract_upcoming_queue(
         ko_date = dt_ko.date()
         if ko_date == today_date:
             day_bucket = "OGGI"
+            day_label = "OGGI"
         elif ko_date == tomorrow_date:
             day_bucket = "DOMANI"
+            day_label = "DOMANI"
+        elif ko_date == day2_date:
+            day_bucket = "DOPODOMANI"
+            day_label = f"{weekdays_it[ko_date.weekday()]} {dt_ko.strftime('%d/%m')}"
         else:
             day_bucket = dt_ko.strftime("%d/%m")
+            day_label = f"{weekdays_it[ko_date.weekday()]} {dt_ko.strftime('%d/%m')}"
 
         tz_abbr = dt_ko.tzname() or "CET"
-        queue.append(
-            {
-                "fixture_id": mid,
-                "match_name": match_name,
-                "home_team": home,
-                "away_team": away,
-                "league": league,
-                "in_perimeter": is_perimeter_league(league),
-                "kickoff_ts": kickoff_ts,
-                "kickoff_time": dt_ko.strftime(f"%d/%m/%Y %H:%M {tz_abbr}"),
-                "kickoff_hhmm": dt_ko.strftime("%H:%M"),
-                "kickoff_date": dt_ko.strftime("%d/%m/%Y"),
-                "day_bucket": day_bucket,
-                "minutes_to_kickoff": max(0, (kickoff_ts - eff_now) // 60),
-            }
-        )
+        in_perim = is_perimeter_league(league)
+        entry = {
+            "fixture_id": mid,
+            "match_name": match_name,
+            "home_team": home,
+            "away_team": away,
+            "league": league,
+            "in_perimeter": in_perim,
+            "kickoff_ts": kickoff_ts,
+            "kickoff_time": dt_ko.strftime(f"%d/%m/%Y %H:%M {tz_abbr}"),
+            "kickoff_hhmm": dt_ko.strftime("%H:%M"),
+            "kickoff_date": dt_ko.strftime("%d/%m/%Y"),
+            "day_bucket": day_bucket,
+            "day_label": day_label,
+            "minutes_to_kickoff": max(0, (kickoff_ts - eff_now) // 60),
+        }
+        if in_perim:
+            tier1_queue.append(entry)
+        else:
+            extra_queue.append(entry)
 
-    queue.sort(key=lambda x: (x["kickoff_ts"], 0 if x["in_perimeter"] else 1, x["league"], x["match_name"]))
-    return queue[:limit], total_upcoming
+    tier1_queue.sort(key=lambda x: (x["kickoff_ts"], x["league"], x["match_name"]))
+    extra_queue.sort(key=lambda x: (x["kickoff_ts"], x["league"], x["match_name"]))
+    rem = max(0, limit - len(tier1_queue))
+    combined = tier1_queue + extra_queue[:rem]
+    combined.sort(key=lambda x: (x["kickoff_ts"], 0 if x["in_perimeter"] else 1, x["league"], x["match_name"]))
+    return combined, total_upcoming
 
 
 # ─── Ciclo di Scansione Integrato ────────────────────────────────────────────
@@ -871,6 +906,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
 
     tomorrow_cache_rows: List[Dict[str, Any]] = []
+    day2_cache_rows: List[Dict[str, Any]] = []
     tomorrow_cache_ts: float = 0.0
 
     try:
@@ -883,7 +919,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             if send_tg and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
                 commander.poll_and_handle(state, journal)
 
-            # 2. Scarico feed unico Flashscore (live + FT per settlement diario + coda oggi/domani)
+            # 2. Scarico feed unico Flashscore (live + FT per settlement diario + coda 3 giorni: oggi, domani, dopodomani)
             try:
                 feed_rows = engine.fetch_feed()
             except Exception as exc:
@@ -894,6 +930,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             if (now_mono - tomorrow_cache_ts) >= 300.0 or not tomorrow_cache_rows:
                 try:
                     tomorrow_cache_rows = engine.fetch_feed_day(1)
+                    day2_cache_rows = engine.fetch_feed_day(2)
                     tomorrow_cache_ts = now_mono
                 except Exception:
                     pass
@@ -950,10 +987,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 double_pairer=(double_pairer if state.live_double_enabled else None),
             )
 
-            # 7. Aggiorna stato per Telegram /live e Dashboard Web (incluse partite in coda oggi & domani)
+            # 7. Aggiorna stato per Telegram /live e Dashboard Web (incluse partite in coda 3 giorni: oggi, domani, dopodomani)
             upcoming_queue, total_upcoming = _extract_upcoming_queue(
                 feed_rows_today=feed_rows,
                 feed_rows_tomorrow=tomorrow_cache_rows,
+                feed_rows_day2=day2_cache_rows,
                 team_filter=args.team,
             )
             state.total_live_flashscore = total_live

@@ -1011,5 +1011,55 @@ def test_flashscore_incidents_parser_and_telegram_giocatori(tmp_path):
     assert "Mykolenko V." in html_cb
 
 
+def test_second_tier_blocked_and_3day_queue():
+    import time
+    from scripts.live_monitor import _extract_upcoming_queue, is_perimeter_league
+
+    blocked_samples = [
+        "SPAIN: LaLiga2",
+        "ITALY: Serie B",
+        "ENGLAND: Championship",
+        "FRANCE: Ligue 2",
+        "GERMANY: 2. Bundesliga",
+        "PORTUGAL: Liga Portugal 2",
+        "NETHERLANDS: Eerste Divisie",
+        "BELGIUM: Challenger Pro League",
+        "TURKEY: 1. Lig",
+        "GREECE: Super League 2",
+        "SCOTLAND: Championship",
+        "ENGLAND: League One",
+        "ENGLAND: FA Trophy",
+    ]
+    for lg in blocked_samples:
+        assert is_perimeter_league(lg) is False, f"Seconda categoria NON bloccata: {lg}"
+
+    allowed_samples = [
+        "ITALY: Serie A",
+        "ENGLAND: Premier League",
+        "SPAIN: LaLiga",
+        "FRANCE: Ligue 1",
+        "GERMANY: Bundesliga",
+        "PORTUGAL: Liga Portugal",
+        "SCOTLAND: Premiership",
+        "NETHERLANDS: Eredivisie",
+    ]
+    for lg in allowed_samples:
+        assert is_perimeter_league(lg) is True, f"Campionato principale escluso: {lg}"
+
+    now_ts = int(time.time())
+    # 10 gare extra + 1 Tier-1 tra 2 giorni: la Tier-1 non deve mai essere tagliata da limit=5
+    extras = [
+        {"match_id": f"e{i}", "league": "ENGLAND: Championship", "home": f"A{i}", "away": f"B{i}", "status_code": "1", "kickoff_ts": now_ts + 1000 + i * 60}
+        for i in range(10)
+    ]
+    day2 = [
+        {"match_id": "d2", "league": "SPAIN: LaLiga", "home": "Sevilla", "away": "Betis", "status_code": "1", "kickoff_ts": now_ts + 2 * 86400}
+    ]
+    q, tot = _extract_upcoming_queue(extras, [], feed_rows_day2=day2, now_ts=now_ts, limit=5)
+    assert tot == 11
+    t1 = [x for x in q if x["in_perimeter"]]
+    assert len(t1) == 1 and t1[0]["fixture_id"] == "d2" and t1[0]["day_bucket"] == "DOPODOMANI"
+
+
 
 
