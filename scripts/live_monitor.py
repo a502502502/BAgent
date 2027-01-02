@@ -185,6 +185,7 @@ PERIMETER_EXCLUDED_KEYWORDS: Tuple[str, ...] = (
     "serie d",
     "2 bundesliga",
     "ligue 2",
+    "laliga2",
     "laliga 2",
     "la liga 2",
     "liga portugal 2",
