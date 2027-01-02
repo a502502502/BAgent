@@ -935,19 +935,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 except Exception:
                     pass
 
-            # 3. Settlement automatico FT nel diario alert + notifica esito
+            # 3. Settlement automatico FT silenzioso nel diario alert (nessuna notifica Telegram vinti/persi)
             settled = journal.settle_finished_matches(feed_rows, stats_fetcher=engine.fetch_match_stats)
             for rec in settled:
                 icon = "✅" if rec["status"] == "WON" else ("❌" if rec["status"] == "LOST" else "⚪")
                 print(f"[{now_s}] {icon} ESITO FT DIARIO: {rec['match_name']} ({rec['final_score']}) | {rec['primary_market']} -> {rec['status']}")
-                if send_tg and not state.muted:
-                    s = journal.compute_hit_rate_stats(state.bankroll_eur)
-                    commander.send(
-                        f"{icon} <b>ESITO ALERT LIVE ({rec['status']})</b>\n"
-                        f"⚽ {rec['match_name']} — Finale: <b>{rec['final_score']}</b>\n"
-                        f"🎯 {rec['primary_market']} (<code>{rec['trigger_code']}</code>)\n"
-                        f"📊 Hit Rate aggiornato: <b>{s['hit_rate_pct']:.1f}%</b> (✅{s['won']} ❌{s['lost']})"
-                    )
 
             # 4. Arricchimento telemetria df_st_1_ solo per partite in scope
             in_scope, total_live = _snapshots_from_feed_rows(
